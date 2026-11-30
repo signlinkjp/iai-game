@@ -1,0 +1,78 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>IAI!! 最終試遊版</title><style>body{background:#111c30;color:#ffe0a0;font-family:system-ui,sans-serif;padding:24px;text-align:center}a{color:#fff}button{padding:12px;color:#111;background:#ffe0a0;border:0;border-radius:10px}</style></head><body><h1>⚔️ IAI!!</h1><p id="status" role="status">正式採用キャラクターを読み込み中（約24MB）…</p><p>最終試遊版 · PRO無料開放</p><button onclick="location.reload()">再読み込み</button><script>
+function patchIAI(s){
+ function rep(a,b){if(s.split(a).length!==2)throw Error('Patch mismatch: '+a.slice(0,70));s=s.replace(a,b);}
+ rep("const LS_KEY = 'setsuna_iaido_v1';", "const SAFARI_TRIAL = true && !window.Capacitor?.isNativePlatform?.();\n  const LS_KEY = SAFARI_TRIAL ? 'setsuna_iaido_v1_trial' : 'setsuna_iaido_v1';");
+ rep("const ST_KEY = 'setsuna_stats_v1';", "const ST_KEY = SAFARI_TRIAL ? 'setsuna_stats_v1_trial' : 'setsuna_stats_v1';");
+ rep("const CPU_RANGE = { easy: [360, 520], normal: [230, 340], master: [155, 225] };", "const CPU_RANGE = { easy: [550, 850], normal: [420, 650], master: [300, 480] }; // future event bosses use a separate configuration");
+ rep("const r1 = rnd(mn, mx), r2 = rnd(200, 320), r3 = rnd(240, 370);", "const r1 = rnd(mn, mx), r2 = rnd(mn+30, mx+50), r3 = rnd(mn+65, mx+95);");
+ rep("let proEntitled = false, proBusy = false;", "let proEntitled = SAFARI_TRIAL, proBusy = false;");
+ rep("const sk=storeKit(); if(!sk){proEntitled=false;renderCpuAccess();return;}", "const sk=storeKit(); if(!sk){proEntitled=SAFARI_TRIAL;renderCpuAccess();return;}");
+ rep("if (mode === 'cpu' && !cpuAllowed(G.diff)) { openModal('proModal'); return; }", "if ((mode === 'cpu' && !cpuAllowed(G.diff)) || (mode === 'pro4p' && !proEntitled)) { openModal('proModal'); return; }");
+ rep("const DEFAULTS = { se: true,", `const trialLabels={ja:'試遊版：PRO無料開放中（購入なし）',en:'Preview: PRO unlocked (no purchase)', 'zh-Hans':'试玩版：PRO免费开放（无需购买）','zh-Hant':'試玩版：PRO免費開放（無需購買）',ko:'체험판: PRO 무료 개방 (구매 없음)',es:'Prueba: PRO desbloqueado (sin compra)',fr:'Essai : PRO débloqué (sans achat)',de:'Testversion: PRO freigeschaltet (ohne Kauf)',pt:'Teste: PRO liberado (sem compra)',it:'Prova: PRO sbloccato (senza acquisto)',th:'รุ่นทดลอง: ปลดล็อก PRO (ไม่ต้องซื้อ)',vi:'Bản thử: mở khóa PRO (không mua)'};
+  for(const [lang,label] of Object.entries(trialLabels)) I18N[lang].trialLabel=label;
+  const DEFAULTS = { se: true,`);
+ rep('<section id="titleScreen" class="screen active">', '<section id="titleScreen" class="screen active"><div id="trialNotice" data-i18n="trialLabel" hidden style="font-weight:800;text-align:center;color:#ffe2a0;background:#172238;border:1px solid #c9a66b;border-radius:9px;padding:8px;flex:none;overflow-wrap:anywhere"></div>');
+ rep("$('proStatus').textContent=t(proEntitled?'proOwned':storeKit()?'proRequired':'proWeb');", "$('trialNotice').hidden=!SAFARI_TRIAL;\n    $('proStatus').textContent=t(SAFARI_TRIAL?'trialLabel':proEntitled?'proOwned':storeKit()?'proRequired':'proWeb');");
+ rep("$('wardrobeStatus').textContent=t(proEntitled?'proOwned':'wardrobeLocked');", "$('wardrobeStatus').textContent=t(SAFARI_TRIAL?'trialLabel':proEntitled?'proOwned':'wardrobeLocked');");
+ rep("const DANCE_MS=5400;", `// Original Japanese victory lines; device speech synthesis, not a recorded actor.
+  const victoryVoice={
+    samurai:{line:'我が剣、見切った！',pitch:.92,rate:1.04,gender:'m',at:820},
+    ninja:{line:'任務、完了。',pitch:.68,rate:.94,gender:'m',at:1120},
+    kunoichi:{line:'華麗に、決まりました！',pitch:1.19,rate:1.06,gender:'f',at:780},
+    warlord:{line:'我が勝利だ！',pitch:.55,rate:.88,gender:'m',at:900},
+    lord:{line:'見事じゃ。',pitch:.81,rate:.88,gender:'m',at:1150},
+    jester:{line:'わっはっは！ わしの勝ちじゃ！',pitch:1.40,rate:1.14,gender:'m',at:650}
+  };
+  const Voice1={primed:false,utterance:null,
+    get api(){return window.speechSynthesis;},
+    available(){return !!(this.api && window.SpeechSynthesisUtterance);},
+    choose(gender){
+      const ja=this.api.getVoices().filter(v=>/^ja(?:-|$)/i.test(v.lang));
+      const preferred=gender==='f'?/kyoko|o-ren|mizuki|nanami|haruka|female|女性/i:/otoya|hattori|ichiro|keita|male|男性/i;
+      return ja.find(v=>v.localService&&preferred.test(v.name))||ja.find(v=>preferred.test(v.name))||ja.find(v=>v.localService)||ja[0]||null;
+    },
+    unlock(){
+      if(this.primed||!S.se||document.hidden||!this.available()||G.celebrating||G.phase==='waiting')return;
+      try{this.primed=true;const u=new SpeechSynthesisUtterance('あ');u.lang='ja-JP';u.volume=0;this.utterance=u;
+        u.onend=()=>{if(this.utterance===u)this.utterance=null;};u.onerror=()=>{if(this.utterance===u){this.utterance=null;this.primed=false;}};
+        this.api.speak(u);
+      }catch(_){this.primed=false;this.utterance=null;}
+    },
+    stop(){if(!this.utterance)return;this.utterance=null;try{this.api.cancel();}catch(_){}},
+    play(fighter){
+      if(!S.se||document.hidden||!G.celebrating||!this.available())return;
+      const v=victoryVoice[fighter]||victoryVoice.samurai;
+      try{this.stop();const u=new SpeechSynthesisUtterance(v.line);u.lang='ja-JP';u.pitch=v.pitch;u.rate=v.rate;u.volume=.9;
+        const voice=this.choose(v.gender);if(voice)u.voice=voice;this.utterance=u;
+        u.onend=u.onerror=()=>{if(this.utterance===u)this.utterance=null;};this.api.speak(u);
+      }catch(_){this.utterance=null;}
+    }
+  };
+  const DANCE_MS=5400;`);
+ rep("function clearVictoryFx(){\n    danceSerial++;", "function clearVictoryFx(){\n    Voice1.stop(); danceSerial++;");
+ rep("Audio1.stopBgm(); Audio1.win();\n    T.set(()=>{if(seq===danceSerial&&G.celebrating)Audio1.swish();},1100);\n    T.set(()=>{if(seq===danceSerial&&G.celebrating)Audio1.shing();},2800);", `Audio1.stopBgm(); Audio1.win();
+    const fighter=d.dataset.fighter||'samurai', v=victoryVoice[fighter]||victoryVoice.samurai;
+    const effect=(fn,ms)=>T.set(()=>{if(seq===danceSerial&&G.celebrating&&!document.hidden)fn();},ms);
+    effect(()=>Voice1.play(fighter),v.at);
+    if(fighter==='ninja'){effect(()=>Audio1.swish(),650);effect(()=>Audio1.slash(),1290);}
+    else if(fighter==='kunoichi'){effect(()=>Audio1.swish(),1250);effect(()=>Audio1.shing(),2580);}
+    else if(fighter==='warlord'){effect(()=>{Audio1.tone(72,.38,'sine',.24);Audio1.slash();},1690);effect(()=>Audio1.shing(),2800);}
+    else if(fighter==='lord'){effect(()=>Audio1.tone(784,.4,'triangle',.12),1580);effect(()=>Audio1.shing(),3270);}
+    else if(fighter==='jester'){effect(()=>Audio1.sweep(480,800,.18,.10),550);effect(()=>Audio1.pop(),1720);effect(()=>Audio1.tone(880,.24,'triangle',.13),3400);}
+    else {effect(()=>Audio1.slash(),1420);effect(()=>Audio1.shing(),2710);}`);
+ rep("const unlock = () => Audio1.unlock();", "const unlock = () => { Audio1.unlock(); Voice1.unlock(); };");
+ rep("if (document.hidden) { Audio1.stopBgm(); if(Audio1.master)", "if (document.hidden) { Voice1.stop(); Audio1.stopBgm(); if(Audio1.master)");
+ rep("if (key === 'se' || key === 'bgm') Audio1.syncBgm();", "if (key === 'se' || key === 'bgm') Audio1.syncBgm();\n    if (key === 'se' && !val) Voice1.stop();");
+ return s;
+}
+(async()=>{try{
+ const src=new URL('../approved-preview/index.html',location.href);
+ const response=await fetch(src,{cache:'default'});
+ if(!response.ok)throw Error('HTTP '+response.status);
+ let s=await response.text();
+ if(!s.includes('const embeddedFighters=')||!s.includes('const DANCE_MS=5400;'))throw Error('承認済み素材入りゲームのバージョンが異なります');
+ s=patchIAI(s).replace('<head>','<head><base href="../approved-preview/">');
+ document.open();document.write(s);document.close();
+ }catch(e){document.getElementById('status').textContent='ゲームの読み込みに失敗しました。再読み込みしてください。 '+String(e.message||e);}
+})();
+</script></body></html>
