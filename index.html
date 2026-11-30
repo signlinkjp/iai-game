@@ -481,6 +481,34 @@
   .topbar .brand,.footer{text-shadow:0 2px 5px #000,0 0 10px #000;}
   button:focus-visible{outline:2px solid #fff2bc;outline-offset:2px;}
 
+/* Accessibility: maintain touch targets and let content wrap/scroll. */
+  .screen{overflow-x:hidden;}
+  .title-wrap{margin:0;padding:14px 12px;flex:none;}
+  .subtitle,.mode-desc,.hint,.note,.howto-item,.pol,.footer{overflow-wrap:anywhere;line-height:1.55;}
+  .cpu-diff{flex-wrap:wrap;}
+  .diff-pill{white-space:normal;overflow:visible;text-overflow:clip;min-height:44px;flex:1 1 28%;}
+  .diff-pill[data-locked="true"]{border-color:#d5b36b;color:#ffe1a8;}
+  .mode-btn,.online-btn,.link-btn,.vic-btn,.btn{overflow-wrap:anywhere;white-space:normal;min-height:44px;}
+  .mode-title,.mode-desc{text-align:left;}
+  .srow{flex-wrap:wrap;align-items:flex-start;}
+  .srow>div:first-child{flex:1 1 120px;min-width:0;}
+  .seg{flex-wrap:wrap;max-width:100%;}
+  .seg button{white-space:normal;min-height:44px;overflow-wrap:anywhere;}
+  #segLang{width:100%;min-width:0;}
+  #languageSelect{width:100%;min-height:48px;font:inherit;font-size:var(--t13);color:#fff;background:#19243a;border:1px solid #b28c56;border-radius:9px;padding:9px 12px;}
+  .sheet-body{min-height:0;overflow-x:hidden;}
+  .sheet-head h2,.fighter-name,.speed-who{white-space:normal;overflow-wrap:anywhere;text-overflow:clip;}
+  .pro-cols,.vic-actions{flex-wrap:wrap;}
+  .pro-col{min-width:min(100%,140px);}
+  .vic-btn{min-width:min(100%,110px);}
+  #victoryOverlay{justify-content:flex-start;}
+  .vic-box{margin:auto 0;flex:none;}
+  .dual-controls .slash-btn{min-width:0;width:0;letter-spacing:0;min-height:64px;height:auto;padding:10px 4px;overflow-wrap:anywhere;}
+  .arena{min-height:190px;}
+  .signal-text{max-width:100%;overflow-wrap:anywhere;font-size:clamp(18px,var(--t24),38px);}
+  .signal-text.strike{font-size:clamp(26px,var(--t46),58px);padding:8px 14px;}
+  .speed-board,.controls,.hud-top{flex-shrink:0;}
+  @media(max-width:360px){.pro-cols{flex-direction:column;}.title-wrap{padding:12px 9px;}.screen{padding-left:9px;padding-right:9px;}}
 </style>
 </head>
 <body>
@@ -563,8 +591,8 @@
       <p class="subtitle" data-i18n-html="subtitle" style="margin-top:10px;">夕暮れの竹林で見合い、沈黙（1.5〜15秒）の後の合図で抜刀！<br>反応速度（0.xxx秒）を競う <strong>3本先取</strong> 真剣勝負</p>
 
       <div class="cpu-diff" aria-label="CPU level">
-        <button class="diff-pill" data-diff="easy" data-i18n="diffEasy">CPU 初級</button>
-        <button class="diff-pill active" data-diff="normal" data-i18n="diffNormal">CPU 中級</button>
+        <button class="diff-pill active" data-diff="easy" data-i18n="diffEasy">CPU 初級</button>
+        <button class="diff-pill" data-diff="normal" data-i18n="diffNormal">CPU 中級</button>
         <button class="diff-pill" data-diff="master" data-i18n="diffMaster">CPU 達人</button>
       </div>
 
@@ -822,8 +850,8 @@
           <div class="group-t" data-i18n="gDisplay">表示</div>
           <div class="srow"><div><div class="lab" data-i18n="optFont">文字サイズ</div><div class="hint" data-i18n="optFontHint">画面全体に反映</div></div>
             <div class="seg" id="segFont"></div></div>
-          <div class="srow"><div><div class="lab" data-i18n="optLang">言語</div><div class="hint" data-i18n="optLangHint">Language</div></div>
-            <div class="seg" id="segLang"></div></div>
+          <div class="srow"><div><div class="lab" id="languageLabel" data-i18n="optLang">言語</div><div class="hint" data-i18n="optLangHint">Language</div></div>
+            <div id="segLang"><select id="languageSelect" aria-labelledby="languageLabel"></select></div></div>
         </div>
         <div>
           <div class="group-t" data-i18n="gOp">オープニング</div>
@@ -884,6 +912,9 @@
             <ul id="proProList"></ul>
           </div>
         </div>
+        <div class="note" id="proStatus" role="status" aria-live="polite"></div>
+        <button class="btn gold" id="proPurchaseBtn" data-i18n="proPurchase">PROを購入</button>
+        <button class="btn ghost" id="proRestoreBtn" data-i18n="proRestore">購入を復元</button>
         <div class="note" data-i18n="proNote">この試作デモではPro機能（4人一斉早抜き）も無料で体験できます。製品版では買い切りで提供予定です。</div>
         <button class="btn gold" id="proTryBtn" data-i18n="proTry">👑 4人一斉早抜きを体験する</button>
         <button class="btn ghost" data-close="proModal" data-i18n="close">閉じる</button>
@@ -1258,8 +1289,29 @@
     I18N[k] = Object.assign({}, I18N.en, ov);
   }
 
-  const DEFAULTS = { se: true, bgm: true, vib: true, fs: 'md', lang: 'ja', skipOp: false };
-  const FS_VAL = { sm: 1, md: 1.14, lg: 1.3 };
+  // Updated rules and accessibility text in all supported locales.
+  const policyText = {
+    ja:['見合い中はBGM・効果音が止まります。1.5〜15秒後の合図で抜刀してください。','無料：CPU初級・1台2人戦・オンライン2人戦。PRO：CPU中級・達人、3〜8人戦・トーナメント・フレンド部屋。','CPU戦（初級のみ）','CPU中級・達人','初級無料・中級／達人はPRO · 3本先取','PROを購入','購入を復元','PRO購入済み','CPU中級・達人にはPROが必要です。','WebではCPU初級のみ。PRO購入・復元はiOSアプリで。','購入状況を確認できませんでした。'],
+    en:['BGM and effects are silent during the 1.5–15 s stand-off. Draw at the cue.','Free: CPU easy, local and online 2P. PRO: CPU normal/master, 3–8 players, tournaments and friend rooms.','CPU duels (easy only)','CPU normal / master','Easy free · normal/master PRO · first to 3','Buy PRO','Restore purchases','PRO owned','PRO required for normal/master CPU.','Web: CPU easy only. Buy or restore PRO in the iOS app.','Could not verify purchase.'],
+    'zh-Hans':['对峙时背景音乐和音效停止。1.5–15秒后听到信号拔刀。','免费：CPU初级、本地及在线双人。PRO：CPU中级/大师、3–8人、锦标赛及好友房。','CPU对战（仅初级）','CPU中级/大师','初级免费 · 中级/大师PRO · 三局先胜','购买PRO','恢复购买','已拥有PRO','CPU中级/大师需要PRO。','网页版仅初级；请在iOS应用购买或恢复。','无法确认购买。'],
+    'zh-Hant':['對峙時背景音樂和音效停止。1.5–15秒後聽到信號拔刀。','免費：CPU初級、本機及線上雙人。PRO：CPU中級/達人、3–8人、錦標賽及好友房。','CPU對戰（僅初級）','CPU中級/達人','初級免費 · 中級/達人PRO · 三本先取','購買PRO','回復購買','已擁有PRO','CPU中級/達人需要PRO。','網頁版僅初級；請在iOS應用程式購買或回復。','無法確認購買。'],
+    ko:['대치 중 1.5–15초 동안 음악과 효과음이 멈춥니다. 신호에 발도하세요.','무료: CPU 초급, 로컬/온라인 2인. PRO: CPU 중급/달인, 3–8인, 토너먼트, 친구 방.','CPU 대전(초급만)','CPU 중급/달인','초급 무료 · 중급/달인 PRO · 3선승','PRO 구매','구매 복원','PRO 보유','CPU 중급/달인은 PRO 필요.','웹은 초급만. iOS 앱에서 구매/복원하세요.','구매 확인 실패.'],
+    es:['Durante la espera de 1,5–15 s no hay música ni efectos. Desenvaina al aviso.','Gratis: CPU fácil, 2 jugadores local/en línea. PRO: CPU normal/maestro, 3–8 jugadores, torneos y salas de amigos.','CPU (solo fácil)','CPU normal/maestro','Fácil gratis · normal/maestro PRO · primero a 3','Comprar PRO','Restaurar compras','PRO adquirido','PRO necesario para CPU normal/maestro.','Web: solo fácil. Compra o restaura en iOS.','No se pudo verificar la compra.'],
+    fr:['Pendant les 1,5–15 s de face-à-face, musique et effets sont coupés. Dégainez au signal.','Gratuit : CPU facile, duel local/en ligne. PRO : CPU normal/maître, 3–8 joueurs, tournois et salons amis.','CPU (facile seulement)','CPU normal/maître','Facile gratuit · normal/maître PRO · 3 points','Acheter PRO','Restaurer les achats','PRO acquis','PRO requis pour CPU normal/maître.','Web : facile seulement. Achat/restauration sur iOS.','Achat non vérifié.'],
+    de:['Während der 1,5–15 s Wartezeit sind Musik und Effekte stumm. Beim Signal ziehen.','Gratis: CPU leicht, lokale/Online-Duelle zu zweit. PRO: CPU mittel/Meister, 3–8 Spieler, Turniere und Freundesräume.','CPU (nur leicht)','CPU mittel/Meister','Leicht gratis · mittel/Meister PRO · 3 Punkte','PRO kaufen','Käufe wiederherstellen','PRO vorhanden','PRO für CPU mittel/Meister nötig.','Web: nur leicht. Kauf/Wiederherstellung in iOS.','Kauf nicht verifiziert.'],
+    pt:['Durante a espera de 1,5–15 s, música e efeitos ficam mudos. Saque ao sinal.','Grátis: CPU fácil, duelo local/online. PRO: CPU médio/mestre, 3–8 jogadores, torneios e salas de amigos.','CPU (só fácil)','CPU médio/mestre','Fácil grátis · médio/mestre PRO · 3 pontos','Comprar PRO','Restaurar compras','PRO adquirido','PRO necessário para CPU médio/mestre.','Web: só fácil. Compre/restaure no iOS.','Compra não verificada.'],
+    it:['Durante l’attesa di 1,5–15 s musica ed effetti sono silenziosi. Sfodera al segnale.','Gratis: CPU facile, duello locale/online. PRO: CPU medio/maestro, 3–8 giocatori, tornei e stanze amici.','CPU (solo facile)','CPU medio/maestro','Facile gratis · medio/maestro PRO · 3 punti','Acquista PRO','Ripristina acquisti','PRO acquistato','PRO richiesto per CPU medio/maestro.','Web: solo facile. Acquista/ripristina su iOS.','Acquisto non verificato.'],
+    th:['ช่วงตั้งท่า 1.5–15 วินาที เพลงและเสียงจะหยุด ชักดาบเมื่อมีสัญญาณ','ฟรี: CPU ง่าย และสองคนในเครื่อง/ออนไลน์ PRO: CPU กลาง/เซียน, 3–8 คน, ทัวร์นาเมนต์และห้องเพื่อน','CPU (ง่ายเท่านั้น)','CPU กลาง/เซียน','ง่ายฟรี · กลาง/เซียน PRO · ชนะ 3 ครั้ง','ซื้อ PRO','กู้คืนการซื้อ','มี PRO แล้ว','CPU กลาง/เซียนต้องใช้ PRO','เว็บเล่นได้เฉพาะง่าย ซื้อ/กู้คืนใน iOS','ตรวจสอบการซื้อไม่ได้'],
+    vi:['Nhạc và hiệu ứng tắt khi thủ thế 1,5–15 giây. Rút kiếm khi có tín hiệu.','Miễn phí: CPU dễ, đấu đôi tại chỗ/trực tuyến. PRO: CPU thường/cao thủ, 3–8 người, giải đấu và phòng bạn bè.','CPU (chỉ mức dễ)','CPU thường/cao thủ','Dễ miễn phí · thường/cao thủ PRO · thắng 3','Mua PRO','Khôi phục mua hàng','Đã có PRO','CPU thường/cao thủ cần PRO.','Web chỉ mức dễ. Mua/khôi phục trên iOS.','Không xác minh được giao dịch.']
+  };
+  for(const [lang, v] of Object.entries(policyText)){
+    const d=I18N[lang];
+    [d.h1step,d.h6step,d.proFree1,d.proCpu,d.mCpuDesc,d.proPurchase,d.proRestore,d.proOwned,d.proRequired,d.proWeb,d.proError]=v;
+    d.optBgmHint=v[0]; d.proNote=v[6+3];
+  }
+
+  const DEFAULTS = { se: true, bgm: true, vib: true, fs: 'sm', lang: 'ja', skipOp: false };
+  const FS_VAL = { sm: 1.3, md: 1.45, lg: 1.6 };
 
   function loadSettings() {
     try {
@@ -1283,12 +1335,19 @@
      2) 音（WebAudio）・BGM・バイブ
   ============================================================ */
   const Audio1 = {
-    ctx: null, master: null, noise: null, bgmTimer: null, started: false,
+    ctx: null, master: null, bgmBus: null, noise: null, bgmTimer: null, started: false, nativeAt: -Infinity,
     unlock() {
+      try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (_) {}
+      const now = performance.now();
+      if (now - this.nativeAt > 400) {
+        this.nativeAt = now;
+        try { window.Capacitor?.Plugins?.JankenAudio?.activate()?.catch(() => {}); } catch (_) {}
+      }
       const ctx = this.ensure();
       if (!ctx) return;
       try {
-        if (ctx.state === 'suspended') ctx.resume();
+        if (ctx.state !== 'running') Promise.resolve(ctx.resume()).then(() => this.syncBgm()).catch(() => {});
+        else this.syncBgm();
         if (!this.started) {
           const b = ctx.createBuffer(1, 1, 22050);
           const src = ctx.createBufferSource();
@@ -1298,13 +1357,14 @@
       } catch (e) {}
     },
     ensure() {
-      if (this.ctx) { if (this.ctx.state === 'suspended') { try { this.ctx.resume(); } catch (e) {} } return this.ctx; }
+      if (this.ctx && this.ctx.state !== 'closed') return this.ctx;
+      this.stopBgm(); this.ctx = null; this.noise = null; this.started = false;
       try {
         const AC = window.AudioContext || window.webkitAudioContext;
         if (!AC) return null;
         this.ctx = new AC();
         this.master = this.ctx.createGain();
-        this.master.gain.value = 0.9;
+        this.master.gain.value = G.phase === 'waiting' ? 0 : 0.9;
         this.master.connect(this.ctx.destination);
       } catch (e) { this.ctx = null; }
       return this.ctx;
@@ -1319,8 +1379,8 @@
       return buf;
     },
     tone(freq, dur, type, vol, when) {
-      if (!S.se) return;
-      const ctx = this.ensure(); if (!ctx) return;
+      if (!S.se || G.phase === 'waiting' || document.hidden) return;
+      const ctx = this.ctx; if (!ctx || ctx.state !== 'running') return;
       const t0 = (when || ctx.currentTime);
       try {
         const o = ctx.createOscillator(), g = ctx.createGain();
@@ -1334,8 +1394,8 @@
       } catch (e) {}
     },
     sweep(f1, f2, dur, vol) {
-      if (!S.se) return;
-      const ctx = this.ensure(); if (!ctx) return;
+      if (!S.se || G.phase === 'waiting' || document.hidden) return;
+      const ctx = this.ctx; if (!ctx || ctx.state !== 'running') return;
       try {
         const o = ctx.createOscillator(), g = ctx.createGain();
         o.type = 'sawtooth';
@@ -1348,8 +1408,8 @@
       } catch (e) {}
     },
     swish() {
-      if (!S.se) return;
-      const ctx = this.ensure(); if (!ctx) return;
+      if (!S.se || G.phase === 'waiting' || document.hidden) return;
+      const ctx = this.ctx; if (!ctx || ctx.state !== 'running') return;
       try {
         const src = ctx.createBufferSource(); src.buffer = this.noiseBuf();
         const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 1.1;
@@ -1380,8 +1440,9 @@
     },
     pop() { this.tone(900, 0.06, 'sine', 0.09); },
     startBgm() {
-      if (this.bgmTimer || !S.bgm) return;
-      const ctx = this.ensure(); if (!ctx) return;
+      if (this.bgmTimer || !S.bgm || document.hidden || !['idle','finished'].includes(G.phase)) return;
+      const ctx = this.ctx; if (!ctx || ctx.state !== 'running') return;
+      const bus = ctx.createGain(); bus.gain.value = 1; bus.connect(this.master); this.bgmBus = bus;
       const self = this;
       const miyako = [329.63, 349.23, 440.0, 493.88, 523.25, 659.25];
       const phrase = [0, 2, 3, 2, 1, 0, 3, 4];
@@ -1394,7 +1455,7 @@
           g.gain.setValueAtTime(0.0001, at);
           g.gain.exponentialRampToValueAtTime(vol, at + 0.015);
           g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
-          o.connect(lp); lp.connect(g); g.connect(self.master);
+          o.connect(lp); lp.connect(g); g.connect(bus);
           o.start(at); o.stop(at + dur + 0.06);
         } catch (e) {}
       }
@@ -1405,12 +1466,12 @@
           o.frequency.exponentialRampToValueAtTime(42, at + 0.34);
           g.gain.setValueAtTime(vol, at);
           g.gain.exponentialRampToValueAtTime(0.0001, at + 0.38);
-          o.connect(g); g.connect(self.master);
+          o.connect(g); g.connect(bus);
           o.start(at); o.stop(at + 0.42);
         } catch (e) {}
       }
       function bar() {
-        if (!S.bgm || !self.ctx) return;
+        if (!S.bgm || document.hidden || !['idle','finished'].includes(G.phase) || self.ctx !== ctx || ctx.state !== 'running') return;
         const now = self.ctx.currentTime + 0.06;
         for (let i = 0; i < 4; i++) {
           const idx = phrase[(step + i) % phrase.length];
@@ -1424,8 +1485,13 @@
       bar();
       this.bgmTimer = setInterval(bar, 2200);
     },
-    stopBgm() { if (this.bgmTimer) { clearInterval(this.bgmTimer); this.bgmTimer = null; } },
-    syncBgm() { if (S.bgm) this.startBgm(); else this.stopBgm(); }
+    stopBgm() {
+      if (this.bgmTimer) { clearInterval(this.bgmTimer); this.bgmTimer = null; }
+      if (this.bgmBus) { try { this.bgmBus.gain.value = 0; this.bgmBus.disconnect(); } catch (_) {} this.bgmBus = null; }
+    },
+    syncBgm() {
+      if (S.bgm && !document.hidden && ['idle','finished'].includes(G.phase)) this.startBgm(); else this.stopBgm();
+    }
   };
 
   const Vib = {
@@ -1544,7 +1610,7 @@
     const f = $('proFreeList'), p = $('proProList');
     if (!f || !p) return;
     f.innerHTML = [1, 2, 3, 4].map(i => '<li>' + t('proFree' + i) + '</li>').join('');
-    p.innerHTML = [1, 2, 3, 4].map(i => '<li>' + t('proPro' + i) + '</li>').join('');
+    p.innerHTML = '<li>'+t('proCpu')+'</li>'+[1, 2, 3, 4].map(i => '<li>' + t('proPro' + i) + '</li>').join('');
   }
 
   /* ============================================================
@@ -1569,12 +1635,16 @@
     }).join('');
   }
   function renderSegs() {
+    const select = $('languageSelect');
+    if (select) {
+      if (!select.options.length) EXTRA_LANGS.forEach(x => select.add(new Option(x.label, x.v)));
+      select.value = S.lang;
+    }
     const map = {
       segSe: ['se', [{ v: true, k: 'on' }, { v: false, k: 'off' }]],
       segBgm: ['bgm', [{ v: true, k: 'on' }, { v: false, k: 'off' }]],
       segVib: ['vib', [{ v: true, k: 'on' }, { v: false, k: 'off' }]],
       segFont: ['fs', [{ v: 'sm', k: 'fSm' }, { v: 'md', k: 'fMd' }, { v: 'lg', k: 'fLg' }]],
-      segLang: ['lang', EXTRA_LANGS.map(x => ({ v: x.v, label: x.label }))],
       segOp: ['skipOp', [{ v: false, k: 'opShow' }, { v: true, k: 'opSkip2' }]]
     };
     Object.keys(map).forEach(idBox => {
@@ -1587,10 +1657,10 @@
       }).join('');
     });
   }
-  ['pointerdown', 'touchstart'].forEach(ev => document.addEventListener(ev, () => {
-    Audio1.unlock();
-    if (S.bgm && !Audio1.bgmTimer && G.phase !== 'waiting') Audio1.syncBgm();
-  }, { passive: true }));
+  $('languageSelect').addEventListener('change', e => {
+    if (!EXTRA_LANGS.some(x => x.v === e.target.value)) return;
+    S.lang = e.target.value; saveSettings(); applyI18n(); renderSegs(); renderCpuAccess();
+  });
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-seg]');
     if (!b) return;
@@ -1607,7 +1677,7 @@
     renderSegs();
   });
   function applyFontScale() {
-    $('app').style.setProperty('--fs', FS_VAL[S.fs] || 1);
+    $('app').style.setProperty('--fs', FS_VAL[S.fs] || FS_VAL.sm);
   }
   $('resetBtn').addEventListener('click', () => {
     S = Object.assign({}, DEFAULTS);
@@ -1713,7 +1783,7 @@
   };
 
   const G = {
-    mode: 'cpu', diff: 'normal',
+    mode: 'cpu', diff: 'easy',
     p1: 0, p2: 0, round: 1,
     phase: 'idle', signalAt: 0,
     p1Rt: null, p2Rt: null,
@@ -1744,7 +1814,7 @@
     $('p2SpeedWho').textContent = p2Name();
     $('singleSlashSub').textContent = t('slashSub');
     if (G.phase === 'waiting') $('signalText').textContent = t('waiting');
-    if (G.phase === 'ready') $('signalText').textContent = t('ready');
+    if (G.phase === 'ready' || G.phase === 'grace') $('signalText').textContent = t('ready');
     if (G.phase === 'resolved' || G.phase === 'finished') renderSignalResult();
   }
 
@@ -1821,6 +1891,7 @@
 
   function startMatch(mode, opts) {
     if (openingTimer) { /* noop */ }
+    if (mode === 'cpu' && !cpuAllowed(G.diff)) { openModal('proModal'); return; }
     G.mode = mode;
     if (opts && opts.onlineName !== undefined) G.onlineName = opts.onlineName;
     if (mode !== 'online') G.onlineName = null;
@@ -1846,6 +1917,7 @@
     G.phase = 'waiting';
     G.p1Rt = null; G.p2Rt = null; G.lastRival = null; G.targets = { r1: 0, r2: 0, r3: 0 }; G.signalAt = 0;
     Audio1.stopBgm();
+    if (Audio1.master) Audio1.master.gain.value = 0;
     $('shobuBanner').classList.remove('show');
     ['singleSlashBtn', 'p1SlashBtn', 'p2SlashBtn'].forEach(id => $(id).classList.remove('locked-out'));
     $('samuraiLeft').className = 'samurai-wrap left';
@@ -1873,6 +1945,7 @@
     $('p1SlashBtn').classList.add('armed');
     $('p2SlashBtn').classList.add('armed');
     $('arena').classList.add('armed');
+    if (Audio1.master) Audio1.master.gain.value = 0.9;
     Audio1.cue(); Vib.cue();
 
     const [mn, mx] = CPU_RANGE[G.diff] || CPU_RANGE.normal;
@@ -1927,8 +2000,10 @@
       Audio1.tap(); Vib.tap();
       if (G.phase === 'ready') {
         G.phase = 'grace';
-        T.set(resolve2p, 240);
+        T.set(resolve2p, 2000);
       }
+      $(who === 'p1' ? 'p1SlashBtn' : 'p2SlashBtn').classList.add('locked-out');
+      if (G.p1Rt !== null && G.p2Rt !== null) resolve2p();
       return;
     }
 
@@ -1959,6 +2034,7 @@
     G.phase = 'resolved';
     G.p1Rt = who === 'p1' ? 'FOUL' : null;
     G.p2Rt = who === 'p2' ? 'FOUL' : null;
+    if (Audio1.master) Audio1.master.gain.value = 0.9;
     Audio1.foul(); Vib.foul();
     const st = $('signalText');
     st.className = 'signal-text foul';
@@ -2067,7 +2143,7 @@
   /* 入力 */
   const bind = (id, who) => {
     const el = $(id);
-    const slash = e => { e.preventDefault(); Audio1.ensure(); handleSlash(who); };
+    const slash = e => { if(e.type==='pointerdown' && e.button!==0) return; e.preventDefault(); Audio1.unlock(); handleSlash(who); };
     if (window.PointerEvent) {
       el.addEventListener('pointerdown', slash);
       el.addEventListener('click', e => { if (e.detail === 0) slash(e); });
@@ -2089,6 +2165,8 @@
     $('lobbyScreen').classList.remove('active');
     $('titleScreen').classList.add('active');
     $('speedBoard').classList.remove('show');
+    if (Audio1.master) Audio1.master.gain.value = 0.9;
+    Audio1.syncBgm();
   }
   $('vicHomeBtn').addEventListener('click', () => { T.clear(); G.phase = 'idle'; $('victoryOverlay').classList.remove('show'); goTitle(); });
   $('vicRetryBtn').addEventListener('click', () => {
@@ -2098,12 +2176,42 @@
     startMatch(m, { onlineName: nm });
   });
 
-  /* 難易度 */
+  /* CPU entitlement: never grant from browser storage or mock purchase. */
+  const IAI_PRODUCT = 'jp.signlink.Iai.pro';
+  let proEntitled = false, proBusy = false;
+  function storeKit() { return window.Capacitor?.isNativePlatform?.() ? window.Capacitor.Plugins?.StoreKit : null; }
+  function cpuAllowed(diff) { return diff === 'easy' || (proEntitled && ['normal','master'].includes(diff)); }
+  function renderCpuAccess() {
+    if (!cpuAllowed(G.diff)) G.diff = 'easy';
+    document.querySelectorAll('.diff-pill').forEach(b => {
+      const diff=b.dataset.diff, locked=!cpuAllowed(diff);
+      b.dataset.locked=String(locked);
+      b.classList.toggle('active',diff===G.diff);
+      b.textContent=t('diff'+diff.charAt(0).toUpperCase()+diff.slice(1))+(diff==='easy'?'':' · PRO'+(locked?' 🔒':''));
+    });
+    $('proStatus').textContent=t(proEntitled?'proOwned':storeKit()?'proRequired':'proWeb');
+    $('proPurchaseBtn').disabled=proBusy||proEntitled||!storeKit();
+    $('proRestoreBtn').disabled=proBusy||!storeKit();
+  }
+  async function refreshPro() {
+    const sk=storeKit(); if(!sk){proEntitled=false;renderCpuAccess();return;}
+    try { proEntitled=(await sk.entitlement({id:IAI_PRODUCT})).entitled===true; } catch (_) {proEntitled=false;}
+    renderCpuAccess();
+  }
+  async function proAction(method) {
+    const sk=storeKit(); if(!sk||proBusy)return;
+    proBusy=true;renderCpuAccess();
+    try { await sk[method]({id:IAI_PRODUCT}); await refreshPro(); }
+    catch (_) { await refreshPro(); $('proStatus').textContent=t('proError'); }
+    finally { proBusy=false; const msg=$('proStatus').textContent; renderCpuAccess(); if(msg===t('proError')) $('proStatus').textContent=msg; }
+  }
+  $('proPurchaseBtn').addEventListener('click',()=>proAction('purchase'));
+  $('proRestoreBtn').addEventListener('click',()=>proAction('restore'));
   document.querySelectorAll('.diff-pill').forEach(btn => {
     btn.addEventListener('click', () => {
-      document.querySelectorAll('.diff-pill').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      G.diff = btn.getAttribute('data-diff');
+      const diff=btn.dataset.diff;
+      if(!cpuAllowed(diff)){openModal('proModal');return;}
+      G.diff=diff;renderCpuAccess();
     });
   });
 
@@ -2526,6 +2634,7 @@
      9) 動的再描画（言語切替時）
   ============================================================ */
   function refreshDynamic() {
+    renderCpuAccess();
     if ($('lobbyScreen').classList.contains('active')) renderLobby();
     if ($('battleScreen').classList.contains('active')) {
       updateBattleLabels(); renderDots(); renderRoster();
@@ -2552,18 +2661,18 @@
   applyI18n();
   renderStats();
   renderLobby();
+  renderCpuAccess(); refreshPro();
   document.documentElement.dataset.gameReady = "1";
   try { playOpening(false); } catch (e) { endOpening(); }
 
-  // 初回のユーザー操作でオーディオ解錠 → BGM開始
-  const unlock = () => {
-    Audio1.ensure();
-    if (S.bgm) Audio1.startBgm();
-    document.removeEventListener('pointerdown', unlock);
-    document.removeEventListener('keydown', unlock);
-  };
-  document.addEventListener('pointerdown', unlock);
-  document.addEventListener('keydown', unlock);
+  // Safari/WKWebView: touchend/pointerup are activation gestures; retry after interruptions.
+  const unlock = () => Audio1.unlock();
+  ['pointerdown','pointerup','touchend','click','keydown'].forEach(ev => document.addEventListener(ev, unlock, {capture:true, passive:true}));
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { Audio1.stopBgm(); if(Audio1.master) Audio1.master.gain.value=0; }
+    else { if(Audio1.master) Audio1.master.gain.value=G.phase==='waiting'?0:0.9; Audio1.syncBgm(); refreshPro(); }
+  });
+  window.addEventListener('pageshow', () => { Audio1.syncBgm(); refreshPro(); });
 
   // デバッグ用（検証スクリプトが未定義キーを確認）
   window.__iaido = { S: S, G: G, L: L, missing: missingKeys, t: t };
