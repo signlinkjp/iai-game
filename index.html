@@ -62,6 +62,10 @@
     transition:opacity .45s ease; display:block;}
   #opening.done{opacity:0;pointer-events:none;}
   #opening.gone{display:none;}
+  button{touch-action:manipulation;}
+  .slash-btn{touch-action:none;}
+  #startupNotice{position:absolute;z-index:70;left:12px;right:12px;bottom:12px;padding:12px;background:#211915;color:white;border:1px solid #ffb703;border-radius:10px;font-size:14px;line-height:1.5;}
+  html[data-game-ready="1"] #startupNotice{display:none;}
   .op-sky{position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,10,16,.38) 0%,rgba(40,16,12,.52) 100%),url('assets/bg-shrine.webp') center/cover no-repeat;
     animation:opSky 2.4s ease-out both;}
   .op-sun{position:absolute;left:50%;top:44%;width:190px;height:190px;margin:-95px 0 0 -95px;border-radius:50%;
@@ -447,6 +451,36 @@
     opacity:0;pointer-events:none;transition:opacity .25s ease,transform .35s cubic-bezier(.2,1.2,.3,1);white-space:nowrap;}
   .shobu-banner.show{opacity:1;transform:translate(-50%,-50%) scale(1);}
 
+
+  /* Visual refresh only: twilight shrine / lacquer / brushed gold. */
+  :root{--navy:#10182d;--indigo:#233d63;--crimson:#9d2338;--gold:#f5cc79;--gold2:#bf873a;--cream:#fff7e7;--panel:rgba(13,19,32,.94);--line:rgba(231,192,113,.27);}
+  html,body{background:#0a101d;}
+  #app{background:linear-gradient(180deg,rgba(8,13,27,.30),rgba(9,14,25,.14) 46%,rgba(8,13,25,.72)),url('assets/bg-shrine.webp') center/cover no-repeat;box-shadow:0 0 45px #000;}
+  .title-wrap{background:linear-gradient(155deg,rgba(17,25,43,.93),rgba(10,16,30,.95));border:1px solid #b38b4f;border-radius:16px;box-shadow:0 18px 40px #05071099,inset 0 0 0 3px #ba94531c;}
+  .home-logo .home-word{font-family:Georgia,'Times New Roman',serif;letter-spacing:5px;background:linear-gradient(180deg,#fff9e2,#edc778 54%,#a76a30);-webkit-background-clip:text;background-clip:text;color:transparent;}
+  .badge{background:#c79b451c;border-color:#b99558;color:#f9df9e;}
+  .icon-btn,.back-mini{background:#111b30e6;border:1px solid #a78b5a88;color:#fff4df;box-shadow:0 3px 8px #0005;}
+  .mode-btn{border-radius:9px;border:1px solid #7792b975;border-left:3px solid #89b7e9;background:linear-gradient(105deg,#263e60,#142238);box-shadow:inset 0 1px 0 #ffffff16,0 4px 9px #0003;}
+  .mode-btn.pro{background:linear-gradient(105deg,#722e3e,#301a2b);border-color:#b98e5788;border-left:3px solid #efc16f;}
+  .mode-desc{color:#d8e2ee;}.mode-btn.pro .mode-desc{color:#f1d8d9;}
+  .online-btn{border-radius:9px;background:#101b2fbb;border-color:#b8965b80;}
+  .diff-pill,.seg-mode .sm,.lang-grid .seg-btn{border-radius:7px;}
+  .diff-pill.active,.seg-mode .sm.active,.btn.gold,.vic-btn.primary{background:linear-gradient(180deg,#f8d990,#c99147);color:#21170e;}
+  .card,.hud-top,.speed-board,.lobby-head,.sheet{background:linear-gradient(155deg,#19243aee,#0d1526f5);border-color:#b28c5688;box-shadow:0 8px 24px #0005;}
+  .card,.hud-top,.speed-board{border-radius:12px;}
+  .sheet-head{border-bottom-color:#d5b36b55;}
+  .signal-text{background:#101b30ed;border-color:#d7af6b;color:#fff6e6;border-radius:9px;box-shadow:0 5px 16px #0007;}
+  .signal-text.strike,.signal-text.point{background:linear-gradient(135deg,#fff0aa,#f8b740);color:#24150a;}
+  .samurai-wrap .figure{width:min(47vw,210px);}
+  .samurai-wrap .figure img{max-height:240px;filter:drop-shadow(0 6px 3px #0009) drop-shadow(0 12px 16px #0009);}
+  .op-bg-img{filter:brightness(.82) contrast(1.06);}
+  .op-samurai{width:min(49vw,230px);}
+  .slash-btn{border-radius:12px;border-color:#a9cbf8;background:linear-gradient(180deg,#345a89,#152f53);box-shadow:inset 0 2px 0 #ffffff30,0 8px 22px #0007;}
+  .slash-btn.p2{background:linear-gradient(180deg,#a63a4e,#5f1829);border-color:#e4a5a6;}
+  .slash-btn.armed,.slash-btn.p2.armed{background:linear-gradient(180deg,#ffebaa,#f5ac36);border-color:#fff4c5;color:#271707;box-shadow:0 0 26px #ffc35aaa;}
+  .topbar .brand,.footer{text-shadow:0 2px 5px #000,0 0 10px #000;}
+  button:focus-visible{outline:2px solid #fff2bc;outline-offset:2px;}
+
 </style>
 </head>
 <body>
@@ -455,7 +489,8 @@
   <div id="slashFlash" style="position:absolute;inset:0;z-index:20;pointer-events:none;background:#fff;opacity:0;transition:opacity .18s ease;"></div>
 
   <!-- ===================== オープニング ===================== -->
-  <div id="opening">
+  <div id="startupNotice" role="status">ゲームを起動中です。ボタンが動かない場合は、添付ファイルのプレビューではなくJavaScript対応ブラウザで開いてください。</div>
+  <div id="opening" class="gone">
     <div class="op-bg-img"></div>
     <div class="op-spark"></div>
     <img class="op-samurai left" src="assets/samurai-blue.webp" alt="">
@@ -876,6 +911,44 @@
 
   <div class="toast" id="toast"></div>
 </div>
+
+
+
+  <!-- ===================== QR招待モーダル ===================== -->
+  <div class="modal" id="qrInviteModal">
+    <div class="sheet" role="dialog" aria-modal="true">
+      <div class="sheet-head">
+        <button class="back-arrow" data-close="qrInviteModal" onclick="document.getElementById('qrInviteModal').classList.remove('show')"><span aria-hidden="true">←</span><span data-i18n="back">戻る</span></button>
+        <h2 data-i18n="qrTitle">📱 QRコード招待対戦</h2>
+        <button class="x" data-close="qrInviteModal" onclick="document.getElementById('qrInviteModal').classList.remove('show')" aria-label="閉じる">✕</button>
+      </div>
+      <div class="sheet-body">
+        <p style="font-size:var(--t13);color:var(--muted);line-height:1.6;margin:0 0 10px;" data-i18n="qrLead">相手がアプリを入れていなくても、スマホのカメラでこのQRコードを読むだけでWebブラウザから1対1対戦に参加できます。ゲスト側は対戦と結果のみ表示され、対戦終了で自動終了します。</p>
+        <div class="code-box" style="display:flex;margin-bottom:10px;">
+          <div><div class="code-label" data-i18n="roomCode">参加コード</div><div class="code-val" id="qrRoomCode">----</div></div>
+          <button class="back-mini" id="qrRefreshBtn">🔄 再発行</button>
+        </div>
+        <div id="qrSvgWrap" style="background:#fff;border-radius:16px;padding:14px;display:flex;justify-content:center;align-items:center;margin:0 auto 10px;width:210px;height:210px;box-shadow:0 8px 24px rgba(0,0,0,.35);"></div>
+        <div id="qrUrlText" style="font-size:11px;color:#cbd5e1;word-break:break-all;background:rgba(255,255,255,.06);padding:8px 10px;border-radius:10px;margin-bottom:10px;"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn" id="qrCopyUrlBtn" style="flex:1;min-width:120px;">📋 URLをコピー</button>
+          <button class="btn gold" id="qrGuestPreviewBtn" style="flex:1;min-width:140px;">👤 ゲスト画面を体験</button>
+        </div>
+        <p style="font-size:11px;color:var(--muted);margin:10px 0 0;line-height:1.5;">※ 試作デモではゲスト画面の動作（対戦と結果のみ・終了時ロック）を確認できます。本番アプリ化時にSupabaseリアルタイム通信へ接続します。</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== ゲスト対戦終了ロック画面 ===================== -->
+  <div id="guestEndedOverlay" style="display:none;position:fixed;inset:0;z-index:200;background:rgba(10,7,6,.96);backdrop-filter:blur(10px);align-items:center;justify-content:center;padding:24px;text-align:center;">
+    <div style="max-width:340px;width:100%;background:linear-gradient(180deg,#2a1912,#170e0b);border:1px solid rgba(255,204,77,.35);border-radius:22px;padding:24px 18px;box-shadow:0 20px 60px rgba(0,0,0,.7);">
+      <div style="font-size:40px;margin-bottom:8px;">⚔️</div>
+      <div style="font-size:20px;font-weight:900;color:#ffcc4d;margin-bottom:8px;">対戦が終了しました</div>
+      <p style="font-size:13px;color:#d6cbbd;line-height:1.65;margin:0 0 14px;">QR招待対戦（Webゲスト）のセッションは終了しました。この画面からは他の機能へ進めません。</p>
+      <div id="guestFinalSummary" style="font-size:13px;font-weight:700;color:#fff;background:rgba(255,255,255,.06);border-radius:12px;padding:10px;margin-bottom:14px;"></div>
+      <div style="font-size:12px;color:#94a3b8;">タブを閉じて終了してください</div>
+    </div>
+  </div>
 
 <script>
 (() => {
@@ -1366,7 +1439,8 @@
      3) 背景キャンバス（夕暮れ竹林・桜・蛍）
   ============================================================ */
   const canvas = $('bgCanvas');
-  const ctx2d = canvas.getContext('2d');
+  let ctx2d = null;
+  try { ctx2d = canvas.getContext('2d'); } catch (e) {}
   let W = 0, H = 0, DPR = 1;
   const petals = Array.from({ length: 26 }, () => ({
     x: Math.random(), y: Math.random(),
@@ -1382,7 +1456,7 @@
     DPR = Math.min(2, window.devicePixelRatio || 1);
     W = Math.max(280, r.width); H = Math.max(380, r.height);
     canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
-    ctx2d.setTransform(DPR, 0, 0, DPR, 0, 0);
+    if (ctx2d) ctx2d.setTransform(DPR, 0, 0, DPR, 0, 0);
   }
   window.addEventListener('resize', resize);
   resize();
@@ -1419,7 +1493,7 @@
     });
     requestAnimationFrame(drawBg);
   }
-  drawBg();
+  if (ctx2d) drawBg();
 
   /* ============================================================
      4) i18n 適用
@@ -1570,7 +1644,7 @@
   }
 
   function playOpening(force) {
-    if (!force && S.skipOp) { openingEl.classList.add('gone'); openingDone = true; return; }
+    if (!force && S.skipOp) { openingEl.classList.add('gone'); openingEl.style.display = 'none'; openingDone = true; return; }
     openingDone = false;
     openingEl.className = '';
     openingEl.style.display = 'block';
@@ -1618,7 +1692,7 @@
     clearTimeout(openingTimer);
     opTimers.forEach(clearTimeout); opTimers.length = 0;
     openingEl.classList.add('done');
-    setTimeout(() => openingEl.classList.add('gone'), 480);
+    setTimeout(() => { if (openingDone) { openingEl.classList.add('gone'); openingEl.style.display = 'none'; } }, 480);
   }
   $('opSkip').addEventListener('click', endOpening);
   // オープニング中のタップでオーディオを解禁しておくと、刃が交差する瞬間に「シャキーン」が鳴る
@@ -1770,7 +1844,7 @@
   function startRound() {
     T.clear();
     G.phase = 'waiting';
-    G.p1Rt = null; G.p2Rt = null; G.lastRival = null; G.targets = { r1: 0, r2: 0, r3: 0 };
+    G.p1Rt = null; G.p2Rt = null; G.lastRival = null; G.targets = { r1: 0, r2: 0, r3: 0 }; G.signalAt = 0;
     Audio1.stopBgm();
     $('shobuBanner').classList.remove('show');
     ['singleSlashBtn', 'p1SlashBtn', 'p2SlashBtn'].forEach(id => $(id).classList.remove('locked-out'));
@@ -1825,6 +1899,24 @@
 
   function handleSlash(who) {
     if (G.phase === 'waiting') { foulSlash(who); return; }
+    if ((G.phase === 'resolved' || G.phase === 'finished') && who === 'p1' && G.mode !== '2p' && G.p1Rt === null && G.last && !G.last.foul && G.signalAt > 0) {
+      const rt = Math.max(1, Math.round(performance.now() - G.signalAt));
+      G.p1Rt = rt;
+      G.p1Times.push(rt);
+      G.last.p1Rt = rt;
+      if (G.mode === 'pro4p' && Array.isArray(G.last.proTimes)) G.last.proTimes[0] = rt;
+      Audio1.tap(); Vib.tap();
+      $('singleSlashBtn').classList.add('locked-out');
+      renderSpeedBoard();
+      if ($('victoryOverlay').classList.contains('show')) {
+        const best = G.p1Times.length ? (Math.min.apply(null, G.p1Times) / 1000).toFixed(3) + t('sec') : '-';
+        const avg = G.p1Times.length ? (G.p1Times.reduce((a, b) => a + b, 0) / G.p1Times.length / 1000).toFixed(3) + t('sec') : '-';
+        $('vicStats').innerHTML =
+          t('vicScore', { a: G.p1, b: G.p2 }) + '<br>' +
+          t('vicTimes', { p1: p1Name(), best: best, avg: avg });
+      }
+      return;
+    }
     if (G.phase !== 'ready' && G.phase !== 'grace') return;
     const rt = Math.max(1, Math.round(performance.now() - G.signalAt));
 
@@ -1879,7 +1971,9 @@
     T.clear();
     G.phase = opts.final ? 'finished' : 'resolved';
     $('singleSlashBtn').classList.remove('armed');
-    ['singleSlashBtn', 'p1SlashBtn', 'p2SlashBtn'].forEach(id => $(id).classList.add('locked-out'));
+    const keepForLateTap = (G.mode !== '2p' && !opts.foul && G.p1Rt === null && G.signalAt > 0);
+    if (!keepForLateTap) $('singleSlashBtn').classList.add('locked-out');
+    ['p1SlashBtn', 'p2SlashBtn'].forEach(id => $(id).classList.add('locked-out'));
     $('p1SlashBtn').classList.remove('armed');
     $('p2SlashBtn').classList.remove('armed');
     $('arena').classList.remove('armed');
@@ -1973,7 +2067,14 @@
   /* 入力 */
   const bind = (id, who) => {
     const el = $(id);
-    el.addEventListener('pointerdown', e => { e.preventDefault(); Audio1.ensure(); handleSlash(who); });
+    const slash = e => { e.preventDefault(); Audio1.ensure(); handleSlash(who); };
+    if (window.PointerEvent) {
+      el.addEventListener('pointerdown', slash);
+      el.addEventListener('click', e => { if (e.detail === 0) slash(e); });
+    } else {
+      el.addEventListener('touchstart', slash, { passive: false });
+      el.addEventListener('mousedown', slash);
+    }
   };
   bind('singleSlashBtn', 'p1');
   bind('p1SlashBtn', 'p1');
@@ -2451,7 +2552,8 @@
   applyI18n();
   renderStats();
   renderLobby();
-  playOpening(false);
+  document.documentElement.dataset.gameReady = "1";
+  try { playOpening(false); } catch (e) { endOpening(); }
 
   // 初回のユーザー操作でオーディオ解錠 → BGM開始
   const unlock = () => {
@@ -2643,18 +2745,18 @@
     const vs = document.getElementById('vicStatsBtn');
     const vst = document.getElementById('vicStampBtn');
     const vsh = document.getElementById('vicShareBtn');
-    const vr = document.getElementById('vicRematchBtn');
+    const vr = document.getElementById('vicRetryBtn');
     [vh, vs, vst, vsh].forEach(el => { if (el) el.style.display = 'none'; });
     if (vr) {
       vr.textContent = '対戦終了（閉じる）';
-      vr.onclick = (e) => {
+      vr.addEventListener('click', (e) => {
         e.stopImmediatePropagation();
         const ov = document.getElementById('guestEndedOverlay');
         const sum = document.getElementById('guestFinalSummary');
         const vt = document.getElementById('vicTitle');
         if (sum && vt) sum.textContent = `部屋 #${room} ・ ${vt.textContent}`;
         if (ov) ov.style.display = 'flex';
-      };
+      }, { capture: true });
     }
     document.getElementById('startCpuBtn')?.click(); setTimeout(() => { const p2 = document.getElementById('p2Label'); if (p2) p2.textContent = `🔴 ホスト #${room}`; }, 40);
   }
@@ -2670,42 +2772,5 @@
 })();
 
 </script>
-
-  <!-- ===================== QR招待モーダル ===================== -->
-  <div class="modal" id="qrInviteModal">
-    <div class="sheet" role="dialog" aria-modal="true">
-      <div class="sheet-head">
-        <button class="back-arrow" data-close="qrInviteModal" onclick="document.getElementById('qrInviteModal').classList.remove('show')"><span aria-hidden="true">←</span><span data-i18n="back">戻る</span></button>
-        <h2 data-i18n="qrTitle">📱 QRコード招待対戦</h2>
-        <button class="x" data-close="qrInviteModal" onclick="document.getElementById('qrInviteModal').classList.remove('show')" aria-label="閉じる">✕</button>
-      </div>
-      <div class="sheet-body">
-        <p style="font-size:var(--t13);color:var(--muted);line-height:1.6;margin:0 0 10px;" data-i18n="qrLead">相手がアプリを入れていなくても、スマホのカメラでこのQRコードを読むだけでWebブラウザから1対1対戦に参加できます。ゲスト側は対戦と結果のみ表示され、対戦終了で自動終了します。</p>
-        <div class="code-box" style="display:flex;margin-bottom:10px;">
-          <div><div class="code-label" data-i18n="roomCode">参加コード</div><div class="code-val" id="qrRoomCode">----</div></div>
-          <button class="back-mini" id="qrRefreshBtn">🔄 再発行</button>
-        </div>
-        <div id="qrSvgWrap" style="background:#fff;border-radius:16px;padding:14px;display:flex;justify-content:center;align-items:center;margin:0 auto 10px;width:210px;height:210px;box-shadow:0 8px 24px rgba(0,0,0,.35);"></div>
-        <div id="qrUrlText" style="font-size:11px;color:#cbd5e1;word-break:break-all;background:rgba(255,255,255,.06);padding:8px 10px;border-radius:10px;margin-bottom:10px;"></div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button class="btn" id="qrCopyUrlBtn" style="flex:1;min-width:120px;">📋 URLをコピー</button>
-          <button class="btn gold" id="qrGuestPreviewBtn" style="flex:1;min-width:140px;">👤 ゲスト画面を体験</button>
-        </div>
-        <p style="font-size:11px;color:var(--muted);margin:10px 0 0;line-height:1.5;">※ 試作デモではゲスト画面の動作（対戦と結果のみ・終了時ロック）を確認できます。本番アプリ化時にSupabaseリアルタイム通信へ接続します。</p>
-      </div>
-    </div>
-  </div>
-
-  <!-- ===================== ゲスト対戦終了ロック画面 ===================== -->
-  <div id="guestEndedOverlay" style="display:none;position:fixed;inset:0;z-index:200;background:rgba(10,7,6,.96);backdrop-filter:blur(10px);align-items:center;justify-content:center;padding:24px;text-align:center;">
-    <div style="max-width:340px;width:100%;background:linear-gradient(180deg,#2a1912,#170e0b);border:1px solid rgba(255,204,77,.35);border-radius:22px;padding:24px 18px;box-shadow:0 20px 60px rgba(0,0,0,.7);">
-      <div style="font-size:40px;margin-bottom:8px;">⚔️</div>
-      <div style="font-size:20px;font-weight:900;color:#ffcc4d;margin-bottom:8px;">対戦が終了しました</div>
-      <p style="font-size:13px;color:#d6cbbd;line-height:1.65;margin:0 0 14px;">QR招待対戦（Webゲスト）のセッションは終了しました。この画面からは他の機能へ進めません。</p>
-      <div id="guestFinalSummary" style="font-size:13px;font-weight:700;color:#fff;background:rgba(255,255,255,.06);border-radius:12px;padding:10px;margin-bottom:14px;"></div>
-      <div style="font-size:12px;color:#94a3b8;">タブを閉じて終了してください</div>
-    </div>
-  </div>
-
 </body>
 </html>
