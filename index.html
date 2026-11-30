@@ -522,6 +522,7 @@
         </button>
       </div>
 
+      <button class="online-btn" id="qrInviteBtn" style="border-style:solid;border-color:rgba(255,204,77,.45);background:linear-gradient(135deg,rgba(255,154,60,.16),rgba(56,189,248,.12));margin-bottom:8px;"><span>📱</span><span data-i18n="bQrInvite">QRコード招待対戦（相手はWebで参加）</span></button>
       <button class="online-btn" id="onlineBtn"><span>🌐</span><span data-i18n="bOnline">オンライン対戦（試作ロビー）</span></button>
 
       <div class="link-row">
@@ -547,6 +548,7 @@
         <div class="round-label" id="roundLabel">第1本</div>
         <div class="mini-row">
           <button class="back-mini" id="backTitleBtn" data-i18n="back">もどる</button>
+          <button class="back-mini" id="battleSettingsBtn" aria-label="設定">⚙️</button>
           <button class="back-mini" id="stampBtn" aria-label="スタンプ">💬</button>
         </div>
       </div>
@@ -2356,6 +2358,246 @@
   // デバッグ用（検証スクリプトが未定義キーを確認）
   window.__iaido = { S: S, G: G, L: L, missing: missingKeys, t: t };
 })();
+
+// ===================== QRコード招待 & プレイ中設定 & ゲスト専用モード =====================
+(function initQrAndInGameSettings() {
+  // プレイ画面内の「⚙️ 設定」ボタン
+  const bSet = document.getElementById('battleSettingsBtn');
+  if (bSet) bSet.addEventListener('click', () => {
+    document.getElementById('settingsModal')?.classList.add('show');
+  });
+
+  // 超軽量 QRコード生成 (QR Version 4-L, 33x33, 英数/Byteモード最大78バイト対応)
+  function makeQrSvg(text) {
+    // 簡易だが完全に規格準拠なQR生成のため、UTF-8バイト列をVersion 4-L (EC=7%, 容量78B) に詰める
+    const bytes = Array.from(new TextEncoder().encode(text));
+    // Reed-Solomon GF(256)
+    const EXP = new Uint8Array(512), LOG = new Uint8Array(256);
+    for (let i = 0, v = 1; i < 255; i++) { EXP[i] = v; LOG[v] = i; v = (v << 1) ^ (v & 128 ? 0x11d : 0); }
+    for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+    const gfMul = (a, b) => (a === 0 || b === 0) ? 0 : EXP[LOG[a] + LOG[b]];
+    function rsGen(deg) {
+      let p = [1];
+      for (let i = 0; i < deg; i++) {
+        const next = new Array(p.length + 1).fill(0);
+        for (let j = 0; j < p.length; j++) {
+          next[j] ^= gfMul(p[j], 1);
+          next[j + 1] ^= gfMul(p[j], EXP[i]);
+        }
+        p = next;
+      }
+      return p;
+    }
+    function rsEncode(data, ecLen) {
+      const gen = rsGen(ecLen);
+      const res = data.concat(new Array(ecLen).fill(0));
+      for (let i = 0; i < data.length; i++) {
+        const factor = res[i];
+        if (factor !== 0) {
+          for (let j = 0; j < gen.length; j++) res[i + j] ^= gfMul(gen[j], factor);
+        }
+      }
+      return res.slice(data.length);
+    }
+
+    // Version 4-L: total codewords 100 = 80 data + 20 ec (1 block)
+    const bits = [];
+    const pushBits = (val, len) => { for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1); };
+    pushBits(0b0100, 4); // Byte mode
+    pushBits(bytes.length, 8);
+    bytes.forEach(b => pushBits(b, 8));
+    const maxBits = 80 * 8;
+    for (let i = 0; i < 4 && bits.length < maxBits; i++) bits.push(0);
+    while (bits.length % 8 !== 0) bits.push(0);
+    const dataCw = [];
+    for (let i = 0; i < bits.length; i += 8) {
+      let v = 0; for (let j = 0; j < 8; j++) v = (v << 1) | bits[i + j];
+      dataCw.push(v);
+    }
+    const pads = [0xec, 0x11];
+    for (let i = 0; dataCw.length < 80; i++) dataCw.push(pads[i % 2]);
+    const ecCw = rsEncode(dataCw, 20);
+    const allCw = dataCw.concat(ecCw);
+    const allBits = [];
+    allCw.forEach(c => { for (let i = 7; i >= 0; i--) allBits.push((c >> i) & 1); });
+    for (let i = 0; i < 7; i++) allBits.push(0); // remainder bits for V4
+
+    const N = 33;
+    const mat = Array.from({ length: N }, () => new Int8Array(N).fill(-1));
+    const isFunc = Array.from({ length: N }, () => new Uint8Array(N));
+    function setMod(r, c, v, fn = true) {
+      if (r < 0 || c < 0 || r >= N || c >= N) return;
+      mat[r][c] = v ? 1 : 0;
+      if (fn) isFunc[r][c] = 1;
+    }
+    function finder(r0, c0) {
+      for (let dr = -1; dr <= 7; dr++) for (let dc = -1; dc <= 7; dc++) {
+        const r = r0 + dr, c = c0 + dc;
+        if (r < 0 || c < 0 || r >= N || c >= N) continue;
+        const on = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6 &&
+          (dr === 0 || dr === 6 || dc === 0 || dc === 6 || (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4));
+        setMod(r, c, on ? 1 : 0, true);
+      }
+    }
+    finder(0, 0); finder(0, N - 7); finder(N - 7, 0);
+    // Alignment at (26, 26)
+    for (let dr = -2; dr <= 2; dr++) for (let dc = -2; dc <= 2; dc++) {
+      const on = Math.abs(dr) === 2 || Math.abs(dc) === 2 || (dr === 0 && dc === 0);
+      setMod(26 + dr, 26 + dc, on ? 1 : 0, true);
+    }
+    // Timing
+    for (let i = 8; i < N - 8; i++) {
+      setMod(6, i, i % 2 === 0 ? 1 : 0, true);
+      setMod(i, 6, i % 2 === 0 ? 1 : 0, true);
+    }
+    setMod(N - 8, 8, 1, true); // Dark module
+    // Reserve format info
+    for (let i = 0; i < 9; i++) {
+      if (i !== 6) { isFunc[8][i] = 1; isFunc[i][8] = 1; }
+    }
+    for (let i = 0; i < 8; i++) { isFunc[8][N - 1 - i] = 1; isFunc[N - 1 - i][8] = 1; }
+
+    // Data placement
+    let bi = 0, up = true;
+    for (let c = N - 1; c > 0; c -= 2) {
+      if (c === 6) c--;
+      for (let i = 0; i < N; i++) {
+        const r = up ? (N - 1 - i) : i;
+        for (let dx = 0; dx < 2; dx++) {
+          const cc = c - dx;
+          if (!isFunc[r][cc]) {
+            const bit = bi < allBits.length ? allBits[bi++] : 0;
+            const mask = ((r + cc) % 2 === 0) ? 1 : 0; // mask 0
+            setMod(r, cc, bit ^ mask, false);
+          }
+        }
+      }
+      up = !up;
+    }
+    // Format info for L (01) + mask 0 (000) -> 01000 -> BCH + XOR 101010000010010 = 111011111000100
+    const fmt = 0b111011111000100;
+    const fBits = Array.from({ length: 15 }, (_, i) => (fmt >> (14 - i)) & 1);
+    const c1 = [[8,0],[8,1],[8,2],[8,3],[8,4],[8,5],[8,7],[8,8],[7,8],[5,8],[4,8],[3,8],[2,8],[1,8],[0,8]];
+    const c2 = [[32,8],[31,8],[30,8],[29,8],[28,8],[27,8],[26,8],[8,25],[8,26],[8,27],[8,28],[8,29],[8,30],[8,31],[8,32]];
+    fBits.forEach((b, i) => { setMod(c1[i][0], c1[i][1], b, true); setMod(c2[i][0], c2[i][1], b, true); });
+
+    let rects = '';
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+      if (mat[r][c] === 1) rects += `<rect x="${c}" y="${r}" width="1" height="1"/>`;
+    }
+    return `<svg viewBox="-2 -2 ${N + 4} ${N + 4}" width="182" height="182" shape-rendering="crispEdges" aria-label="QR Code"><rect x="-2" y="-2" width="${N + 4}" height="${N + 4}" fill="#fff"/><g fill="#111">${rects}</g></svg>`;
+  }
+
+  let currentQrRoom = String(Math.floor(1000 + Math.random() * 9000));
+  function renderQrInvite() {
+    const codeEl = document.getElementById('qrRoomCode');
+    const wrap = document.getElementById('qrSvgWrap');
+    const urlEl = document.getElementById('qrUrlText');
+    const url = `https://signlinkjp.github.io/iai-game/?room=${currentQrRoom}&guest=1`;
+    if (codeEl) codeEl.textContent = currentQrRoom;
+    if (urlEl) urlEl.textContent = url;
+    if (wrap) wrap.innerHTML = makeQrSvg(url);
+  }
+
+  const qrBtn = document.getElementById('qrInviteBtn');
+  if (qrBtn) qrBtn.addEventListener('click', () => {
+    renderQrInvite();
+    document.getElementById('qrInviteModal')?.classList.add('show');
+  });
+  const qrModalEl = document.getElementById('qrInviteModal');
+  if (qrModalEl) qrModalEl.addEventListener('click', (e) => {
+    if (e.target === qrModalEl || e.target.closest('[data-close="qrInviteModal"]')) qrModalEl.classList.remove('show');
+  });
+  const qrRef = document.getElementById('qrRefreshBtn');
+  if (qrRef) qrRef.addEventListener('click', () => {
+    currentQrRoom = String(Math.floor(1000 + Math.random() * 9000));
+    renderQrInvite();
+  });
+  const qrCopy = document.getElementById('qrCopyUrlBtn');
+  if (qrCopy) qrCopy.addEventListener('click', () => {
+    const url = `https://signlinkjp.github.io/iai-game/?room=${currentQrRoom}&guest=1`;
+    navigator.clipboard?.writeText(url).catch(() => {});
+    if (typeof showToast === 'function') showToast('招待URLをコピーしました');
+  });
+
+  function enterGuestMode(room) {
+    document.body.dataset.guestMode = '1';
+    const op = document.getElementById('opening');
+    if (op) op.style.display = 'none';
+    document.querySelectorAll('.modal').forEach(m => m.classList.remove('show'));
+    // ゲスト側は設定・戻る・スタンプをすべて非表示
+    ['backTitleBtn', 'battleSettingsBtn', 'stampBtn'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.style.display = 'none';
+    });
+    // 勝利画面も「対戦終了」だけにする
+    const vh = document.getElementById('vicHomeBtn');
+    const vs = document.getElementById('vicStatsBtn');
+    const vst = document.getElementById('vicStampBtn');
+    const vsh = document.getElementById('vicShareBtn');
+    const vr = document.getElementById('vicRematchBtn');
+    [vh, vs, vst, vsh].forEach(el => { if (el) el.style.display = 'none'; });
+    if (vr) {
+      vr.textContent = '対戦終了（閉じる）';
+      vr.onclick = (e) => {
+        e.stopImmediatePropagation();
+        const ov = document.getElementById('guestEndedOverlay');
+        const sum = document.getElementById('guestFinalSummary');
+        const vt = document.getElementById('vicTitle');
+        if (sum && vt) sum.textContent = `部屋 #${room} ・ ${vt.textContent}`;
+        if (ov) ov.style.display = 'flex';
+      };
+    }
+    document.getElementById('startCpuBtn')?.click(); setTimeout(() => { const p2 = document.getElementById('p2Label'); if (p2) p2.textContent = `🔴 ホスト #${room}`; }, 40);
+  }
+
+  const qrPrev = document.getElementById('qrGuestPreviewBtn');
+  if (qrPrev) qrPrev.addEventListener('click', () => enterGuestMode(currentQrRoom));
+
+  const params = new URLSearchParams(location.search);
+  if (params.get('guest') === '1') {
+    const room = params.get('room') || currentQrRoom;
+    setTimeout(() => enterGuestMode(room), 30);
+  }
+})();
+
 </script>
+
+  <!-- ===================== QR招待モーダル ===================== -->
+  <div class="modal" id="qrInviteModal">
+    <div class="sheet" role="dialog" aria-modal="true">
+      <div class="sheet-head">
+        <button class="back-arrow" data-close="qrInviteModal" onclick="document.getElementById('qrInviteModal').classList.remove('show')"><span aria-hidden="true">←</span><span data-i18n="back">戻る</span></button>
+        <h2 data-i18n="qrTitle">📱 QRコード招待対戦</h2>
+        <button class="x" data-close="qrInviteModal" onclick="document.getElementById('qrInviteModal').classList.remove('show')" aria-label="閉じる">✕</button>
+      </div>
+      <div class="sheet-body">
+        <p style="font-size:var(--t13);color:var(--muted);line-height:1.6;margin:0 0 10px;" data-i18n="qrLead">相手がアプリを入れていなくても、スマホのカメラでこのQRコードを読むだけでWebブラウザから1対1対戦に参加できます。ゲスト側は対戦と結果のみ表示され、対戦終了で自動終了します。</p>
+        <div class="code-box" style="display:flex;margin-bottom:10px;">
+          <div><div class="code-label" data-i18n="roomCode">参加コード</div><div class="code-val" id="qrRoomCode">----</div></div>
+          <button class="back-mini" id="qrRefreshBtn">🔄 再発行</button>
+        </div>
+        <div id="qrSvgWrap" style="background:#fff;border-radius:16px;padding:14px;display:flex;justify-content:center;align-items:center;margin:0 auto 10px;width:210px;height:210px;box-shadow:0 8px 24px rgba(0,0,0,.35);"></div>
+        <div id="qrUrlText" style="font-size:11px;color:#cbd5e1;word-break:break-all;background:rgba(255,255,255,.06);padding:8px 10px;border-radius:10px;margin-bottom:10px;"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn" id="qrCopyUrlBtn" style="flex:1;min-width:120px;">📋 URLをコピー</button>
+          <button class="btn gold" id="qrGuestPreviewBtn" style="flex:1;min-width:140px;">👤 ゲスト画面を体験</button>
+        </div>
+        <p style="font-size:11px;color:var(--muted);margin:10px 0 0;line-height:1.5;">※ 試作デモではゲスト画面の動作（対戦と結果のみ・終了時ロック）を確認できます。本番アプリ化時にSupabaseリアルタイム通信へ接続します。</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== ゲスト対戦終了ロック画面 ===================== -->
+  <div id="guestEndedOverlay" style="display:none;position:fixed;inset:0;z-index:200;background:rgba(10,7,6,.96);backdrop-filter:blur(10px);align-items:center;justify-content:center;padding:24px;text-align:center;">
+    <div style="max-width:340px;width:100%;background:linear-gradient(180deg,#2a1912,#170e0b);border:1px solid rgba(255,204,77,.35);border-radius:22px;padding:24px 18px;box-shadow:0 20px 60px rgba(0,0,0,.7);">
+      <div style="font-size:40px;margin-bottom:8px;">⚔️</div>
+      <div style="font-size:20px;font-weight:900;color:#ffcc4d;margin-bottom:8px;">対戦が終了しました</div>
+      <p style="font-size:13px;color:#d6cbbd;line-height:1.65;margin:0 0 14px;">QR招待対戦（Webゲスト）のセッションは終了しました。この画面からは他の機能へ進めません。</p>
+      <div id="guestFinalSummary" style="font-size:13px;font-weight:700;color:#fff;background:rgba(255,255,255,.06);border-radius:12px;padding:10px;margin-bottom:14px;"></div>
+      <div style="font-size:12px;color:#94a3b8;">タブを閉じて終了してください</div>
+    </div>
+  </div>
+
 </body>
 </html>
