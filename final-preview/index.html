@@ -84,7 +84,7 @@ function voiceFix(s){
       if(!S.se||document.hidden||!this.available()||(!manual&&!G.celebrating))return;
       const v=victoryVoice[fighter]||victoryVoice.samurai;
       this.stop();
-      const status=$('voiceCheckStatus');
+      const status=$('wardrobeModal').classList.contains('show')?$('wardrobeVoiceStatus'):$('voiceCheckStatus');
       try{
         const u=new SpeechSynthesisUtterance(prime?'あ':v.line);
         u.lang='ja-JP';u.pitch=v.pitch;u.rate=v.rate;u.volume=prime?0:1;
@@ -102,9 +102,9 @@ function voiceFix(s){
     play(fighter){this.speak(fighter,false,false);},
     preview(fighter){this.speak(fighter,true,false);}
 `+s.slice(b);
- rep("const unlock = () => { Audio1.unlock(); Voice1.unlock(); };","const unlock = () => Audio1.unlock();\n  document.addEventListener('click',e=>{if(e.isTrusted&&!e.target.closest('#voiceTestBtn,#vicVoiceBtn'))Voice1.unlock();},{passive:true});\n  document.addEventListener('touchend',e=>{if(e.isTrusted&&!e.target.closest('#voiceTestBtn,#vicVoiceBtn'))Voice1.unlock();},{passive:true});\n  try { window.speechSynthesis?.getVoices(); } catch(_) {}");
+ rep("const unlock = () => { Audio1.unlock(); Voice1.unlock(); };","const unlock = () => Audio1.unlock();\n  document.addEventListener('click',e=>{if(e.isTrusted&&!e.target.closest('#voiceTestBtn,#vicVoiceBtn'))Voice1.unlock();},{capture:true,passive:true});\n  document.addEventListener('touchend',e=>{if(e.isTrusted&&!e.target.closest('#voiceTestBtn,#vicVoiceBtn'))Voice1.unlock();},{passive:true});\n  try { window.speechSynthesis?.getVoices(); } catch(_) {}");
  rep('<div class="note" id="proStatus" role="status" aria-live="polite"></div>','<div class="note" id="proStatus" role="status" aria-live="polite"></div>');
- rep('<button class="btn gold" id="wardrobeSave" data-i18n="wardrobeSave">','<button class="btn ghost" id="voiceTestBtn" data-i18n="voiceTest">🔊 ボイス試聴</button><button class="btn gold" id="wardrobeSave" data-i18n="wardrobeSave">');
+ rep('<button class="btn gold" id="wardrobeSave" data-i18n="wardrobeSave">','<button class="btn ghost" id="voiceTestBtn" data-i18n="voiceTest">🔊 ボイス試聴</button><div id="wardrobeVoiceStatus" class="wardrobe-status" role="status"></div><button class="btn gold" id="wardrobeSave" data-i18n="wardrobeSave">');
  rep('<div class="vic-stats" id="vicStats"></div>','<div class="vic-stats" id="vicStats"></div><div id="voiceCheckStatus" role="status" style="font-size:var(--t12);overflow-wrap:anywhere"></div><button class="vic-btn secondary" id="vicVoiceBtn" data-i18n="voiceReplay">🔊 勝利ボイスを再生</button>');
  rep("    effect(()=>Voice1.play(fighter),v.at);","    $('voiceCheckStatus').textContent='';\n    effect(()=>Voice1.play(fighter),Math.min(v.at,400));");
  rep("  $('danceSkip').addEventListener('click',finishVictoryDance);",`  $('danceSkip').addEventListener('click',finishVictoryDance);
