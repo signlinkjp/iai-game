@@ -65,13 +65,68 @@ function patchIAI(s){
  rep("if (key === 'se' || key === 'bgm') Audio1.syncBgm();", "if (key === 'se' || key === 'bgm') Audio1.syncBgm();\n    if (key === 'se' && !val) Voice1.stop();");
  return s;
 }
+function voiceFix(s){
+ function rep(a,b){if(s.split(a).length!==2)throw Error('Voice patch mismatch: '+a.slice(0,90));s=s.replace(a,b);}
+ rep("const Voice1={primed:false,utterance:null,","const Voice1={primed:false,utterance:null,primer:false,started:false,watchdog:null,");
+ const a=s.indexOf("    unlock(){",s.indexOf("const Voice1=")),b=s.indexOf("\n  };",a);
+ if(a<0||b<a)throw Error("Voice engine missing");
+ s=s.slice(0,a)+`    unlock(){
+      if(this.primed||this.utterance||!S.se||document.hidden||!this.available()||G.celebrating||G.phase!=='idle')return;
+      // Only called from a trusted completed tap/click; do not mark unlocked until speech starts.
+      this.speak('samurai',true,true);
+    },
+    stop(){
+      clearTimeout(this.watchdog); this.watchdog=null;
+      const active=this.utterance;this.utterance=null;this.primer=false;this.started=false;
+      if(active)try{this.api.cancel();}catch(_){}
+    },
+    speak(fighter,manual=false,prime=false){
+      if(!S.se||document.hidden||!this.available()||(!manual&&!G.celebrating))return;
+      const v=victoryVoice[fighter]||victoryVoice.samurai;
+      this.stop();
+      const status=$('voiceCheckStatus');
+      try{
+        const u=new SpeechSynthesisUtterance(prime?'あ':v.line);
+        u.lang='ja-JP';u.pitch=v.pitch;u.rate=v.rate;u.volume=prime?0:1;
+        const voice=this.choose(v.gender);if(voice)u.voice=voice;
+        this.utterance=u;this.primer=prime;
+        if(!prime)status.textContent='🔊 '+v.line;
+        u.onstart=()=>{if(this.utterance!==u)return;this.primed=true;this.started=true;clearTimeout(this.watchdog);};
+        u.onend=()=>{if(this.utterance!==u)return;clearTimeout(this.watchdog);this.utterance=null;this.primer=false;this.started=false;};
+        u.onerror=()=>{if(this.utterance!==u)return;this.primed=false;this.stop();if(!prime)status.textContent='🔇 '+t('voiceRetry');};
+        this.watchdog=setTimeout(()=>{if(this.utterance!==u||this.started)return;this.primed=false;this.stop();if(!prime)status.textContent='🔇 '+t('voiceRetry');},1200);
+        if(this.api.paused&&this.api.resume)this.api.resume();
+        this.api.speak(u);
+      }catch(_){this.primed=false;this.stop();if(!prime)status.textContent='🔇 '+t('voiceRetry');}
+    },
+    play(fighter){this.speak(fighter,false,false);},
+    preview(fighter){this.speak(fighter,true,false);}
+`+s.slice(b);
+ rep("const unlock = () => { Audio1.unlock(); Voice1.unlock(); };","const unlock = () => Audio1.unlock();\n  document.addEventListener('click',e=>{if(e.isTrusted&&!e.target.closest('#voiceTestBtn,#vicVoiceBtn'))Voice1.unlock();},{passive:true});\n  document.addEventListener('touchend',e=>{if(e.isTrusted&&!e.target.closest('#voiceTestBtn,#vicVoiceBtn'))Voice1.unlock();},{passive:true});\n  try { window.speechSynthesis?.getVoices(); } catch(_) {}");
+ rep('<div class="note" id="proStatus" role="status" aria-live="polite"></div>','<div class="note" id="proStatus" role="status" aria-live="polite"></div>');
+ rep('<button class="btn gold" id="wardrobeSave" data-i18n="wardrobeSave">','<button class="btn ghost" id="voiceTestBtn" data-i18n="voiceTest">🔊 ボイス試聴</button><button class="btn gold" id="wardrobeSave" data-i18n="wardrobeSave">');
+ rep('<div class="vic-stats" id="vicStats"></div>','<div class="vic-stats" id="vicStats"></div><div id="voiceCheckStatus" role="status" style="font-size:var(--t12);overflow-wrap:anywhere"></div><button class="vic-btn secondary" id="vicVoiceBtn" data-i18n="voiceReplay">🔊 勝利ボイスを再生</button>');
+ rep("    effect(()=>Voice1.play(fighter),v.at);","    $('voiceCheckStatus').textContent='';\n    effect(()=>Voice1.play(fighter),Math.min(v.at,400));");
+ rep("  $('danceSkip').addEventListener('click',finishVictoryDance);",`  $('danceSkip').addEventListener('click',finishVictoryDance);
+  $('voiceTestBtn').addEventListener('click',()=>{Audio1.unlock();Voice1.preview(readWardrobe().fighter);});
+  $('vicVoiceBtn').addEventListener('click',()=>{Audio1.unlock();Voice1.preview($('victoryDance').dataset.fighter||'samurai');});
+  for(const id of ['vicHomeBtn','vicRetryBtn'])$(id).addEventListener('click',()=>Voice1.stop(),true);`);
+ rep("const DANCE_MS=5400;",`const voiceUI={
+ ja:['🔊 ボイス試聴','🔊 勝利ボイスを再生','音声が聞こえない場合は再生ボタンを押してください。'],
+ en:['🔊 Voice test','🔊 Replay victory voice','If silent, tap replay.'],
+ 'zh-Hans':['🔊 试听','🔊 重播胜利语音','无声时请点击重播。'],'zh-Hant':['🔊 試聽','🔊 重播勝利語音','無聲時請點擊重播。'],
+ ko:['🔊 음성 듣기','🔊 승리 음성 재생','소리가 없으면 다시 재생하세요.'],es:['🔊 Probar voz','🔊 Repetir voz de victoria','Si no suena, pulsa repetir.'],fr:['🔊 Tester la voix','🔊 Rejouer la voix de victoire','Sans son, appuyez sur rejouer.'],de:['🔊 Stimme testen','🔊 Siegesstimme wiederholen','Bei Stille erneut abspielen.'],pt:['🔊 Testar voz','🔊 Repetir voz de vitória','Sem som, toque em repetir.'],it:['🔊 Prova voce','🔊 Ripeti voce di vittoria','Se muta, premi ripeti.'],th:['🔊 ทดลองเสียง','🔊 เล่นเสียงชัยชนะซ้ำ','ถ้าไม่มีเสียงให้กดเล่นซ้ำ'],vi:['🔊 Thử giọng','🔊 Phát lại giọng chiến thắng','Nếu không có tiếng, hãy phát lại.']};
+ for(const [lang,values] of Object.entries(voiceUI)){[I18N[lang].voiceTest,I18N[lang].voiceReplay,I18N[lang].voiceRetry]=values;}
+ const DANCE_MS=5400;`);
+ return s;
+}
 (async()=>{try{
  const src=new URL('../approved-preview/index.html',location.href);
  const response=await fetch(src,{cache:'default'});
  if(!response.ok)throw Error('HTTP '+response.status);
  let s=await response.text();
  if(!s.includes('const embeddedFighters=')||!s.includes('const DANCE_MS=5400;'))throw Error('承認済み素材入りゲームのバージョンが異なります');
- s=patchIAI(s).replace('<head>','<head><base href="../approved-preview/">');
+ s=voiceFix(patchIAI(s)).replace('<head>','<head><base href="../approved-preview/">');
  document.open();document.write(s);document.close();
  }catch(e){document.getElementById('status').textContent='ゲームの読み込みに失敗しました。再読み込みしてください。 '+String(e.message||e);}
 })();
