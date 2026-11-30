@@ -1,0 +1,24 @@
+{
+  "name": "iai-game",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "IAI!! — 居合早抜きバトル（Capacitor iOS）",
+  "license": "UNLICENSED",
+  "scripts": {
+    "test": "node --test tests/basic.test.mjs",
+    "www": "node tools/make-www.mjs",
+    "ios:sync": "cap sync ios"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "dependencies": {
+    "@capacitor/core": "8.6.2",
+    "@capacitor/haptics": "8.0.0",
+    "@capacitor/ios": "8.6.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.6.2"
+  }
+}

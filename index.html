@@ -61,7 +61,7 @@
     transition:opacity .45s ease; display:block;}
   #opening.done{opacity:0;pointer-events:none;}
   #opening.gone{display:none;}
-  .op-sky{position:absolute;inset:0;background:linear-gradient(180deg,#3d2b4a 0%,#b5563c 42%,#f2a65a 68%,#f7d08a 100%);
+  .op-sky{position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,10,16,.38) 0%,rgba(40,16,12,.52) 100%),url('assets/bg-shrine.webp') center/cover no-repeat;
     animation:opSky 2.4s ease-out both;}
   .op-sun{position:absolute;left:50%;top:44%;width:190px;height:190px;margin:-95px 0 0 -95px;border-radius:50%;
     background:radial-gradient(circle,#fff6cf 0%,#ffd479 42%,rgba(255,170,80,.15) 70%,rgba(0,0,0,0) 72%);
@@ -207,8 +207,8 @@
   .samurai-wrap{position:relative;width:46%;display:flex;flex-direction:column;align-items:center;
     transition:transform .14s cubic-bezier(.2,.9,.3,1.2);}
   .samurai-wrap .figure{width:min(45vw,158px);transition:filter .2s ease;}
-  .samurai-wrap .figure svg{width:100%;height:auto;display:block;animation:bob 3.2s ease-in-out infinite;}
-  .samurai-wrap.right .figure{transform:scaleX(-1);}
+  .samurai-wrap .figure img{width:100%;height:auto;max-height:196px;object-fit:contain;display:block;animation:bob 3.2s ease-in-out infinite;filter:drop-shadow(0 10px 16px rgba(0,0,0,.62));}
+  .samurai-wrap.right .figure{transform:none;}
   @keyframes bob{0%,100%{transform:translateY(0);}50%{transform:translateY(-4px);}}
   .aura{position:absolute;bottom:10px;left:50%;width:150px;height:150px;margin-left:-75px;border-radius:50%;
     background:radial-gradient(circle,rgba(255,209,102,.55),rgba(255,170,60,0) 68%);opacity:0;
@@ -408,6 +408,21 @@
   .vic-comment{margin:3px 0 5px;font-size:var(--t12);font-weight:900;color:#ffd894;line-height:1.45;}
   .vic-rank{font-size:var(--t10);color:#e6dac9;margin-bottom:9px;line-height:1.5;}
   .verdict-sub{text-align:center;font-size:var(--t10);font-weight:800;color:#ffe1a8;margin:-3px 0 5px;min-height:0;}
+
+  .home-logo{display:inline-flex;align-items:center;justify-content:center;gap:4px;margin:2px 0 4px;}
+  .home-logo .home-word{font-size:48px;font-weight:900;letter-spacing:4px;line-height:1;
+    background:linear-gradient(180deg,#fff9e6 0%,#ffd166 48%,#ff8c42 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 4px 12px rgba(0,0,0,.65));}
+  .home-swords{position:relative;width:54px;height:52px;display:inline-block;flex:none;
+    filter:drop-shadow(0 3px 8px rgba(0,0,0,.65));}
+  .home-swords svg{position:absolute;left:-6px;top:21px;width:66px;height:11px;}
+  .home-swords svg.sk1{transform:rotate(-48deg);}
+  .home-swords svg.sk2{transform:rotate(48deg) scaleX(-1);}
+  .lang-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:100%;margin-top:8px;}
+  .lang-grid .seg-btn{font-size:12px;padding:7px 4px;border-radius:10px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .srow.lang-row{flex-direction:column;align-items:stretch;}
+
 </style>
 </head>
 <body>
@@ -485,8 +500,26 @@
     </div>
 
     <div class="title-wrap">
-      <div class="badge" data-i18n="badge">試作デモ · 居合早抜きバトル</div>
-      <h1 data-i18n="h1">IAI!!</h1>
+      <div class="badge" data-i18n="badge">居合早抜きバトル · Samurai Quick Draw</div>
+      <h1 class="home-logo" aria-label="IAI!!">
+        <span class="home-word">IAI</span>
+        <span class="home-swords" aria-hidden="true">
+          <svg class="sk1" viewBox="0 0 240 34" aria-hidden="true">
+            <path d="M26 17 C 80 8, 150 6, 226 10 L 236 15 L 226 19 C 150 22, 80 24, 26 20 Z" fill="#e8eff7"/>
+            <path d="M30 17 C 90 10, 160 9, 228 12" stroke="#fff" stroke-width="2.4" fill="none" opacity=".95"/>
+            <rect x="19" y="5" width="8" height="24" rx="3" fill="#ffb703"/>
+            <rect x="0" y="10" width="21" height="14" rx="5" fill="#2a1a12"/>
+            <path d="M4 14h14M4 18h14M4 22h14" stroke="#c9a06a" stroke-width="1.5" opacity=".9"/>
+          </svg>
+          <svg class="sk2" viewBox="0 0 240 34" aria-hidden="true">
+            <path d="M26 17 C 80 8, 150 6, 226 10 L 236 15 L 226 19 C 150 22, 80 24, 26 20 Z" fill="#e8eff7"/>
+            <path d="M30 17 C 90 10, 160 9, 228 12" stroke="#fff" stroke-width="2.4" fill="none" opacity=".95"/>
+            <rect x="19" y="5" width="8" height="24" rx="3" fill="#ffb703"/>
+            <rect x="0" y="10" width="21" height="14" rx="5" fill="#2a1a12"/>
+            <path d="M4 14h14M4 18h14M4 22h14" stroke="#c9a06a" stroke-width="1.5" opacity=".9"/>
+          </svg>
+        </span>
+      </h1>
       <div class="title-sub" data-i18n="gameSub">居合早抜きバトル ／ Samurai Quick Draw</div>
       <div><span class="rank-chip" id="titleRankChip">🥋 見習い浪人</span></div>
       <div class="mini-stats" id="titleMiniStats"></div>
@@ -534,7 +567,7 @@
         <button class="link-btn" data-open="settingsModal" data-i18n="bSettings">⚙️ 設定</button>
       </div>
     </div>
-    <div class="footer" data-i18n="footer">IAI!! v0.2 試作 · データは端末内のみで完結</div>
+    <div class="footer" data-i18n="footer">IAI!! v1.0 · データは端末内のみで完結</div>
   </section>
 
   <!-- ===================== 対戦 ===================== -->
@@ -567,49 +600,15 @@
         <div class="samurai-wrap left" id="samuraiLeft">
           <div class="aura"></div>
           <div class="figure">
-            <svg viewBox="0 0 180 180" aria-label="蒼侍">
-              <ellipse cx="90" cy="168" rx="44" ry="9" fill="rgba(0,0,0,0.32)"/>
-              <path d="M58 92 L118 92 L130 144 L48 144 Z" fill="#1d4ed8" stroke="#0f172a" stroke-width="3"/>
-              <path d="M72 92 L106 92 L112 144 L66 144 Z" fill="#1e293b"/>
-              <rect x="64" y="114" width="50" height="8" rx="3" fill="#fbbf24"/>
-              <rect x="64" y="142" width="16" height="22" rx="5" fill="#0f172a"/>
-              <rect x="96" y="142" width="16" height="22" rx="5" fill="#0f172a"/>
-              <path d="M40 120 L138 106" stroke="#111827" stroke-width="7" stroke-linecap="round"/>
-              <path d="M126 108 L146 105" stroke="#fbbf24" stroke-width="5" stroke-linecap="round"/>
-              <circle cx="124" cy="108" r="5" fill="#fbbf24"/>
-              <circle cx="88" cy="60" r="30" fill="#fde6c4" stroke="#1e1b18" stroke-width="3"/>
-              <path d="M56 56 C54 28, 120 24, 118 58 C108 42, 68 42, 56 56 Z" fill="#1c1917"/>
-              <path d="M76 28 C70 10, 96 10, 94 28 Z" fill="#1c1917"/>
-              <rect x="78" y="25" width="14" height="5" rx="2" fill="#fbbf24"/>
-              <path d="M90 52 L102 55" stroke="#111" stroke-width="3" stroke-linecap="round"/>
-              <path d="M105 55 L115 52" stroke="#111" stroke-width="3" stroke-linecap="round"/>
-              <circle cx="97" cy="61" r="3.6" fill="#111"/>
-              <circle cx="110" cy="61" r="3.2" fill="#111"/>
-            </svg>
+            <img src="assets/samurai-blue.webp" alt="蒼侍" />
+          
           </div>
         </div>
         <div class="samurai-wrap right" id="samuraiRight">
           <div class="aura"></div>
           <div class="figure">
-            <svg viewBox="0 0 180 180" aria-label="紅侍">
-              <ellipse cx="90" cy="168" rx="44" ry="9" fill="rgba(0,0,0,0.32)"/>
-              <path d="M58 92 L118 92 L130 144 L48 144 Z" fill="#dc2626" stroke="#0f172a" stroke-width="3"/>
-              <path d="M72 92 L106 92 L112 144 L66 144 Z" fill="#1e293b"/>
-              <rect x="64" y="114" width="50" height="8" rx="3" fill="#fbbf24"/>
-              <rect x="64" y="142" width="16" height="22" rx="5" fill="#0f172a"/>
-              <rect x="96" y="142" width="16" height="22" rx="5" fill="#0f172a"/>
-              <path d="M40 120 L138 106" stroke="#111827" stroke-width="7" stroke-linecap="round"/>
-              <path d="M126 108 L146 105" stroke="#fbbf24" stroke-width="5" stroke-linecap="round"/>
-              <circle cx="124" cy="108" r="5" fill="#fbbf24"/>
-              <circle cx="88" cy="60" r="30" fill="#fde6c4" stroke="#1e1b18" stroke-width="3"/>
-              <path d="M56 56 C54 28, 120 24, 118 58 C108 42, 68 42, 56 56 Z" fill="#1c1917"/>
-              <path d="M76 28 C70 10, 96 10, 94 28 Z" fill="#1c1917"/>
-              <rect x="78" y="25" width="14" height="5" rx="2" fill="#dc2626"/>
-              <path d="M90 52 L102 55" stroke="#111" stroke-width="3" stroke-linecap="round"/>
-              <path d="M105 55 L115 52" stroke="#111" stroke-width="3" stroke-linecap="round"/>
-              <circle cx="97" cy="61" r="3.6" fill="#111"/>
-              <circle cx="110" cy="61" r="3.2" fill="#111"/>
-            </svg>
+            <img src="assets/samurai-red.webp" alt="紅侍" />
+          
           </div>
         </div>
       </div>
@@ -886,7 +885,7 @@
     ja: {
       appTitle: 'IAI!! ｜ 居合早抜きバトル 試作デモ',
       opTitle: 'IAI!!', opSub: '居合早抜きバトル', opSkip: 'スキップ',
-      badge: '試作デモ · 居合早抜きバトル',
+      badge: '居合早抜きバトル · Samurai Quick Draw',
       h1: 'IAI!!',
       gameSub: '居合早抜きバトル ／ Samurai Quick Draw',
       subtitle: '夕暮れの竹林で見合い、沈黙（1.5〜15秒）の後の合図で抜刀！<br>反応速度（0.xxx秒）を競う <strong>3本先取</strong> 真剣勝負',
@@ -896,7 +895,7 @@
       mPro: '4人一斉早抜き', mProDesc: 'Proモード試作 · 複数人同時プレイで最速を競う',
       bOnline: 'オンライン対戦（試作ロビー）', bPro: '👑 Pro案内', bHowTo: '❓ 遊び方',
       bPrivacy: '🛡️ プライバシー', bSettings: '⚙️ 設定',
-      footer: 'IAI!! v0.2 試作 · データは端末内のみで完結',
+      footer: 'IAI!! v1.0 · データは端末内のみで完結',
       back: '戻る', roundN: '第{n}本', slash: '⚔️ 居合斬り！', slashSub: '合図が鳴った瞬間にタップ！',
       p1Slash: '蒼侍 斬！', p2Slash: '紅侍 斬！',
       waiting: '見合い…', ready: '斬！！！', point: '一本！',
@@ -982,7 +981,7 @@
       mPro: '4-player rush', mProDesc: 'PRO prototype · fastest of many players',
       bOnline: 'Online duel (prototype lobby)', bPro: '👑 Pro guide', bHowTo: '❓ How to play',
       bPrivacy: '🛡️ Privacy', bSettings: '⚙️ Settings',
-      footer: 'IAI!! v0.2 prototype · everything stays on this device',
+      footer: 'IAI!! v1.0 · everything stays on this device',
       back: 'Back', roundN: 'Round {n}', slash: '⚔️ Draw!', slashSub: 'Tap the instant the cue sounds!',
       p1Slash: 'Azure!', p2Slash: 'Crimson!',
       waiting: 'Face-off…', ready: 'STRIKE!', point: 'POINT!',
@@ -1072,6 +1071,117 @@
      1) 設定（localStorage）
   ============================================================ */
   const LS_KEY = 'setsuna_iaido_v1';
+
+  const EXTRA_LANGS = [
+    { v: 'ja', label: '日本語' },
+    { v: 'en', label: 'English' },
+    { v: 'zh-Hans', label: '简体中文' },
+    { v: 'zh-Hant', label: '繁體中文' },
+    { v: 'ko', label: '한국어' },
+    { v: 'es', label: 'Español' },
+    { v: 'fr', label: 'Français' },
+    { v: 'de', label: 'Deutsch' },
+    { v: 'pt', label: 'Português' },
+    { v: 'it', label: 'Italiano' },
+    { v: 'th', label: 'ไทย' },
+    { v: 'vi', label: 'Tiếng Việt' },
+  ];
+  const LOCALIZED_OVERRIDES = {
+    'zh-Hans': {
+      opSub:'居合快拔对决', opSkip:'跳过', badge:'居合快拔对决', gameSub:'居合快拔对决 · Samurai Quick Draw',
+      diffEasy:'CPU 初级', diffNormal:'CPU 中级', diffMaster:'CPU 达人',
+      btnCpu:'⚔️ 挑战电脑', btnQr:'📱 二维码对战', btnOnline:'🌐 联机对战', btnPro:'👑 3–8人混战 (PRO)',
+      btnRecord:'🏆 战绩排行', btnShare:'📤 分享战绩', btnBack:'← 返回',
+      optFont:'字体大小', optLang:'语言', optSe:'音效', optBgm:'BGM', optVib:'震动', optOp:'开场动画',
+      drawBtn:'拔刀！', waitBanner:'对峙中…', cutBanner:'斩！！', on:'开', off:'关',
+      fSm:'标准', fMd:'大', fLg:'特大', footer:'IAI!! v1.0 · 数据仅保存在本机'
+    },
+    'zh-Hant': {
+      opSub:'居合快拔對決', opSkip:'跳過', badge:'居合快拔對決', gameSub:'居合快拔對決 · Samurai Quick Draw',
+      diffEasy:'CPU 初級', diffNormal:'CPU 中級', diffMaster:'CPU 達人',
+      btnCpu:'⚔️ 挑戰電腦', btnQr:'📱 QR碼對戰', btnOnline:'🌐 連線對戰', btnPro:'👑 3–8人混戰 (PRO)',
+      btnRecord:'🏆 戰績排行', btnShare:'📤 分享戰績', btnBack:'← 返回',
+      optFont:'字體大小', optLang:'語言', optSe:'音效', optBgm:'BGM', optVib:'震動', optOp:'開場動畫',
+      drawBtn:'拔刀！', waitBanner:'對峙中…', cutBanner:'斬！！', on:'開', off:'關',
+      fSm:'標準', fMd:'大', fLg:'特大', footer:'IAI!! v1.0 · 資料僅保存於本機'
+    },
+    'ko': {
+      opSub:'거합 발도 대결', opSkip:'건너뛰기', badge:'거합 발도 대결', gameSub:'거합 발도 대결 · Samurai Quick Draw',
+      diffEasy:'CPU 초급', diffNormal:'CPU 중급', diffMaster:'CPU 달인',
+      btnCpu:'⚔️ CPU 대전', btnQr:'📱 QR코드 대전', btnOnline:'🌐 온라인 대전', btnPro:'👑 3–8인 동시 대전 (PRO)',
+      btnRecord:'🏆 전적·랭킹', btnShare:'📤 전적 공유', btnBack:'← 뒤로',
+      optFont:'글자 크기', optLang:'언어', optSe:'효과음', optBgm:'배경음', optVib:'진동', optOp:'오프닝',
+      drawBtn:'발도!', waitBanner:'대치 중…', cutBanner:'참!!', on:'ON', off:'OFF',
+      fSm:'보통', fMd:'크게', fLg:'특대', footer:'IAI!! v1.0 · 데이터는 기기에만 저장'
+    },
+    'es': {
+      opSub:'Duelo Samurai', opSkip:'Saltar', badge:'Duelo de Reflejos', gameSub:'Samurai Quick Draw',
+      diffEasy:'CPU Fácil', diffNormal:'CPU Normal', diffMaster:'CPU Maestro',
+      btnCpu:'⚔️ Duelo CPU', btnQr:'📱 Invitar por QR', btnOnline:'🌐 Duelo Online', btnPro:'👑 Sala 3–8 (PRO)',
+      btnRecord:'🏆 Récords', btnShare:'📤 Compartir', btnBack:'← Volver',
+      optFont:'Tamaño', optLang:'Idioma', optSe:'Efectos', optBgm:'Música', optVib:'Vibración', optOp:'Intro',
+      drawBtn:'¡DESENFUNDA!', waitBanner:'En guardia…', cutBanner:'¡CORTE!', on:'ON', off:'OFF',
+      fSm:'Normal', fMd:'Grande', fLg:'XL', footer:'IAI!! v1.0 · Datos locales'
+    },
+    'fr': {
+      opSub:'Duel Samouraï', opSkip:'Passer', badge:'Duel de Réflexes', gameSub:'Samurai Quick Draw',
+      diffEasy:'CPU Facile', diffNormal:'CPU Normal', diffMaster:'CPU Maître',
+      btnCpu:'⚔️ Duel CPU', btnQr:'📱 Inviter par QR', btnOnline:'🌐 Duel en ligne', btnPro:'👑 Salon 3–8 (PRO)',
+      btnRecord:'🏆 Records', btnShare:'📤 Partager', btnBack:'← Retour',
+      optFont:'Taille', optLang:'Langue', optSe:'Sons', optBgm:'Musique', optVib:'Vibration', optOp:'Intro',
+      drawBtn:'DÉGAINEZ !', waitBanner:'En garde…', cutBanner:'TRANCHE !', on:'ON', off:'OFF',
+      fSm:'Normal', fMd:'Grand', fLg:'XL', footer:'IAI!! v1.0 · Données locales'
+    },
+    'de': {
+      opSub:'Samurai-Duell', opSkip:'Überspringen', badge:'Reflex-Duell', gameSub:'Samurai Quick Draw',
+      diffEasy:'CPU Leicht', diffNormal:'CPU Mittel', diffMaster:'CPU Meister',
+      btnCpu:'⚔️ CPU-Duell', btnQr:'📱 QR-Einladung', btnOnline:'🌐 Online-Duell', btnPro:'👑 3–8 Spieler (PRO)',
+      btnRecord:'🏆 Rekorde', btnShare:'📤 Teilen', btnBack:'← Zurück',
+      optFont:'Textgröße', optLang:'Sprache', optSe:'Effekte', optBgm:'Musik', optVib:'Vibration', optOp:'Intro',
+      drawBtn:'ZIEHEN!', waitBanner:'Bereit…', cutBanner:'SCHLAG!', on:'AN', off:'AUS',
+      fSm:'Normal', fMd:'Groß', fLg:'XL', footer:'IAI!! v1.0 · Nur lokal gespeichert'
+    },
+    'pt': {
+      opSub:'Duelo Samurai', opSkip:'Pular', badge:'Duelo de Reflexos', gameSub:'Samurai Quick Draw',
+      diffEasy:'CPU Fácil', diffNormal:'CPU Médio', diffMaster:'CPU Mestre',
+      btnCpu:'⚔️ Duelo CPU', btnQr:'📱 Convite QR', btnOnline:'🌐 Duelo Online', btnPro:'👑 Sala 3–8 (PRO)',
+      btnRecord:'🏆 Recordes', btnShare:'📤 Compartilhar', btnBack:'← Voltar',
+      optFont:'Tamanho', optLang:'Idioma', optSe:'Efeitos', optBgm:'Música', optVib:'Vibração', optOp:'Intro',
+      drawBtn:'SACAR!', waitBanner:'Em guarda…', cutBanner:'CORTE!', on:'ON', off:'OFF',
+      fSm:'Normal', fMd:'Grande', fLg:'XL', footer:'IAI!! v1.0 · Dados locais'
+    },
+    'it': {
+      opSub:'Duello Samurai', opSkip:'Salta', badge:'Duello di Riflessi', gameSub:'Samurai Quick Draw',
+      diffEasy:'CPU Facile', diffNormal:'CPU Medio', diffMaster:'CPU Maestro',
+      btnCpu:'⚔️ Duello CPU', btnQr:'📱 Invito QR', btnOnline:'🌐 Duello Online', btnPro:'👑 Stanza 3–8 (PRO)',
+      btnRecord:'🏆 Record', btnShare:'📤 Condividi', btnBack:'← Indietro',
+      optFont:'Testo', optLang:'Lingua', optSe:'Effetti', optBgm:'Musica', optVib:'Vibrazione', optOp:'Intro',
+      drawBtn:'SFODERA!', waitBanner:'In guardia…', cutBanner:'TAGLIO!', on:'ON', off:'OFF',
+      fSm:'Normale', fMd:'Grande', fLg:'XL', footer:'IAI!! v1.0 · Dati locali'
+    },
+    'th': {
+      opSub:'ดวลดาบซามูไร', opSkip:'ข้าม', badge:'ดวลความไว', gameSub:'Samurai Quick Draw',
+      diffEasy:'CPU ง่าย', diffNormal:'CPU กลาง', diffMaster:'CPU เซียน',
+      btnCpu:'⚔️ ดวล CPU', btnQr:'📱 ชวนด้วย QR', btnOnline:'🌐 ออนไลน์', btnPro:'👑 เล่น 3–8 คน (PRO)',
+      btnRecord:'🏆 สถิติ', btnShare:'📤 แชร์', btnBack:'← กลับ',
+      optFont:'ขนาดตัวอักษร', optLang:'ภาษา', optSe:'เสียงเอฟเฟกต์', optBgm:'เพลง', optVib:'สั่น', optOp:'อินโทร',
+      drawBtn:'ชักดาบ!', waitBanner:'ตั้งท่า…', cutBanner:'ฟัน!!', on:'เปิด', off:'ปิด',
+      fSm:'ปกติ', fMd:'ใหญ่', fLg:'ใหญ่พิเศษ', footer:'IAI!! v1.0 · ข้อมูลอยู่ในเครื่อง'
+    },
+    'vi': {
+      opSub:'Đấu Kiếm Samurai', opSkip:'Bỏ qua', badge:'Đấu Phản Xạ', gameSub:'Samurai Quick Draw',
+      diffEasy:'CPU Dễ', diffNormal:'CPU Thường', diffMaster:'CPU Cao thủ',
+      btnCpu:'⚔️ Đấu CPU', btnQr:'📱 Mời bằng QR', btnOnline:'🌐 Đấu Online', btnPro:'👑 Phòng 3–8 (PRO)',
+      btnRecord:'🏆 Kỷ lục', btnShare:'📤 Chia sẻ', btnBack:'← Quay lại',
+      optFont:'Cỡ chữ', optLang:'Ngôn ngữ', optSe:'Âm thanh', optBgm:'Nhạc nền', optVib:'Rung', optOp:'Mở đầu',
+      drawBtn:'RÚT KIẾM!', waitBanner:'Thủ thế…', cutBanner:'CHÉM!!', on:'BẬT', off:'TẮT',
+      fSm:'Thường', fMd:'Lớn', fLg:'Cực lớn', footer:'IAI!! v1.0 · Lưu trên thiết bị'
+    }
+  };
+  for (const [k, ov] of Object.entries(LOCALIZED_OVERRIDES)) {
+    I18N[k] = Object.assign({}, I18N.en, ov);
+  }
+
   const DEFAULTS = { se: true, bgm: true, vib: true, fs: 'md', lang: 'ja', skipOp: false };
   const FS_VAL = { sm: 1, md: 1.14, lg: 1.3 };
 
@@ -1403,7 +1513,7 @@
       segBgm: ['bgm', [{ v: true, k: 'on' }, { v: false, k: 'off' }]],
       segVib: ['vib', [{ v: true, k: 'on' }, { v: false, k: 'off' }]],
       segFont: ['fs', [{ v: 'sm', k: 'fSm' }, { v: 'md', k: 'fMd' }, { v: 'lg', k: 'fLg' }]],
-      segLang: ['lang', [{ v: 'ja', k: 'langJa' }, { v: 'en', k: 'langEn' }]],
+      segLang: ['lang', EXTRA_LANGS.map(x => ({ v: x.v, label: x.label }))],
       segOp: ['skipOp', [{ v: false, k: 'opShow' }, { v: true, k: 'opSkip2' }]]
     };
     Object.keys(map).forEach(idBox => {

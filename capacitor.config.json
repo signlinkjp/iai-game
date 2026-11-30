@@ -1,0 +1,10 @@
+{
+  "appId": "jp.signlink.Iai",
+  "appName": "IAI!!",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#1d1214",
+    "scrollEnabled": false
+  }
+}
