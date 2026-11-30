@@ -16,6 +16,7 @@
     font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;color:var(--cream);}
 
   #app{
+    background:url('assets/bg-shrine.webp') center/cover no-repeat;
     position:relative; width:100%; height:100%; height:100dvh; max-width:520px; margin:0 auto;
     overflow:hidden; --fs:1;
     --t9:calc(9px*var(--fs)); --t10:calc(10px*var(--fs)); --t11:calc(11px*var(--fs));
@@ -423,6 +424,29 @@
   .lang-grid .seg-btn{font-size:12px;padding:7px 4px;border-radius:10px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .srow.lang-row{flex-direction:column;align-items:stretch;}
 
+
+  .op-bg-img{position:absolute;inset:0;background:url('assets/bg-shrine.webp') center/cover no-repeat;filter:brightness(.88) contrast(1.06);}
+  .op-samurai{position:absolute;bottom:14%;width:min(46vw,190px);height:auto;pointer-events:none;
+    filter:drop-shadow(0 16px 24px rgba(0,0,0,.7));transition:transform .58s cubic-bezier(.16,1,.3,1),opacity .45s ease;}
+  .op-samurai.left{left:-12%;transform:translateX(0) scale(.92);opacity:0;}
+  .op-samurai.right{right:-12%;transform:translateX(0) scale(.92);opacity:0;}
+  #opening.clash .op-samurai.left{transform:translateX(26vw) scale(1.04);opacity:1;}
+  #opening.clash .op-samurai.right{transform:translateX(-26vw) scale(1.04);opacity:1;}
+  .op-spark{position:absolute;left:50%;top:56%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;
+    background:radial-gradient(circle,#fff 0%,#ffe58f 45%,transparent 75%);opacity:0;pointer-events:none;z-index:4;}
+  #opening.clash .op-spark{animation:opSpark .55s .42s ease-out forwards;}
+  @keyframes opSpark{0%{opacity:0;transform:scale(.2)}30%{opacity:1;transform:scale(16)}100%{opacity:0;transform:scale(24)}}
+  .slash-btn.locked-out{opacity:.18 !important;pointer-events:none !important;filter:grayscale(.7);}
+  .samurai-wrap.dash-right{transform:translateX(72px) scale(1.13) !important;filter:drop-shadow(0 18px 26px rgba(56,189,248,.6)) !important;}
+  .samurai-wrap.dash-left{transform:translateX(-72px) scale(1.13) !important;filter:drop-shadow(0 18px 26px rgba(248,113,113,.6)) !important;}
+  .samurai-wrap.defeated{transform:translateY(28px) rotate(-26deg) scale(.84) !important;opacity:.48 !important;filter:grayscale(.75) brightness(.6) !important;}
+  .samurai-wrap.victory{transform:translateY(-14px) scale(1.18) !important;filter:drop-shadow(0 0 28px rgba(255,215,90,.85)) !important;}
+  .shobu-banner{position:absolute;left:50%;top:36%;transform:translate(-50%,-50%) scale(.75);z-index:25;
+    padding:12px 28px;border-radius:999px;background:linear-gradient(135deg,rgba(255,204,77,.96),rgba(234,88,12,.96));
+    color:#1f1108;font-size:26px;font-weight:900;letter-spacing:.14em;box-shadow:0 12px 34px rgba(0,0,0,.65);
+    opacity:0;pointer-events:none;transition:opacity .25s ease,transform .35s cubic-bezier(.2,1.2,.3,1);white-space:nowrap;}
+  .shobu-banner.show{opacity:1;transform:translate(-50%,-50%) scale(1);}
+
 </style>
 </head>
 <body>
@@ -432,32 +456,10 @@
 
   <!-- ===================== オープニング ===================== -->
   <div id="opening">
-    <div class="op-sky"></div>
-    <div class="op-sun"></div>
-    <div class="op-mtn"></div>
-    <div class="op-torii">
-      <svg viewBox="0 0 150 120" width="100%">
-        <path d="M8 14h134l-6 12H14z" fill="#2b1410"/>
-        <rect x="20" y="34" width="110" height="8" rx="3" fill="#2b1410"/>
-        <rect x="34" y="26" width="11" height="92" fill="#311a14"/>
-        <rect x="105" y="26" width="11" height="92" fill="#311a14"/>
-        <rect x="24" y="40" width="102" height="5" fill="#3a1f16"/>
-      </svg>
-    </div>
-    <div class="op-bamboo l"></div><div class="op-bamboo e"></div>
-    <div class="op-bamboo r"></div><div class="op-bamboo f"></div>
-    <div class="op-floor"></div>
-    <div class="op-op"></div>
-    <svg class="op-fig left" viewBox="0 0 100 140"><g fill="#120d0b">
-      <circle cx="52" cy="24" r="14"/><path d="M32 42h40l7 54H25z"/>
-      <rect x="40" y="94" width="9" height="40" rx="3"/><rect x="56" y="94" width="9" height="40" rx="3"/>
-      <path d="M20 56l-14-4 2-6 16 5z"/><rect x="72" y="52" width="4" height="34" rx="2" transform="rotate(14 74 69)"/>
-    </g></svg>
-    <svg class="op-fig right" viewBox="0 0 100 140" style="transform:scaleX(-1)"><g fill="#120d0b">
-      <circle cx="52" cy="24" r="14"/><path d="M32 42h40l7 54H25z"/>
-      <rect x="40" y="94" width="9" height="40" rx="3"/><rect x="56" y="94" width="9" height="40" rx="3"/>
-      <path d="M20 56l-14-4 2-6 16 5z"/><rect x="72" y="52" width="4" height="34" rx="2" transform="rotate(14 74 69)"/>
-    </g></svg>
+    <div class="op-bg-img"></div>
+    <div class="op-spark"></div>
+    <img class="op-samurai left" src="assets/samurai-blue.webp" alt="">
+    <img class="op-samurai right" src="assets/samurai-red.webp" alt="">
     <div class="op-center">
       <div class="op-logo" id="opLogo">
         <span class="op-word">IAI</span>
@@ -614,6 +616,7 @@
       </div>
 
       <div id="impact"><div class="line"></div></div>
+      <div class="shobu-banner" id="shobuBanner">勝負あり！！</div>
 
       <div class="speed-board" id="speedBoard">
         <div class="round-verdict" id="roundVerdict">蒼侍の一本！</div>
@@ -893,7 +896,7 @@
       mCpu: 'CPUと真剣勝負', mCpuDesc: '無料モード · 3本先取（反応速度を記録）',
       m2p: '2人対戦（1台で対決）', m2pDesc: '無料モード · 左右ボタンで同時に抜刀！',
       mPro: '4人一斉早抜き', mProDesc: 'Proモード試作 · 複数人同時プレイで最速を競う',
-      bOnline: 'オンライン対戦（試作ロビー）', bPro: '👑 Pro案内', bHowTo: '❓ 遊び方',
+      bQrInvite: 'QRコード招待対戦（相手はWebで参加）', bOnline: 'オンライン対戦（試作ロビー）', bPro: '👑 Pro案内', bHowTo: '❓ 遊び方',
       bPrivacy: '🛡️ プライバシー', bSettings: '⚙️ 設定',
       footer: 'IAI!! v1.0 · データは端末内のみで完結',
       back: '戻る', roundN: '第{n}本', slash: '⚔️ 居合斬り！', slashSub: '合図が鳴った瞬間にタップ！',
@@ -979,7 +982,7 @@
       mCpu: 'Duel the CPU', mCpuDesc: 'Free · first to 3 (reaction times recorded)',
       m2p: '2P on one device', m2pDesc: 'Free · both players tap their own button!',
       mPro: '4-player rush', mProDesc: 'PRO prototype · fastest of many players',
-      bOnline: 'Online duel (prototype lobby)', bPro: '👑 Pro guide', bHowTo: '❓ How to play',
+      bQrInvite: 'QR Invite Duel (Web Guest)', bOnline: 'Online duel (prototype lobby)', bPro: '👑 Pro guide', bHowTo: '❓ How to play',
       bPrivacy: '🛡️ Privacy', bSettings: '⚙️ Settings',
       footer: 'IAI!! v1.0 · everything stays on this device',
       back: 'Back', roundN: 'Round {n}', slash: '⚔️ Draw!', slashSub: 'Tap the instant the cue sounds!',
@@ -1208,6 +1211,19 @@
   ============================================================ */
   const Audio1 = {
     ctx: null, master: null, noise: null, bgmTimer: null, started: false,
+    unlock() {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      try {
+        if (ctx.state === 'suspended') ctx.resume();
+        if (!this.started) {
+          const b = ctx.createBuffer(1, 1, 22050);
+          const src = ctx.createBufferSource();
+          src.buffer = b; src.connect(ctx.destination); src.start(0);
+          this.started = true;
+        }
+      } catch (e) {}
+    },
     ensure() {
       if (this.ctx) { if (this.ctx.state === 'suspended') { try { this.ctx.resume(); } catch (e) {} } return this.ctx; }
       try {
@@ -1273,7 +1289,11 @@
         src.start(); src.stop(ctx.currentTime + 0.24);
       } catch (e) {}
     },
-    cue() { this.tone(880, 0.16, 'triangle', 0.22); this.tone(1320, 0.22, 'sine', 0.14); this.tone(660, 0.3, 'sine', 0.08); },
+    cue() {
+      this.shing();
+      this.tone(82, 0.28, 'sine', 0.28);
+      this.sweep(130, 52, 0.26, 0.2);
+    },
     tap() { this.tone(520, 0.05, 'square', 0.05); },
     slash() { this.swish(); this.sweep(720, 120, 0.22, 0.14); },
     foul() { this.sweep(220, 80, 0.32, 0.16); this.tone(150, 0.3, 'sawtooth', 0.08); },
@@ -1290,39 +1310,46 @@
       if (this.bgmTimer || !S.bgm) return;
       const ctx = this.ensure(); if (!ctx) return;
       const self = this;
-      const scale = [293.66, 329.63, 392.0, 440.0, 523.25, 587.33, 659.25];
-      function pluck(f, at, dur, vol, type) {
+      const miyako = [329.63, 349.23, 440.0, 493.88, 523.25, 659.25];
+      const phrase = [0, 2, 3, 2, 1, 0, 3, 4];
+      let step = 0;
+      function koto(f, at, dur, vol) {
         try {
           const o = ctx.createOscillator(), g = ctx.createGain(), lp = ctx.createBiquadFilter();
-          o.type = type || 'triangle'; o.frequency.setValueAtTime(f, at);
-          lp.type = 'lowpass'; lp.frequency.value = 2200; lp.Q.value = 0.6;
+          o.type = 'triangle'; o.frequency.setValueAtTime(f, at);
+          lp.type = 'lowpass'; lp.frequency.value = 1850; lp.Q.value = 1.2;
           g.gain.setValueAtTime(0.0001, at);
-          g.gain.exponentialRampToValueAtTime(vol, at + 0.02);
+          g.gain.exponentialRampToValueAtTime(vol, at + 0.015);
           g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
           o.connect(lp); lp.connect(g); g.connect(self.master);
-          o.start(at); o.stop(at + dur + 0.05);
+          o.start(at); o.stop(at + dur + 0.06);
+        } catch (e) {}
+      }
+      function taiko(at, vol) {
+        try {
+          const o = ctx.createOscillator(), g = ctx.createGain();
+          o.type = 'sine'; o.frequency.setValueAtTime(84, at);
+          o.frequency.exponentialRampToValueAtTime(42, at + 0.34);
+          g.gain.setValueAtTime(vol, at);
+          g.gain.exponentialRampToValueAtTime(0.0001, at + 0.38);
+          o.connect(g); g.connect(self.master);
+          o.start(at); o.stop(at + 0.42);
         } catch (e) {}
       }
       function bar() {
         if (!S.bgm || !self.ctx) return;
         const now = self.ctx.currentTime + 0.06;
         for (let i = 0; i < 4; i++) {
-          const f = scale[Math.floor(Math.random() * scale.length)];
-          pluck(f, now + i * 0.46, 0.7, 0.035 + Math.random() * 0.015);
+          const idx = phrase[(step + i) % phrase.length];
+          koto(miyako[idx], now + i * 0.55, 0.85, 0.042);
+          if (i === 0) taiko(now, 0.095);
+          if (i === 2 && Math.random() < 0.7) taiko(now + 1.1, 0.055);
         }
-        if (Math.random() < 0.6) {
-          try {
-            const o = ctx.createOscillator(), g = ctx.createGain();
-            o.type = 'sine'; o.frequency.setValueAtTime(72, now); o.frequency.exponentialRampToValueAtTime(46, now + 0.32);
-            g.gain.setValueAtTime(0.09, now); g.gain.exponentialRampToValueAtTime(0.0001, now + 0.36);
-            o.connect(g); g.connect(self.master); o.start(now); o.stop(now + 0.4);
-          } catch (e) {}
-        }
-        pluck(146.83, now, 1.7, 0.028, 'sine');
-        if (Math.random() < 0.33) pluck(scale[Math.floor(Math.random() * 4)] * 2, now + 1.1, 0.45, 0.02);
+        koto(164.81, now, 1.9, 0.032);
+        step = (step + 4) % phrase.length;
       }
       bar();
-      this.bgmTimer = setInterval(bar, 1850);
+      this.bgmTimer = setInterval(bar, 2200);
     },
     stopBgm() { if (this.bgmTimer) { clearInterval(this.bgmTimer); this.bgmTimer = null; } },
     syncBgm() { if (S.bgm) this.startBgm(); else this.stopBgm(); }
@@ -1365,50 +1392,10 @@
     frame++;
     ctx2d.clearRect(0, 0, W, H);
     const g = ctx2d.createRadialGradient(W * 0.5, H * 0.32, 10, W * 0.5, H * 0.32, W * 0.75);
-    g.addColorStop(0, 'rgba(255,240,180,0.8)');
-    g.addColorStop(0.42, 'rgba(255,175,95,0.24)');
+    g.addColorStop(0, 'rgba(255,236,170,0.22)');
+    g.addColorStop(0.55, 'rgba(255,165,85,0.08)');
     g.addColorStop(1, 'rgba(0,0,0,0)');
     ctx2d.fillStyle = g; ctx2d.fillRect(0, 0, W, H);
-
-    // 遠景の山なみ（柔らかい２層）
-    ctx2d.fillStyle = 'rgba(122,76,60,0.24)';
-    ctx2d.beginPath();
-    ctx2d.moveTo(-10, H * 0.66);
-    ctx2d.quadraticCurveTo(W * 0.16, H * 0.47, W * 0.36, H * 0.63);
-    ctx2d.quadraticCurveTo(W * 0.52, H * 0.44, W * 0.72, H * 0.62);
-    ctx2d.quadraticCurveTo(W * 0.88, H * 0.50, W + 10, H * 0.63);
-    ctx2d.lineTo(W + 10, H * 0.7); ctx2d.lineTo(-10, H * 0.7);
-    ctx2d.closePath(); ctx2d.fill();
-    ctx2d.fillStyle = 'rgba(84,50,42,0.30)';
-    ctx2d.beginPath();
-    ctx2d.moveTo(-10, H * 0.70);
-    ctx2d.quadraticCurveTo(W * 0.24, H * 0.555, W * 0.5, H * 0.69);
-    ctx2d.quadraticCurveTo(W * 0.74, H * 0.55, W + 10, H * 0.70);
-    ctx2d.lineTo(W + 10, H * 0.76); ctx2d.lineTo(-10, H * 0.76);
-    ctx2d.closePath(); ctx2d.fill();
-    const haze = ctx2d.createLinearGradient(0, H * 0.52, 0, H * 0.66);
-    haze.addColorStop(0, 'rgba(255,205,150,0)');
-    haze.addColorStop(1, 'rgba(255,205,150,0.2)');
-    ctx2d.fillStyle = haze; ctx2d.fillRect(0, H * 0.52, W, H * 0.14);
-
-    ctx2d.fillStyle = 'rgba(72,36,28,0.42)';
-    const tx = W * 0.5, ty = H * 0.47;
-    ctx2d.fillRect(tx - 52, ty - 64, 104, 9);
-    ctx2d.fillRect(tx - 42, ty - 48, 84, 6);
-    ctx2d.fillRect(tx - 31, ty - 56, 8, 66);
-    ctx2d.fillRect(tx + 22, ty - 56, 8, 66);
-
-    [0.055, 0.13, 0.2, 0.8, 0.87, 0.945].forEach((sx, idx) => {
-      const x = W * sx;
-      ctx2d.fillStyle = idx % 2 === 0 ? 'rgba(42,62,34,0.52)' : 'rgba(56,82,42,0.42)';
-      ctx2d.fillRect(x - 6, 0, 12, H * 0.76);
-      ctx2d.fillStyle = 'rgba(255,230,180,0.2)';
-      for (let y = 40; y < H * 0.72; y += 64) ctx2d.fillRect(x - 7, y, 14, 3);
-    });
-
-    const fg = ctx2d.createLinearGradient(0, H * 0.65, 0, H);
-    fg.addColorStop(0, '#6c4d3c'); fg.addColorStop(1, '#2b1e18');
-    ctx2d.fillStyle = fg; ctx2d.fillRect(0, H * 0.65, W, H * 0.35);
 
     flies.forEach(f => {
       const a = 0.28 + 0.42 * (0.5 + 0.5 * Math.sin(frame * 0.045 * f.sp + f.ph));
@@ -1522,10 +1509,14 @@
       const conf = map[idBox];
       box.innerHTML = conf[1].map(o => {
         const on = String(S[conf[0]]) === String(o.v);
-        return '<button data-seg="' + conf[0] + '" data-val="' + o.v + '"' + (on ? ' class="on"' : '') + '>' + t(o.k) + '</button>';
+        return '<button data-seg="' + conf[0] + '" data-val="' + o.v + '"' + (on ? ' class="on"' : '') + '>' + (o.label || t(o.k)) + '</button>';
       }).join('');
     });
   }
+  ['pointerdown', 'touchstart'].forEach(ev => document.addEventListener(ev, () => {
+    Audio1.unlock();
+    if (S.bgm && !Audio1.bgmTimer && G.phase !== 'waiting') Audio1.syncBgm();
+  }, { passive: true }));
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-seg]');
     if (!b) return;
@@ -1602,7 +1593,8 @@
     clearTimeout(openingTimer);
 
     // IAI!! が現れる
-    opTimers.push(setTimeout(() => logo.classList.add('show'), 470));
+    opTimers.push(setTimeout(() => { openingEl.classList.add('clash'); Audio1.shing(); }, 180));
+    opTimers.push(setTimeout(() => { logo.classList.add('show'); Audio1.shing(); }, 470));
     // ! が刀に変わり、X字に交差しはじめる
     opTimers.push(setTimeout(() => {
       bangs.classList.add('morph');
@@ -1779,6 +1771,9 @@
     T.clear();
     G.phase = 'waiting';
     G.p1Rt = null; G.p2Rt = null; G.lastRival = null; G.targets = { r1: 0, r2: 0, r3: 0 };
+    Audio1.stopBgm();
+    $('shobuBanner').classList.remove('show');
+    ['singleSlashBtn', 'p1SlashBtn', 'p2SlashBtn'].forEach(id => $(id).classList.remove('locked-out'));
     $('samuraiLeft').className = 'samurai-wrap left';
     $('samuraiRight').className = 'samurai-wrap right';
     $('speedBoard').classList.remove('show');
@@ -1884,6 +1879,7 @@
     T.clear();
     G.phase = opts.final ? 'finished' : 'resolved';
     $('singleSlashBtn').classList.remove('armed');
+    ['singleSlashBtn', 'p1SlashBtn', 'p2SlashBtn'].forEach(id => $(id).classList.add('locked-out'));
     $('p1SlashBtn').classList.remove('armed');
     $('p2SlashBtn').classList.remove('armed');
     $('arena').classList.remove('armed');
@@ -1950,7 +1946,9 @@
       else $('samuraiRight').classList.add('victory');
       G.winnerName = winner === 'p1' ? p1Name() : (rivalName || p2Name());
       Audio1.win(); Vib.win();
-      T.set(showVictory, 1350);
+      $('shobuBanner').textContent = (S.lang === 'en') ? 'MATCH POINT!' : '勝負あり！！';
+      $('shobuBanner').classList.add('show');
+      T.set(() => { Audio1.syncBgm(); showVictory(); }, 1850);
     } else {
       G.round++;
       T.set(startRound, 2250);
