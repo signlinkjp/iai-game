@@ -3,7 +3,7 @@ function patchIAI(s){
  function rep(a,b){if(s.split(a).length!==2)throw Error('Patch mismatch: '+a.slice(0,70));s=s.replace(a,b);}
  rep("const LS_KEY = 'setsuna_iaido_v1';", "const SAFARI_TRIAL = true && !window.Capacitor?.isNativePlatform?.();\n  const LS_KEY = SAFARI_TRIAL ? 'setsuna_iaido_v1_trial' : 'setsuna_iaido_v1';");
  rep("const ST_KEY = 'setsuna_stats_v1';", "const ST_KEY = SAFARI_TRIAL ? 'setsuna_stats_v1_trial' : 'setsuna_stats_v1';");
- rep("const CPU_RANGE = { easy: [360, 520], normal: [230, 340], master: [155, 225] };", "const CPU_RANGE = { easy: [550, 850], normal: [420, 650], master: [300, 480] }; // future event bosses use a separate configuration");
+ rep("const CPU_RANGE = { easy: [360, 520], normal: [230, 340], master: [155, 225] };", "const CPU_RANGE = { easy: [510, 800], normal: [420, 650], master: [300, 480] }; // future event bosses use a separate configuration");
  rep("const r1 = rnd(mn, mx), r2 = rnd(200, 320), r3 = rnd(240, 370);", "const r1 = rnd(mn, mx), r2 = rnd(mn+30, mx+50), r3 = rnd(mn+65, mx+95);");
  rep("let proEntitled = false, proBusy = false;", "let proEntitled = SAFARI_TRIAL, proBusy = false;");
  rep("const sk=storeKit(); if(!sk){proEntitled=false;renderCpuAccess();return;}", "const sk=storeKit(); if(!sk){proEntitled=SAFARI_TRIAL;renderCpuAccess();return;}");
