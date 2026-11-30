@@ -1647,7 +1647,7 @@
     const D = {
       ja: [
         ['取得する情報', '本試作は、氏名・メールアドレス・電話番号・連絡先などの個人情報を一切取得しません。アカウント登録もありません。'],
-        ['端末内の保存', '設定（効果音・BGM・バイブ・文字サイズ・言語・オープニング）のみを、お使いの端末のブラウザ内（localStorage）に保存します。外部への送信は行いません。'],
+        ['端末内の保存', '設定（効果音・BGM・バイブ・文字サイズ・言語・オープニング・キャラクター・衣装色・任意のユーザー名）および戦績を、お使いの端末のブラウザ内（localStorage）に保存します。外部への送信は行いません。'],
         ['通信対戦について', '製品版のオンライン対戦では、対戦の成立に必要なルームID・反応タイム・スタンプ／定型文のみを対戦用サーバーへ送信します。氏名・連絡先・位置情報は送信しません。本試作では通信を行わず、相手はすべて模擬プレイヤーです。'],
         ['解析・広告', 'アクセス解析SDK・広告SDK・トラッキングは使用していません。'],
         ['端末の機能', 'バイブレーションは対応端末の振動のみに使用します。カメラ・マイク・位置情報・写真へのアクセスは行いません。'],
@@ -1657,7 +1657,7 @@
       ],
       en: [
         ['Information we collect', 'This prototype collects no personal information — no name, email, phone number, contacts, or account registration.'],
-        ['Storage on your device', 'Only your settings (sound, BGM, vibration, text size, language, opening) are stored in this browser via localStorage. Nothing is sent anywhere.'],
+        ['Storage on your device', 'Your settings (sound, BGM, vibration, text size, language, opening, character, outfit color and optional username) and match records are stored in this browser via localStorage. Nothing is sent anywhere.'],
         ['Online play', 'In the released version, online duels send only the room ID, reaction times, and stamps/preset messages needed to run the match. Names, contacts, and location are never sent. This prototype performs no networking — every opponent is simulated.'],
         ['Analytics and ads', 'No analytics SDKs, ad SDKs, or tracking are used.'],
         ['Device features', 'Vibration is used only to buzz supported devices. No access to camera, microphone, location, or photos.'],
@@ -2292,7 +2292,7 @@
   function characterName(p){
     const q=normalizeProfile(p);return t('color_'+q.armor)+( ['ja','zh-Hans','zh-Hant'].includes(S.lang)?'':' ')+t('fighter_'+q.fighter);
   }
-  function profileName(p){return p.username||characterName(p);}
+  function profileName(p){return p.username ? p.username+' · '+characterName(p) : characterName(p);}
   const spriteCache=new Map();
   function vectorSprite(fighter,color){
     const [main,dark,light]=armorPalette[color];
