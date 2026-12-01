@@ -5,11 +5,14 @@
 
 ▶ **デモを遊ぶ**: https://signlinkjp.github.io/iai-game/
 
-## 収録内容（v0.2 試作）
+現在の復元版はRC3です。日本語の勝利音声・対戦背景・動作検証については [RC3の変更と検証](handoff/RC3.md) を参照してください。
 
-- **CPU戦（無料）**: 難易度3段階（やさしい／ふつう／マスター）・3本先取
+## 収録内容
+
+- **CPU戦**: 初級は無料、中級・達人はPRO。3本先取
 - **2人対戦（1台で対決）**: 画面の左右ボタンで同時に抜刀
 - **4人一斉早抜き（PROモード試作）**: 複数人同時プレイで最速を競う
+- **QRコード招待対戦（リアルタイム1対1）**: ホストがQRコードを出し、ゲストはアプリなしのWebブラウザで参加。Supabase Realtime（broadcast/presenceのみ・DBなし）で合図と反応タイムを同期
 - **オンライン対戦（試作ロビー）**: 画面の流れのみの試作で、通信は行いません（相手はシミュレーション）
 - **素振り（1人練習）**: 反応速度の計測
 - **戦績・ランキング**: 対戦数、勝率、連勝、最速タイムなどを端末内に保存
@@ -38,4 +41,23 @@ python3 -m http.server   # ローカルサーバー経由で確認する場合
 ## 補足
 
 - 本リポジトリは試作デモです。仕様・画面・バランスは予告なく変更されます。
-- オンライン対戦は試作ロビーのUI確認用で、実際の通信対戦は未実装です。
+- オンライン対戦ロビーはUI確認用の試作です。実際の通信対戦はQRコード招待対戦（ゲスト=Webブラウザ）で動作します。CPU戦・1台2人戦・4人一斉早抜きは端末内だけで動きます。
+
+CPU range tuning: easy 480–750 ms, normal 400–600 ms, master 270–450 ms. See READ-ME-FIRST.md.
+
+## RC4 battle layout adjustment (2026-12-01)
+- Enlarged waiting / strike / point signals and battle figures only; adaptive screen caps.
+- Chromium layout checked at 320x568, 390x844, 430x932; all 3 Japanese cues fit arena and figures clear controls.
+- 390px standard font: waiting 31.2→44.2px, strike 58→74.1px, point 24.7→31.2px, fighter width 183.3→210.6px.
+- Source JS and assets unchanged; VOICEVOX audio generation still pending. Safari real-device and TestFlight not tested.
+
+## RC4 audio recovery (2026-12-01)
+- Restored opening sound initialization and added a localized tap-to-start fallback only if the browser blocks audio.
+- Foreground / pageshow / focus / session-state recovery resumes AudioContext and restores eligible BGM; disconnects stale audio graph on background.
+- Ambient audio session (web where supported and native iOS) respects silent mode; existing separate SE/BGM switches and silent reaction waiting phase retained.
+- Chromium test: opening clang invocation, simulated context suspend/foreground resume, BGM/SE OFF, zero page JS errors. npm test and www generation passed. Physical iPhone speaker, silent switch, interruptions and native build are not yet verified. VOICEVOX clips still pending.
+- No main, Apple build, or TestFlight operations.
+
+RC4 brush typography: shared approved logo, offline Japanese cue art, smaller strike and diagonal point.
+
+RC4 brush typography: shared approved logo, offline Japanese cue art, smaller strike and diagonal point.

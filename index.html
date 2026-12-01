@@ -213,7 +213,7 @@
     transition:transform .14s cubic-bezier(.2,.9,.3,1.2);}
   .samurai-wrap .figure{width:min(45vw,158px);transition:filter .2s ease;}
   .samurai-wrap .figure img{width:100%;height:auto;max-height:196px;object-fit:contain;display:block;animation:bob 3.2s ease-in-out infinite;filter:drop-shadow(0 10px 16px rgba(0,0,0,.62));}
-  .samurai-wrap.right .figure{transform:none;}
+  .samurai-wrap .figure{transform:scaleX(var(--battle-facing,1));}
   @keyframes bob{0%,100%{transform:translateY(0);}50%{transform:translateY(-4px);}}
   .aura{position:absolute;bottom:10px;left:50%;width:150px;height:150px;margin-left:-75px;border-radius:50%;
     background:radial-gradient(circle,rgba(255,209,102,.55),rgba(255,170,60,0) 68%);opacity:0;
@@ -455,7 +455,7 @@
   /* Visual refresh only: twilight shrine / lacquer / brushed gold. */
   :root{--navy:#10182d;--indigo:#233d63;--crimson:#9d2338;--gold:#f5cc79;--gold2:#bf873a;--cream:#fff7e7;--panel:rgba(13,19,32,.94);--line:rgba(231,192,113,.27);}
   html,body{background:#0a101d;}
-  #app{background:linear-gradient(180deg,rgba(8,13,27,.30),rgba(9,14,25,.14) 46%,rgba(8,13,25,.72)),url('assets/bg-shrine.webp') center/cover no-repeat;box-shadow:0 0 45px #000;}
+  #app{background:linear-gradient(180deg,rgba(8,13,27,.30),rgba(9,14,25,.14) 46%,rgba(8,13,25,.72)),var(--match-scene,url('assets/bg-shrine.webp')) center/cover no-repeat;box-shadow:0 0 45px #000;}
   .title-wrap{background:linear-gradient(155deg,rgba(17,25,43,.93),rgba(10,16,30,.95));border:1px solid #b38b4f;border-radius:16px;box-shadow:0 18px 40px #05071099,inset 0 0 0 3px #ba94531c;}
   .home-logo .home-word{font-family:Georgia,'Times New Roman',serif;letter-spacing:5px;background:linear-gradient(180deg,#fff9e2,#edc778 54%,#a76a30);-webkit-background-clip:text;background-clip:text;color:transparent;}
   .badge{background:#c79b451c;border-color:#b99558;color:#f9df9e;}
@@ -531,11 +531,11 @@
 /* Standalone cinematic, not an overlay of the match HUD. */
   #victoryDance{position:absolute;inset:0;z-index:55;display:none;isolation:isolate;overflow:hidden;background:#111522;color:#fff;text-align:center;}
   #victoryDance.show{display:block;animation:danceIn .3s ease both;}
-  .dance-camera{position:absolute;inset:-6%;background:linear-gradient(180deg,#0d132866,#10132322 55%,#100a0de6),url('assets/bg-shrine.webp') center/cover no-repeat;animation:danceCamera 5.6s ease-in-out both;}
+  .dance-camera{position:absolute;inset:-6%;background:linear-gradient(180deg,#0d132866,#10132322 55%,#100a0de6),var(--match-scene,url('assets/bg-shrine.webp')) center/cover no-repeat;animation:danceCamera 5.4s ease-in-out both;}
   .dance-vignette{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 48%,transparent 30%,#090a13b0 95%);}
   .dance-label{position:absolute;top:calc(env(safe-area-inset-top,0px) + 22px);left:12px;right:12px;z-index:4;font-size:var(--t21);font-weight:900;text-shadow:0 3px 14px #000;overflow-wrap:anywhere;animation:danceTitleIn .7s both;}
-  .dance-platform{position:absolute;left:5%;right:5%;bottom:19%;height:15%;border-radius:50%;background:radial-gradient(ellipse,#f8d79066,transparent 68%);animation:danceGround 5.6s both;}
-  .dance-actor{position:absolute;inset:17% 4% 19%;display:flex;align-items:flex-end;justify-content:center;z-index:3;animation:danceBody 5.6s cubic-bezier(.4,0,.2,1) both;transform-origin:50% 88%;}
+  .dance-platform{position:absolute;left:5%;right:5%;bottom:19%;height:15%;border-radius:50%;background:radial-gradient(ellipse,#f8d79066,transparent 68%);animation:danceGround 5.4s both;}
+  .dance-actor{position:absolute;inset:17% 4% 17%;display:flex;align-items:center;justify-content:center;z-index:3;animation:danceBody 5.4s cubic-bezier(.4,0,.2,1) both;transform-origin:50% 88%;}
   .dance-actor img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 14px 12px #0009) drop-shadow(0 0 12px #f5d79550);transform:scaleX(var(--dance-facing,1));}
   .dance-trail{position:absolute;z-index:5;left:4%;right:4%;top:45%;height:9%;border-radius:50%;border-top:4px solid #fff6cc;box-shadow:0 -5px 14px #ffd48e;opacity:0;pointer-events:none;}
   .trail-a{animation:danceTrail 1s 1.05s both;--arc:-29deg;}
@@ -546,7 +546,7 @@
   .dance-bottom{position:absolute;z-index:6;left:14px;right:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);display:flex;align-items:center;gap:12px;}
   .dance-bottom .btn{width:auto;min-width:98px;padding:10px 15px;background:#101827e6;border:1px solid #e4c98c88;}
   .dance-progress{height:4px;flex:1;background:#ffffff30;border-radius:4px;overflow:hidden;}
-  .dance-progress i{display:block;height:100%;background:#ffda87;transform-origin:left;animation:danceProgress 5.6s linear both;}
+  .dance-progress i{display:block;height:100%;background:#ffda87;transform-origin:left;animation:danceProgress 5.4s linear both;}
   @keyframes danceIn{from{opacity:0}to{opacity:1}}
   @keyframes danceCamera{0%{transform:scale(1.16) translateX(-2%)}35%{transform:scale(1.04)}70%{transform:scale(1.11) translateX(2%)}100%{transform:scale(1.18)}}
   @keyframes danceTitleIn{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:none}}
@@ -557,6 +557,172 @@
   @keyframes danceSeal{0%{opacity:0;transform:translateY(12px) scale(.85)}40%,100%{opacity:1;transform:none}}
   @keyframes danceProgress{from{transform:scaleX(0)}to{transform:scaleX(1)}}
   @media(prefers-reduced-motion:reduce){#victoryDance.show,.dance-camera,.dance-actor,.dance-label,.dance-seal,.dance-platform{animation:none;transform:none;opacity:1}.dance-trail,.dance-petals{display:none}}
+
+  #victoryDance .dance-actor{animation:approach 5.4s ease-out both}
+  #victoryDance[data-fighter=ninja] .dance-actor{animation-name:shadowLeap}
+  #victoryDance[data-fighter=kunoichi] .dance-actor{animation-name:petalLeap}
+  #victoryDance[data-fighter=warlord] .dance-actor{animation-name:heavyStep}
+  #victoryDance[data-fighter=jester] .dance-actor{animation-name:comicHop}
+  #victoryDance[data-fighter=lord] .dance-actor{animation-name:fanGlide}
+  #victoryDance:is([data-fighter=lord],[data-fighter=jester]) .dance-trail{display:none}
+  @keyframes approach{0%,14%{transform:translateX(-5%)}26%{transform:translateX(-8%)}31%{transform:translateX(7%)}70%,100%{transform:translateX(0)}}
+  @keyframes shadowLeap{0%,14%{transform:translate(-9%,3%)}21%{transform:translate(-4%,-9%)}27%{transform:translate(12%,-4%)}41%{transform:translate(4%,3%)}66%,100%{transform:none}}
+  @keyframes petalLeap{12%{transform:translate(-4%,0)}28%{transform:translate(0,-9%) rotate(5deg)}44%{transform:translate(4%,-4%) rotate(-4deg)}56%,100%{transform:none}}
+  @keyframes heavyStep{20%{transform:translate(-4%,1%)}34%{transform:translate(-3%,-2%)}39%{transform:translate(5%,4%)}63%,100%{transform:none}}
+  @keyframes fanGlide{0%{transform:translateX(-7%)}48%{transform:translateX(3%)}80%,100%{transform:none}}
+  @keyframes comicHop{12%{transform:rotate(-5deg)}23%{transform:translateY(-5%) rotate(7deg)}34%{transform:rotate(-7deg)}45%{transform:translateY(-8%)}62%,100%{transform:none}}
+  @media(prefers-reduced-motion:reduce){#victoryDance[data-fighter] .dance-actor{animation:none}}
+
+  .home-logo{display:flex;width:100%;justify-content:center;margin:0 auto 3px;min-width:0;}
+  .home-brush-logo{display:block;width:min(100%,300px);height:auto;object-fit:contain;filter:drop-shadow(0 3px 5px #0008);}
+  /* RC4 battle readability: two type steps and larger fighters. */
+  #battleScreen .signal-text:not(.strike):not(.point):not(.foul){font-size:min(calc(34px * var(--fs)),52px,11.5vw);}
+  #battleScreen .signal-text.strike{font-size:min(calc(70px * var(--fs)),86px,19vw);padding:8px 12px;letter-spacing:.025em;line-height:1.12;}
+  #battleScreen .signal-text.point{font-size:min(calc(24px * var(--fs)),42px,12vw);}
+  #battleScreen .signal-text{line-height:1.18;max-width:100%;overflow-wrap:anywhere;}
+  #battleScreen .samurai-stage{padding-inline:4px;}
+  #battleScreen .samurai-wrap{width:50%;min-width:0;}
+  #battleScreen .samurai-wrap .figure{width:min(54vw,242px,36dvh);}
+  #battleScreen .samurai-wrap .figure img{max-height:min(276px,36dvh);}
+  @media(max-height:570px){#battleScreen .samurai-wrap .figure{width:min(54vw,242px,30dvh);}#battleScreen .samurai-wrap .figure img{max-height:30dvh;}}
+
+/* RC4 typography: restore approved brush logo everywhere; keep original sword clash animation. */
+.op-logo{display:inline-block;position:relative;width:min(100%,320px);font-size:46px;}
+.op-word{display:block;width:100%;line-height:0;}
+.op-brush-logo{display:block;width:100%;height:auto;filter:drop-shadow(0 4px 6px #000b);}
+.op-bangs{position:absolute;right:11%;top:52%;width:1em;height:1em;transform:translate(50%,-50%);z-index:5;}
+.op-bangs .bang{visibility:hidden;}
+.op-logo:has(.op-bangs.morph) .op-brush-logo{clip-path:inset(0 22% 0 0);}
+.topbar .brand{display:flex;align-items:center;}
+.topbar .brand img{width:min(100%,110px);height:auto;object-fit:contain;}
+#battleScreen .signal-text.strike{font-size:min(calc(50px * var(--fs)),64px,15vw);}
+html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
+@media(max-height:570px){
+
+  
+  @font-face {
+    font-family: 'YujiBoku';
+    src: url('assets/fonts/YujiBoku.ttf') format('truetype');
+    font-weight: 400 900;
+    font-style: normal;
+    font-display: swap;
+  }
+  /* Build 9: Title-matched YujiBoku gold-gradient + sumi-stroke brush typography */
+  .hud-name{line-height:1.22;display:flex;flex-direction:column;gap:2px}
+  .hud-right .hud-name{align-items:flex-end}
+  .hud-main{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;font-size:13px;font-weight:800}
+  .hud-sub{display:block;white-space:nowrap;font-size:10.5px;font-weight:600;opacity:.82;letter-spacing:.02em}
+  .samurai-stage{padding:0 2px clamp(44px,8.2vh,74px);align-items:flex-end;margin-bottom:0}
+  .samurai-wrap{width:48%;position:relative}
+  .samurai-wrap::after{content:'';position:absolute;bottom:2px;left:50%;transform:translateX(-50%);width:74%;height:18px;background:radial-gradient(ellipse at center,rgba(12,8,6,.56) 0%,rgba(12,8,6,.22) 55%,rgba(12,8,6,0) 78%);pointer-events:none;z-index:0}
+  .samurai-wrap .figure{width:min(54vw,252px);position:relative;z-index:1}
+  .samurai-wrap .figure img{max-height:290px;filter:drop-shadow(0 8px 14px rgba(18,10,6,.48)) saturate(0.95) contrast(0.98) brightness(0.97)}
+
+  #battleScreen .signal-text{
+    font-family:'YujiBoku','Hiragino Mincho ProN','YuMincho',serif !important;
+    font-weight:900;
+    line-height:1.12;
+    letter-spacing:.06em;
+    background:linear-gradient(175deg,#fffef8 0%,#fff0a6 36%,#efb637 72%,#c47f12 100%) !important;
+    -webkit-background-clip:text !important;
+    background-clip:text !important;
+    -webkit-text-fill-color:transparent !important;
+    color:transparent !important;
+    -webkit-text-stroke:3px #140b04;
+    paint-order:stroke fill;
+    border:0 !important;
+    box-shadow:none !important;
+    filter:drop-shadow(0 3px 0 #140b04) drop-shadow(0 7px 14px rgba(0,0,0,.92));
+    transition:transform .16s ease;
+  }
+  #battleScreen .signal-text:not(.strike):not(.point):not(.foul):not(.cd-3):not(.cd-2):not(.cd-1):not(.cd-kessen){
+    font-size:clamp(30px,7.8vw,40px) !important;
+    padding:8px 20px;
+    transform:skewX(-6deg);
+    filter:drop-shadow(0 3px 0 #140b04) drop-shadow(0 6px 14px rgba(0,0,0,.95));
+  }
+  #battleScreen .signal-text.strike{
+    font-size:clamp(48px,13vw,66px) !important;
+    padding:8px 20px;
+    transform:skewX(-8deg) rotate(-3deg);
+    filter:drop-shadow(0 3px 0 #1a0602) drop-shadow(0 0 18px rgba(215,45,15,.9)) drop-shadow(0 8px 16px rgba(0,0,0,.92));
+  }
+  #battleScreen .signal-text.point{
+    font-size:clamp(58px,15.5vw,80px) !important;
+    padding:8px 20px;
+    transform:skewX(-8deg) rotate(-6deg) scale(1.04);
+    filter:drop-shadow(0 4px 0 #1a0602) drop-shadow(0 0 22px rgba(255,155,30,.92)) drop-shadow(0 8px 18px rgba(0,0,0,.95));
+  }
+  #battleScreen .signal-text.foul{
+    font-family:'YujiBoku','Hiragino Mincho ProN','YuMincho',serif !important;
+    font-size:clamp(22px,5.6vw,28px) !important;
+    -webkit-text-fill-color:#ffe8c2 !important;
+    -webkit-text-stroke:2px #2a0804;
+    background:#8e1d10e6 !important;
+    -webkit-background-clip:border-box !important;
+    background-clip:border-box !important;
+    padding:8px 18px;
+    border-radius:12px;
+  }
+  #battleScreen .signal-text.cd-3,
+  #battleScreen .signal-text.cd-2,
+  #battleScreen .signal-text.cd-1,
+  #battleScreen .signal-text.cd-kessen{
+    transform:skewX(-7deg) rotate(-3deg);
+    animation:cdPop .28s cubic-bezier(.2,1.3,.4,1) both;
+  }
+  #battleScreen .signal-text.cd-3,
+  #battleScreen .signal-text.cd-2,
+  #battleScreen .signal-text.cd-1{
+    font-size:clamp(74px,20vw,100px) !important;
+    padding:4px 18px;
+  }
+  #battleScreen .signal-text.cd-kessen{
+    font-size:clamp(50px,14vw,72px) !important;
+    padding:6px 18px;
+    letter-spacing:.08em;
+    filter:drop-shadow(0 3px 0 #1a0602) drop-shadow(0 0 20px rgba(220,55,20,.88)) drop-shadow(0 8px 16px rgba(0,0,0,.95));
+  }
+  .vic-round-logs{margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.14);display:flex;flex-direction:column;gap:4px;max-height:152px;overflow-y:auto;text-align:left}
+  .vic-round-row{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;font-size:12px;line-height:1.35;padding:4px 8px;border-radius:8px;background:rgba(255,255,255,.05)}
+  .vic-round-row .rn{font-weight:700;color:#f3cb78;white-space:nowrap}
+  .vic-round-row .rt{font-variant-numeric:tabular-nums;color:#f7f2e8;text-align:center;white-space:nowrap}
+  .vic-round-row .rw{font-weight:700;font-size:11px;white-space:nowrap}
+  .vic-round-row .rw.win{color:#8be28b}
+  .vic-round-row .rw.lose{color:#ff9482}
+  @keyframes cdPop{0%{transform:skewX(-7deg) rotate(-3deg) scale(.58);opacity:.15}100%{transform:skewX(-7deg) rotate(-3deg) scale(1);opacity:1}}
+}
+
+  /* ===== Brush banners: same gold/sumi brush as the IAI!! title logo ===== */
+  #battleScreen{position:relative;}
+  #signalBrush{display:none;height:96px;width:auto;max-width:94vw;margin:0 auto;
+    filter:drop-shadow(0 3px 0 #140b04) drop-shadow(0 8px 18px rgba(0,0,0,.85));
+    transform-origin:50% 55%;}
+  .signal-banner[data-brush] #signalBrush{display:block;}
+  .signal-banner[data-brush] .signal-text{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;
+    overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
+  .signal-banner[data-brush="3"] #signalBrush,
+  .signal-banner[data-brush="2"] #signalBrush,
+  .signal-banner[data-brush="1"] #signalBrush{height:clamp(60px,14vh,88px);}
+  .signal-banner[data-brush="kessen"] #signalBrush{height:clamp(44px,10vh,64px);}
+  .signal-banner[data-brush="kiru"] #signalBrush{height:clamp(56px,13vh,84px);transform:rotate(-4deg) skewX(-4deg);}
+  .signal-banner[data-brush="ippon"] #signalBrush{height:clamp(64px,15vh,96px);max-width:90vw;object-fit:contain;transform:rotate(-5deg) skewX(-5deg);}
+  .signal-banner[data-brush="miai"] #signalBrush{height:clamp(21px,4.8vh,26px);opacity:.95;}
+  #signalBrush.pop{animation:brushPop .34s cubic-bezier(.18,1.25,.35,1) both;}
+  @keyframes brushPop{0%{scale:.72;opacity:.25}60%{scale:1.05;opacity:1}100%{scale:1;opacity:1}}
+
+  /* ===== Online (QR) status chip ===== */
+  #netChip{display:none;position:absolute;left:8px;bottom:6px;z-index:14;
+    font-size:10.5px;font-weight:800;letter-spacing:.02em;color:#ffe9c0;background:rgba(10,8,6,.86);
+    border:1px solid rgba(255,204,77,.45);border-radius:999px;padding:3px 10px;max-width:62vw;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  #battleScreen.prematch .samurai-stage,#battleScreen.prematch .speed-board,#battleScreen.prematch .controls{visibility:hidden;}
+  .signal-text.net-wait{font-size:14px !important;font-weight:800 !important;letter-spacing:.06em;
+    padding:6px 14px !important;background:rgba(10,8,6,.72) !important;border-color:rgba(255,204,77,.35) !important;
+    color:#ffe9c0 !important;box-shadow:none !important;}
+  #netChip.show{display:block;}
+  #netChip.live{color:#bdf6c4;border-color:rgba(117,228,134,.55);}
+  #qrStatus{font-size:13px;font-weight:800;line-height:1.5;text-align:center;color:#ffe2a0;margin:0 0 10px;min-height:20px;}
 </style>
 </head>
 <body>
@@ -573,7 +739,7 @@
     <img class="op-samurai right" src="assets/samurai-red.webp" alt="">
     <div class="op-center">
       <div class="op-logo" id="opLogo">
-        <span class="op-word">IAI</span>
+        <span class="op-word"><img class="op-brush-logo" src="assets/title-brush.webp" alt="IAI!!" width="1086" height="362"></span>
         <span class="op-bangs" id="opBangs">
           <span class="bang">!</span><span class="bang">!</span>
           <span class="op-cross" id="opCross">
@@ -604,9 +770,9 @@
   </div>
 
   <!-- ===================== タイトル ===================== -->
-  <section id="titleScreen" class="screen active">
+  <section id="titleScreen" class="screen active"><div id="trialNotice" data-i18n="trialLabel" hidden style="font-weight:800;text-align:center;color:#ffe2a0;background:#172238;border:1px solid #c9a66b;border-radius:9px;padding:8px;flex:none;overflow-wrap:anywhere"></div>
     <div class="topbar">
-      <div class="brand">⚔️ IAI!!</div>
+      <div class="brand"><img src="assets/title-brush.webp" alt="IAI!!" width="1086" height="362"></div>
       <button class="icon-btn" id="settingsBtn" aria-label="設定">⚙️</button>
       <button class="icon-btn" id="howtoBtn" aria-label="遊び方">❓</button>
       <button class="icon-btn" id="privacyBtn" aria-label="プライバシー">🛡️</button>
@@ -614,25 +780,7 @@
 
     <div class="title-wrap">
       <div class="badge" data-i18n="badge">居合早抜きバトル · Samurai Quick Draw</div>
-      <h1 class="home-logo" aria-label="IAI!!">
-        <span class="home-word">IAI</span>
-        <span class="home-swords" aria-hidden="true">
-          <svg class="sk1" viewBox="0 0 240 34" aria-hidden="true">
-            <path d="M26 17 C 80 8, 150 6, 226 10 L 236 15 L 226 19 C 150 22, 80 24, 26 20 Z" fill="#e8eff7"/>
-            <path d="M30 17 C 90 10, 160 9, 228 12" stroke="#fff" stroke-width="2.4" fill="none" opacity=".95"/>
-            <rect x="19" y="5" width="8" height="24" rx="3" fill="#ffb703"/>
-            <rect x="0" y="10" width="21" height="14" rx="5" fill="#2a1a12"/>
-            <path d="M4 14h14M4 18h14M4 22h14" stroke="#c9a06a" stroke-width="1.5" opacity=".9"/>
-          </svg>
-          <svg class="sk2" viewBox="0 0 240 34" aria-hidden="true">
-            <path d="M26 17 C 80 8, 150 6, 226 10 L 236 15 L 226 19 C 150 22, 80 24, 26 20 Z" fill="#e8eff7"/>
-            <path d="M30 17 C 90 10, 160 9, 228 12" stroke="#fff" stroke-width="2.4" fill="none" opacity=".95"/>
-            <rect x="19" y="5" width="8" height="24" rx="3" fill="#ffb703"/>
-            <rect x="0" y="10" width="21" height="14" rx="5" fill="#2a1a12"/>
-            <path d="M4 14h14M4 18h14M4 22h14" stroke="#c9a06a" stroke-width="1.5" opacity=".9"/>
-          </svg>
-        </span>
-      </h1>
+      <h1 class="home-logo" aria-label="IAI!!"><img class="home-brush-logo" src="assets/title-brush.webp" alt="IAI!!" width="1086" height="362"></h1>
       <div class="title-sub" data-i18n="gameSub">居合早抜きバトル ／ Samurai Quick Draw</div>
       <div><span class="rank-chip" id="titleRankChip">🥋 見習い浪人</span></div>
       <div class="mini-stats" id="titleMiniStats"></div>
@@ -708,7 +856,8 @@
     <div class="pro-roster" id="proRoster"></div>
 
     <div class="arena" id="arena">
-      <div class="signal-banner"><div class="signal-text" id="signalText" aria-live="polite">見合い…</div></div>
+      <div id="netChip" aria-live="polite"></div>
+      <div class="signal-banner" id="signalBanner"><img id="signalBrush" alt="" width="654" height="273"><div class="signal-text" id="signalText" aria-live="polite">見合い…</div></div>
 
       <div class="samurai-stage">
         <div class="samurai-wrap left" id="samuraiLeft">
@@ -721,7 +870,7 @@
         <div class="samurai-wrap right" id="samuraiRight">
           <div class="aura"></div>
           <div class="figure">
-            <img src="assets/samurai-red.webp" alt="紅侍" />
+            <img src="assets/fighters/samurai/red-0.webp" alt="紅侍" />
           
           </div>
         </div>
@@ -899,7 +1048,7 @@
       <div class="sheet-head"><button class="back-arrow" data-close="settingsModal"><span aria-hidden="true">←</span><span data-i18n="back">戻る</span></button><h2 data-i18n="settingsTitle">⚙️ 設定</h2><button class="x" data-close="settingsModal">✕</button></div>
       <div class="sheet-body">
         <div>
-          <div class="group-t" data-i18n="gSound">サウンド</div>
+          <div class="group-t" data-i18n="gSound">サウンド</div><div id="voicevoxCredits" class="note" style="margin-top:10px;overflow-wrap:anywhere">VOICEVOX:玄野武宏 / VOICEVOX:雀松朱司 / VOICEVOX:四国めたん / VOICEVOX:剣崎雌雄 / VOICEVOX:麒ヶ島宗麟 / VOICEVOX:白上虎太郎</div>
           <div class="srow"><div><div class="lab" data-i18n="optSe">効果音（SE）</div><div class="hint" data-i18n="optSeHint">抜刀・合図・勝利の音</div></div>
             <div class="seg" id="segSe"></div></div>
           <div class="srow"><div><div class="lab" data-i18n="optBgm">BGM</div><div class="hint" data-i18n="optBgmHint">和風の環境音楽</div></div>
@@ -996,7 +1145,7 @@
           <label><span data-i18n="wardrobeUser">ユーザー名（任意）</span><input id="wardrobeUser" type="text" maxlength="16" autocomplete="off" data-i18n-ph="wardrobePlaceholder" placeholder="空欄でキャラクター名"></label>
         </div>
         <div id="wardrobeStatus" class="wardrobe-status" role="status" aria-live="polite"></div>
-        <button class="btn gold" id="wardrobeSave" data-i18n="wardrobeSave">保存して使う</button>
+        <button class="btn ghost" id="voiceTestBtn" data-i18n="voiceTest">🔊 ボイス試聴</button><div id="wardrobeVoiceStatus" class="wardrobe-status" role="status"></div><button class="btn gold" id="wardrobeSave" data-i18n="wardrobeSave">保存して使う</button>
         <button class="btn ghost" id="wardrobeBuy" data-i18n="proPurchase">PROを購入</button>
         <button class="btn ghost" data-close="wardrobeModal" data-i18n="close">閉じる</button>
       </div>
@@ -1039,14 +1188,26 @@
           <div><div class="code-label" data-i18n="roomCode">参加コード</div><div class="code-val" id="qrRoomCode">----</div></div>
           <button class="back-mini" id="qrRefreshBtn">🔄 再発行</button>
         </div>
+        <div id="qrStatus" role="status" aria-live="polite">相手の参加待ち…</div>
         <div id="qrSvgWrap" style="background:#fff;border-radius:16px;padding:14px;display:flex;justify-content:center;align-items:center;margin:0 auto 10px;width:210px;height:210px;box-shadow:0 8px 24px rgba(0,0,0,.35);"></div>
         <div id="qrUrlText" style="font-size:11px;color:#cbd5e1;word-break:break-all;background:rgba(255,255,255,.06);padding:8px 10px;border-radius:10px;margin-bottom:10px;"></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button class="btn" id="qrCopyUrlBtn" style="flex:1;min-width:120px;">📋 URLをコピー</button>
-          <button class="btn gold" id="qrGuestPreviewBtn" style="flex:1;min-width:140px;">👤 ゲスト画面を体験</button>
+          <button class="btn gold" id="qrGuestPreviewBtn" style="flex:1;min-width:140px;">👤 ゲスト画面を開く</button>
         </div>
-        <p style="font-size:11px;color:var(--muted);margin:10px 0 0;line-height:1.5;">※ 試作デモではゲスト画面の動作（対戦と結果のみ・終了時ロック）を確認できます。本番アプリ化時にSupabaseリアルタイム通信へ接続します。</p>
+        <p style="font-size:11px;color:var(--muted);margin:10px 0 0;line-height:1.5;">※ ゲストがQRを読むと自動でこのルームに接続し、3・2・1・決戦のあとリアルタイムで1対1対戦が始まります。ゲスト側は対戦と結果のみ表示され、1試合（3本先取）が終わると終了画面になります。</p>
       </div>
+    </div>
+  </div>
+
+  <!-- ===================== ゲスト接続待ち ===================== -->
+  <div id="guestWait" aria-live="polite" style="display:none;position:fixed;inset:0;z-index:190;background:radial-gradient(ellipse at 50% 28%,#2c1a12,#0c0806 72%);align-items:center;justify-content:center;padding:24px;text-align:center;">
+    <div style="max-width:340px;width:100%;">
+      <div style="font-size:40px;margin-bottom:10px;">📱</div>
+      <div id="guestWaitTitle" style="font-size:19px;font-weight:900;color:#ffcc4d;margin-bottom:8px;">ホストに接続中…</div>
+      <p id="guestWaitNote" style="font-size:13px;color:#d6cbbd;line-height:1.65;margin:0 0 14px;">QRコードのルームに接続しています。そのままお待ちください。</p>
+      <div style="font-size:12px;color:#94a3b8;">部屋コード <b id="guestWaitCode" style="color:#ffe9c0;">----</b></div>
+      <div class="spinner" style="display:block;margin:16px auto 0;"></div>
     </div>
   </div>
 
@@ -1054,13 +1215,14 @@
   <div id="guestEndedOverlay" style="display:none;position:fixed;inset:0;z-index:200;background:rgba(10,7,6,.96);backdrop-filter:blur(10px);align-items:center;justify-content:center;padding:24px;text-align:center;">
     <div style="max-width:340px;width:100%;background:linear-gradient(180deg,#2a1912,#170e0b);border:1px solid rgba(255,204,77,.35);border-radius:22px;padding:24px 18px;box-shadow:0 20px 60px rgba(0,0,0,.7);">
       <div style="font-size:40px;margin-bottom:8px;">⚔️</div>
-      <div style="font-size:20px;font-weight:900;color:#ffcc4d;margin-bottom:8px;">対戦が終了しました</div>
-      <p style="font-size:13px;color:#d6cbbd;line-height:1.65;margin:0 0 14px;">QR招待対戦（Webゲスト）のセッションは終了しました。この画面からは他の機能へ進めません。</p>
+      <div id="guestEndTitle" style="font-size:20px;font-weight:900;color:#ffcc4d;margin-bottom:8px;">対戦が終了しました</div>
+      <p id="guestEndNote" style="font-size:13px;color:#d6cbbd;line-height:1.65;margin:0 0 14px;">QR招待対戦（Webゲスト）のセッションは終了しました。この画面からは他の機能へ進めません。</p>
       <div id="guestFinalSummary" style="font-size:13px;font-weight:700;color:#fff;background:rgba(255,255,255,.06);border-radius:12px;padding:10px;margin-bottom:14px;"></div>
       <div style="font-size:12px;color:#94a3b8;">タブを閉じて終了してください</div>
     </div>
   </div>
 
+<script src="assets/voices/ja/local-files.js"></script>
 <script>
 (() => {
   'use strict';
@@ -1080,12 +1242,14 @@
       mCpu: 'CPUと真剣勝負', mCpuDesc: '無料モード · 3本先取（反応速度を記録）',
       m2p: '2人対戦（1台で対決）', m2pDesc: '無料モード · 左右ボタンで同時に抜刀！',
       mPro: '4人一斉早抜き', mProDesc: 'Proモード試作 · 複数人同時プレイで最速を競う',
-      bQrInvite: 'QRコード招待対戦（相手はWebで参加）', bOnline: 'オンライン対戦（試作ロビー）', bPro: '👑 Pro案内', bHowTo: '❓ 遊び方',
+      bQrInvite: 'QRコード招待対戦（相手はWebで参加）',
+      qrTitle: '📱 QRコード招待対戦',
+      qrLead: '相手がアプリを入れていなくても、スマホのカメラでこのQRコードを読むだけで、Webブラウザからリアルタイムの1対1対戦に参加できます。ゲスト側は対戦と結果のみ表示され、1試合（3本先取）が終わると終了画面になります。', bOnline: 'オンライン対戦（試作ロビー）', bPro: '👑 Pro案内', bHowTo: '❓ 遊び方',
       bPrivacy: '🛡️ プライバシー', bSettings: '⚙️ 設定',
       footer: 'IAI!! v1.0 · データは端末内のみで完結',
       back: '戻る', roundN: '第{n}本', slash: '⚔️ 居合斬り！', slashSub: '合図が鳴った瞬間にタップ！',
       p1Slash: '蒼侍 斬！', p2Slash: '紅侍 斬！',
-      waiting: '見合い…', ready: '斬！！！', point: '一本！',
+      waiting: '見合い…', ready: '斬‼️', point: '一本‼️',
       foulP1: '蒼侍 お手付き！', foulP2: '紅侍 お手付き！',
       verdict: '{name}の一本！', verdictFoul: '{name}の一本（相手お手付き）',
       sec: '秒', noResp: '未反応', foul: 'お手付き',
@@ -1166,7 +1330,9 @@
       mCpu: 'Duel the CPU', mCpuDesc: 'Free · first to 3 (reaction times recorded)',
       m2p: '2P on one device', m2pDesc: 'Free · both players tap their own button!',
       mPro: '4-player rush', mProDesc: 'PRO prototype · fastest of many players',
-      bQrInvite: 'QR Invite Duel (Web Guest)', bOnline: 'Online duel (prototype lobby)', bPro: '👑 Pro guide', bHowTo: '❓ How to play',
+      bQrInvite: 'QR Invite Duel (Web Guest)',
+      qrTitle: '📱 QR Invite Duel',
+      qrLead: 'Your opponent does not need the app: scanning this QR code with a phone camera joins a live 1-on-1 duel in a web browser. The guest sees only the duel and the result, and the session locks when the first-to-3 match ends.', bOnline: 'Online duel (prototype lobby)', bPro: '👑 Pro guide', bHowTo: '❓ How to play',
       bPrivacy: '🛡️ Privacy', bSettings: '⚙️ Settings',
       footer: 'IAI!! v1.0 · everything stays on this device',
       back: 'Back', roundN: 'Round {n}', slash: '⚔️ Draw!', slashSub: 'Tap the instant the cue sounds!',
@@ -1257,7 +1423,8 @@
   /* ============================================================
      1) 設定（localStorage）
   ============================================================ */
-  const LS_KEY = 'setsuna_iaido_v1';
+  const SAFARI_TRIAL = false && !window.Capacitor?.isNativePlatform?.();
+  const LS_KEY = SAFARI_TRIAL ? 'setsuna_iaido_v1_trial' : 'setsuna_iaido_v1';
 
   const EXTRA_LANGS = [
     { v: 'ja', label: '日本語' },
@@ -1416,6 +1583,8 @@
   }
   const danceTitles={ja:'勝利の演舞',en:'Victory dance','zh-Hans':'胜利剑舞','zh-Hant':'勝利劍舞',ko:'승리의 검무',es:'Danza de victoria',fr:'Danse de victoire',de:'Siegestanz',pt:'Dança da vitória',it:'Danza della vittoria',th:'ระบำแห่งชัยชนะ',vi:'Kiếm vũ chiến thắng'};
   for(const [lang,title] of Object.entries(danceTitles))I18N[lang].danceTitle=title;
+  const trialLabels={ja:'試遊版：PRO無料開放中（購入なし）',en:'Preview: PRO unlocked (no purchase)', 'zh-Hans':'试玩版：PRO免费开放（无需购买）','zh-Hant':'試玩版：PRO免費開放（無需購買）',ko:'체험판: PRO 무료 개방 (구매 없음)',es:'Prueba: PRO desbloqueado (sin compra)',fr:'Essai : PRO débloqué (sans achat)',de:'Testversion: PRO freigeschaltet (ohne Kauf)',pt:'Teste: PRO liberado (sem compra)',it:'Prova: PRO sbloccato (senza acquisto)',th:'รุ่นทดลอง: ปลดล็อก PRO (ไม่ต้องซื้อ)',vi:'Bản thử: mở khóa PRO (không mua)'};
+  for(const [lang,label] of Object.entries(trialLabels)) I18N[lang].trialLabel=label;
   const DEFAULTS = { se: true, bgm: true, vib: true, fs: 'sm', lang: 'ja', skipOp: false, fighter:'samurai', armor:'blue', username:'' };
   const FS_VAL = { sm: 1.3, md: 1.45, lg: 1.6 };
 
@@ -1443,7 +1612,8 @@
   const Audio1 = {
     ctx: null, master: null, bgmBus: null, noise: null, bgmTimer: null, started: false, nativeAt: -Infinity,
     unlock() {
-      try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (_) {}
+      if (document.hidden || (!S.se && !S.bgm)) return;
+      try { if (navigator.audioSession && navigator.audioSession.type !== 'ambient') navigator.audioSession.type = 'ambient'; } catch (_) {}
       const now = performance.now();
       if (now - this.nativeAt > 400) {
         this.nativeAt = now;
@@ -1452,7 +1622,8 @@
       const ctx = this.ensure();
       if (!ctx) return;
       try {
-        if (ctx.state !== 'running') Promise.resolve(ctx.resume()).then(() => this.syncBgm()).catch(() => {});
+        if (this.master) this.master.gain.value = G.phase === 'waiting' ? 0 : 0.9;
+        if (ctx.state !== 'running') Promise.resolve(ctx.resume()).then(() => { if(this.ctx===ctx && !document.hidden) this.syncBgm(); }).catch(() => {});
         else this.syncBgm();
         if (!this.started) {
           const b = ctx.createBuffer(1, 1, 22050);
@@ -1462,6 +1633,20 @@
         }
       } catch (e) {}
     },
+    recover() {
+      if(document.hidden || (!S.se && !S.bgm)) return;
+      this.unlock();
+    },
+    pauseForBackground() {
+      Voice1.stop(); this.stopBgm();
+      if(this.master){
+        try { this.master.gain.value=0; this.master.disconnect(); } catch(_) {}
+        // Disconnect already scheduled effects, so they cannot play late on return.
+        if(this.ctx && this.ctx.state!=='closed'){
+          try { this.master=this.ctx.createGain(); this.master.gain.value=0; this.master.connect(this.ctx.destination); } catch(_) {}
+        }
+      }
+    },
     ensure() {
       if (this.ctx && this.ctx.state !== 'closed') return this.ctx;
       this.stopBgm(); this.ctx = null; this.noise = null; this.started = false;
@@ -1469,6 +1654,10 @@
         const AC = window.AudioContext || window.webkitAudioContext;
         if (!AC) return null;
         this.ctx = new AC();
+        this.ctx.addEventListener('statechange', () => {
+          if (this.ctx?.state !== 'running') { Voice1.stop(); this.stopBgm(); }
+          else if(!document.hidden) { if(this.master)this.master.gain.value=G.phase==='waiting'?0:0.9; this.syncBgm(); if(!openingDone&&!opStart.hidden)playOpening(true,true); }
+        });
         this.master = this.ctx.createGain();
         this.master.gain.value = G.phase === 'waiting' ? 0 : 0.9;
         this.master.connect(this.ctx.destination);
@@ -1536,13 +1725,13 @@
     tap() { this.tone(520, 0.05, 'square', 0.05); },
     slash() { this.swish(); this.sweep(720, 120, 0.22, 0.14); },
     foul() { this.sweep(220, 80, 0.32, 0.16); this.tone(150, 0.3, 'sawtooth', 0.08); },
-    win() { [523, 659, 784, 1047].forEach((f, i) => this.tone(f, 0.3, 'triangle', 0.16, this.ctx ? this.ctx.currentTime + i * 0.11 : undefined)); },
+    win(volume = 0.16) { [523, 659, 784, 1047].forEach((f, i) => this.tone(f, 0.3, 'triangle', volume, this.ctx ? this.ctx.currentTime + i * 0.11 : undefined)); },
     shing() {
       this.swish();
       this.tone(2450, 0.42, 'triangle', 0.11);
       this.tone(3260, 0.34, 'sine', 0.07);
       this.tone(1830, 0.5, 'sine', 0.05);
-      setTimeout(() => this.tone(2940, 0.3, 'sine', 0.04), 90);
+      if(this.ctx) this.tone(2940, 0.3, 'sine', 0.04, this.ctx.currentTime + .09);
     },
     pop() { this.tone(900, 0.06, 'sine', 0.09); },
     startBgm() {
@@ -1550,46 +1739,31 @@
       const ctx = this.ctx; if (!ctx || ctx.state !== 'running') return;
       const bus = ctx.createGain(); bus.gain.value = 1; bus.connect(this.master); this.bgmBus = bus;
       const self = this;
-      const miyako = [329.63, 349.23, 440.0, 493.88, 523.25, 659.25];
-      const phrase = [0, 2, 3, 2, 1, 0, 3, 4];
-      let step = 0;
-      function koto(f, at, dur, vol) {
-        try {
-          const o = ctx.createOscillator(), g = ctx.createGain(), lp = ctx.createBiquadFilter();
-          o.type = 'triangle'; o.frequency.setValueAtTime(f, at);
-          lp.type = 'lowpass'; lp.frequency.value = 1850; lp.Q.value = 1.2;
-          g.gain.setValueAtTime(0.0001, at);
-          g.gain.exponentialRampToValueAtTime(vol, at + 0.015);
-          g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
-          o.connect(lp); lp.connect(g); g.connect(bus);
-          o.start(at); o.stop(at + dur + 0.06);
-        } catch (e) {}
+      // Original Japanese-inspired instrumental; synthesized koto, bamboo flute and low drum.
+      const scale=[146.83,155.56,196,220,233.08,293.66,311.13,392,440,466.16,587.33];
+      const phrases=[[[5,0],[7,.75],[6,1.5],[5,2.5]],[[3,0],[4,1],[7,1.75],[8,2.5]],[[9,0],[8,.75],[7,1.5],[6,2.5]],[[5,0],[3,1],[4,1.75],[5,2.5]]];
+      let step=0;
+      function note(f,at,dur,vol,flute=false){
+        try{
+          const g=ctx.createGain();g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(vol,at+(flute?.18:.008));
+          g.gain.exponentialRampToValueAtTime(.0001,at+dur);g.connect(bus);
+          const weights=flute?[1,.13,.06]:[1,.53,.29,.17,.09];
+          weights.forEach((weight,i)=>{const o=ctx.createOscillator(),h=ctx.createGain();o.type='sine';h.gain.value=weight;
+            o.frequency.setValueAtTime(f*(i+1)*(flute?1:1+i*.0006),at);o.connect(h);h.connect(g);
+            if(flute){const l=ctx.createOscillator(),v=ctx.createGain();l.frequency.value=4.5;v.gain.value=7;l.connect(v);v.connect(o.detune);l.start(at);l.stop(at+dur);}
+            o.start(at);o.stop(at+dur+.02);
+          });
+        }catch(_){}
       }
-      function taiko(at, vol) {
-        try {
-          const o = ctx.createOscillator(), g = ctx.createGain();
-          o.type = 'sine'; o.frequency.setValueAtTime(84, at);
-          o.frequency.exponentialRampToValueAtTime(42, at + 0.34);
-          g.gain.setValueAtTime(vol, at);
-          g.gain.exponentialRampToValueAtTime(0.0001, at + 0.38);
-          o.connect(g); g.connect(bus);
-          o.start(at); o.stop(at + 0.42);
-        } catch (e) {}
+      function drum(at,vol){try{const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(94,at);o.frequency.exponentialRampToValueAtTime(43,at+.22);g.gain.setValueAtTime(vol,at);g.gain.exponentialRampToValueAtTime(.0001,at+.42);o.connect(g);g.connect(bus);o.start(at);o.stop(at+.44);}catch(_){}}
+      function bar(){
+        if(!S.bgm||document.hidden||G.celebrating||!['idle','finished'].includes(G.phase)||self.ctx!==ctx||ctx.state!=='running')return;
+        const at=ctx.currentTime+.06, p=phrases[step];
+        note(scale[step===1?3:0],at,2.5,.055);drum(at,.08);
+        p.forEach(([i,t],j)=>{note(scale[i],at+t,1.15,.046);if(j===0||j===2)note(scale[i]*2,at+t+.13,1.45,.022,true);});
+        if(step%2===1)drum(at+2.25,.035);step=(step+1)%phrases.length;
       }
-      function bar() {
-        if (!S.bgm || document.hidden || (G.celebrating || !['idle','finished'].includes(G.phase)) || self.ctx !== ctx || ctx.state !== 'running') return;
-        const now = self.ctx.currentTime + 0.06;
-        for (let i = 0; i < 4; i++) {
-          const idx = phrase[(step + i) % phrase.length];
-          koto(miyako[idx], now + i * 0.55, 0.85, 0.042);
-          if (i === 0) taiko(now, 0.095);
-          if (i === 2 && Math.random() < 0.7) taiko(now + 1.1, 0.055);
-        }
-        koto(164.81, now, 1.9, 0.032);
-        step = (step + 4) % phrase.length;
-      }
-      bar();
-      this.bgmTimer = setInterval(bar, 2200);
+      bar();this.bgmTimer=setInterval(bar,3200);
     },
     stopBgm() {
       if (this.bgmTimer) { clearInterval(this.bgmTimer); this.bgmTimer = null; }
@@ -1681,6 +1855,7 @@
     renderPolicy();
     renderProLists();
     refreshDynamic();
+    if (typeof updateSignalBrush === 'function') updateSignalBrush();
   }
 
   function renderPolicy() {
@@ -1690,7 +1865,7 @@
       ja: [
         ['取得する情報', '本試作は、氏名・メールアドレス・電話番号・連絡先などの個人情報を一切取得しません。アカウント登録もありません。'],
         ['端末内の保存', '設定（効果音・BGM・バイブ・文字サイズ・言語・オープニング・キャラクター・衣装色・任意のユーザー名）および戦績を、お使いの端末のブラウザ内（localStorage）に保存します。外部への送信は行いません。'],
-        ['通信対戦について', '製品版のオンライン対戦では、対戦の成立に必要なルームID・反応タイム・スタンプ／定型文のみを対戦用サーバーへ送信します。氏名・連絡先・位置情報は送信しません。本試作では通信を行わず、相手はすべて模擬プレイヤーです。'],
+        ['通信対戦について', 'QRコード招待対戦では、試合の進行に必要なルームID・キャラクター名（任意）・反応タイム・勝敗のみを対戦用サーバー（Supabase Realtime）へ送信します。氏名・メール・電話番号・連絡先・位置情報は送信しません。CPU戦・1台2人戦・4人一斉早抜きは通信せず、端末内だけで動作します。'],
         ['解析・広告', 'アクセス解析SDK・広告SDK・トラッキングは使用していません。'],
         ['端末の機能', 'バイブレーションは対応端末の振動のみに使用します。カメラ・マイク・位置情報・写真へのアクセスは行いません。'],
         ['お子さまの利用', '個人情報を取得しないため、年齢を問わず安心してご利用いただけます。'],
@@ -1700,7 +1875,7 @@
       en: [
         ['Information we collect', 'This prototype collects no personal information — no name, email, phone number, contacts, or account registration.'],
         ['Storage on your device', 'Your settings (sound, BGM, vibration, text size, language, opening, character, outfit color and optional username) and match records are stored in this browser via localStorage. Nothing is sent anywhere.'],
-        ['Online play', 'In the released version, online duels send only the room ID, reaction times, and stamps/preset messages needed to run the match. Names, contacts, and location are never sent. This prototype performs no networking — every opponent is simulated.'],
+        ['Online play', 'QR-invite duels send only the room ID, character name (optional), reaction times and the result needed to run the match, through a match server (Supabase Realtime). Real name, email, phone number, contacts and location are never sent. CPU, one-device 2P and 4-player rush modes run entirely on the device with no networking.'],
         ['Analytics and ads', 'No analytics SDKs, ad SDKs, or tracking are used.'],
         ['Device features', 'Vibration is used only to buzz supported devices. No access to camera, microphone, location, or photos.'],
         ['Children', 'Because no personal data is collected, the app is safe for all ages.'],
@@ -1723,10 +1898,13 @@
      5) 汎用UI（モーダル・セグメント）
   ============================================================ */
   function openModal(id) { const m = $(id); if (m) m.classList.add('show'); }
-  function closeModal(id) { const m = $(id); if (m) m.classList.remove('show'); }
+  function closeModal(id) {
+    if (id === 'wardrobeModal') Voice1.stop();
+    $(id)?.classList.remove('show');
+  }
   document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => closeModal(b.getAttribute('data-close'))));
   document.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => openModal(b.getAttribute('data-open'))));
-  document.querySelectorAll('.modal').forEach(m => m.addEventListener('click', e => { if (e.target === m) m.classList.remove('show'); }));
+  document.querySelectorAll('.modal').forEach(m => m.addEventListener('click', e => { if (e.target === m) closeModal(m.id); }));
   $('settingsBtn').addEventListener('click', () => openModal('settingsModal'));
   $('howtoBtn').addEventListener('click', () => openModal('howtoModal'));
   $('privacyBtn').addEventListener('click', () => openModal('privacyModal'));
@@ -1776,8 +1954,9 @@
     S[key] = val;
     saveSettings();
     if (key === 'fs') applyFontScale();
-    if (key === 'se' || key === 'bgm') Audio1.syncBgm();
-    if (key === 'se' && val) { Audio1.ensure(); Audio1.pop(); }
+    if (key === 'se' || key === 'bgm') { Audio1.syncBgm(); if(val) Audio1.recover(); }
+    if (key === 'se' && !val) Voice1.stop();
+    if (key === 'se' && val) { Audio1.unlock(); Audio1.pop(); }
     if (key === 'vib') Vib.tap();
     if (key === 'lang') applyI18n();
     renderSegs();
@@ -1819,7 +1998,13 @@
     try { if (Audio1.ctx && Audio1.ctx.state === 'running') fn(); } catch (e) {}
   }
 
-  function playOpening(force) {
+  const opStart = document.createElement('button');
+  opStart.type='button'; opStart.id='opAudioStart'; opStart.className='op-skip';
+  opStart.style.cssText='right:auto;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 65px);white-space:nowrap';
+  opStart.hidden=true; openingEl.appendChild(opStart);
+  const opStartLabels={ja:'タップして開始',en:'Tap to start','zh-Hans':'点击开始','zh-Hant':'點擊開始',ko:'탭하여 시작',es:'Toca para empezar',fr:'Touchez pour commencer',de:'Zum Starten tippen',pt:'Toque para iniciar',it:'Tocca per iniziare',th:'แตะเพื่อเริ่ม',vi:'Chạm để bắt đầu'};
+  opStart.addEventListener('click',()=>{Audio1.unlock();playOpening(true,true);});
+  function playOpening(force, gesture=false) {
     if (!force && S.skipOp) { openingEl.classList.add('gone'); openingEl.style.display = 'none'; openingDone = true; return; }
     openingDone = false;
     openingEl.className = '';
@@ -1842,6 +2027,15 @@
     opTimers.forEach(clearTimeout); opTimers.length = 0;
     clearTimeout(openingTimer);
 
+    opStart.hidden=true;
+    if(S.se){
+      Audio1.recover();
+      if(!gesture && Audio1.ctx && Audio1.ctx.state!=='running'){
+        // Safari can require a trusted tap. Do not let the sword clash happen silently before it.
+        opStart.textContent=opStartLabels[S.lang]||opStartLabels.en; opStart.hidden=false;
+        return;
+      }
+    }
     // IAI!! が現れる
     opTimers.push(setTimeout(() => { openingEl.classList.add('clash'); Audio1.shing(); }, 180));
     opTimers.push(setTimeout(() => { logo.classList.add('show'); Audio1.shing(); }, 470));
@@ -1865,6 +2059,7 @@
   function endOpening() {
     if (openingDone) return;
     openingDone = true;
+    opStart.hidden=true;
     clearTimeout(openingTimer);
     opTimers.forEach(clearTimeout); opTimers.length = 0;
     openingEl.classList.add('done');
@@ -1874,13 +2069,13 @@
   // オープニング中のタップでオーディオを解禁しておくと、刃が交差する瞬間に「シャキーン」が鳴る
   openingEl.addEventListener('pointerdown', ev => {
     if (ev.target && ev.target.id === 'opSkip') return;
-    Audio1.ensure();
+    Audio1.unlock();
   }, { passive: true });
 
   /* ============================================================
      7) ゲーム本体
   ============================================================ */
-  const CPU_RANGE = { easy: [360, 520], normal: [230, 340], master: [155, 225] };
+  const CPU_RANGE = { easy: [480, 750], normal: [400, 600], master: [270, 450] }; // future event bosses use a separate configuration
   const rnd = (a, b) => a + Math.floor(Math.random() * (b - a));
   const T = {
     ids: [],
@@ -1893,28 +2088,38 @@
     p1: 0, p2: 0, round: 1,
     phase: 'idle', signalAt: 0,
     p1Rt: null, p2Rt: null,
-    p1Times: [], p2Times: [],
+    p1Times: [], p2Times: [], roundLogs: [],
     targets: { r1: 0, r2: 0, r3: 0 },
     lastRival: null, last: null, onlineName: null, winnerName: null, profile:null, celebrating:false, resultRecorded:false
   };
 
   function names() { return nz(); }
   function p1Name() { return G.profile ? profileName(G.profile) : names().p1; }
+  let lastCpuFighter = null;
+  function chooseCpuProfile(){
+    const choices=fighterIds.filter(id=>id!==lastCpuFighter);
+    const fighter=choices[Math.floor(Math.random()*choices.length)];
+    lastCpuFighter=fighter;
+    const colors=colorIds.filter(id=>id!==(G.profile?.armor||"blue"));
+    return {fighter,armor:colors[Math.floor(Math.random()*colors.length)],username:""};
+  }
   function p2Name() {
-    if (G.mode === 'online' && G.onlineName) return G.onlineName;
+    if(G.mode==="cpu" && G.cpuProfile)return profileName(G.cpuProfile);
+    if ((G.mode === 'online' || G.mode === 'qr') && G.onlineName) return G.onlineName;
     if (G.mode === 'pro4p') return t('rivalAll');
     return names().p2;
   }
 
   function updateBattleLabels() {
-    const youSuffix = G.mode === '2p' ? t('p1P1') : t('p1You');
-    $('p1Label').textContent = '🔵 ' + p1Name() + youSuffix;
-    let p2;
-    if (G.mode === '2p') p2 = '🔴 ' + names().p2 + t('p2P2');
-    else if (G.mode === 'online') p2 = '🌐 ' + (G.onlineName || names().rivals[0]);
-    else if (G.mode === 'pro4p') p2 = '🔴 ' + t('rivalAll');
-    else p2 = '🔴 ' + names().p2 + t('cpuSuffix', { d: t('d' + G.diff.charAt(0).toUpperCase() + G.diff.slice(1)) });
-    $('p2Label').textContent = p2;
+    const youSuffix = (G.mode === '2p' ? t('p1P1') : t('p1You')).trim();
+    $('p1Label').innerHTML = '<span class="hud-main">🔵 ' + safeHtml(p1Name()) + '</span>' + (youSuffix ? '<span class="hud-sub">' + safeHtml(youSuffix) + '</span>' : '');
+    let p2Main = '', p2Sub = '';
+    if (G.mode === '2p') { p2Main = '🔴 ' + names().p2; p2Sub = t('p2P2').trim(); }
+    else if (G.mode === 'online') { p2Main = '🌐 ' + (G.onlineName || names().rivals[0]); }
+    else if (G.mode === 'qr') { p2Main = '🔴 ' + (G.onlineName || (S.lang === 'en' ? 'Guest' : 'ゲスト')); }
+    else if (G.mode === 'pro4p') { p2Main = '🔴 ' + t('rivalAll'); }
+    else { p2Main = '🔴 ' + p2Name(); p2Sub = t('cpuSuffix', { d: t('d' + G.diff.charAt(0).toUpperCase() + G.diff.slice(1)) }).trim(); }
+    $('p2Label').innerHTML = '<span class="hud-main">' + safeHtml(p2Main) + '</span>' + (p2Sub ? '<span class="hud-sub">' + safeHtml(p2Sub) + '</span>' : '');
     $('roundLabel').textContent = t('roundN', { n: G.round });
     $('p1SpeedWho').textContent = p1Name();
     $('p2SpeedWho').textContent = p2Name();
@@ -1995,29 +2200,76 @@
     st.textContent = t('waiting');
   }
 
+  const matchScenes = ['assets/scenes/bamboo-dawn.webp', 'assets/scenes/castle-sunset.webp',
+    'assets/scenes/lake-moonlight.webp', 'assets/bg-shrine.webp'];
+  let lastScene;
+  function chooseMatchScene() {
+    const choices = matchScenes.filter(scene => scene !== lastScene);
+    lastScene = choices[Math.floor(Math.random() * choices.length)];
+    $('app').style.setProperty('--match-scene', 'url("' + lastScene + '")');
+  }
+
   function startMatch(mode, opts) {
     if (openingTimer) { /* noop */ }
-    if (mode === 'cpu' && !cpuAllowed(G.diff)) { openModal('proModal'); return; }
+    if ((mode === 'cpu' && !cpuAllowed(G.diff)) || (mode === 'pro4p' && !proEntitled)) { openModal('proModal'); return; }
+    chooseMatchScene();
+    Voice1.preload();
     G.mode = mode;
-    G.profile = equippedProfile(); G.celebrating=false; G.resultRecorded=false; clearVictoryFx();
+    G.profile = equippedProfile(); G.cpuProfile=mode==="cpu"?chooseCpuProfile():null; G.celebrating=false; G.resultRecorded=false; clearVictoryFx();
     renderPlayerSprite();
     if (opts && opts.onlineName !== undefined) G.onlineName = opts.onlineName;
-    if (mode !== 'online') G.onlineName = null;
+    if (mode !== 'online' && mode !== 'qr') G.onlineName = null;
     G.p1 = 0; G.p2 = 0; G.round = 1;
-    G.p1Times = []; G.p2Times = []; G.last = null; G.lastRival = null; G.winnerName = null;
+    // A match's history is only this match: never carry rounds from a previous opponent.
+    G.p1Times = []; G.p2Times = []; G.roundLogs = []; G.last = null; G.lastRival = null; G.winnerName = null;
     G.phase = 'idle';
     $('titleScreen').classList.remove('active');
     $('lobbyScreen').classList.remove('active');
     $('battleScreen').classList.add('active');
     $('victoryOverlay').classList.remove('show');
+    $('battleScreen').classList.remove('prematch');
     $('proRoster').classList.toggle('show', mode === 'pro4p');
+    $('vicRetryBtn').style.display = mode === 'qr' ? 'none' : '';
     const is2p = mode === '2p';
     $('singleSlashBtn').style.display = is2p ? 'none' : 'flex';
     $('dualControls').classList.toggle('show', is2p);
     $('p1SlashBtn').innerHTML = '<span>🔵 ' + safeHtml(p1Name()) + ' ⚔</span><span class="slash-sub">P1</span>';
     $('p2SlashBtn').innerHTML = '<span>🔴 ' + names().p2 + ' 斬！</span><span class="slash-sub">P2</span>';
     updateBattleLabels(); renderDots(); renderRoster();
-    startRound();
+    runPreDuelCountdown();
+  }
+
+  function runPreDuelCountdown() {
+    T.clear();
+    clearVictoryFx(); G.celebrating = false;
+    G.phase = 'countdown';
+    Audio1.stopBgm();
+    if (Audio1.master) Audio1.master.gain.value = 0.9;
+    ['singleSlashBtn', 'p1SlashBtn', 'p2SlashBtn'].forEach(id => $(id).classList.add('locked-out'));
+    $('samuraiLeft').className = 'samurai-wrap left';
+    $('samuraiRight').className = 'samurai-wrap right';
+    $('speedBoard').classList.remove('show');
+    $('shobuBanner').classList.remove('show');
+    const st = $('signalText');
+    const steps = [
+      { cls: 'cd-3', txt: '3', delay: 0, sfx: () => Audio1.tap() },
+      { cls: 'cd-2', txt: '2', delay: 720, sfx: () => Audio1.tap() },
+      { cls: 'cd-1', txt: '1', delay: 1440, sfx: () => Audio1.tap() },
+      { cls: 'cd-kessen', txt: '決戦‼️', delay: 2160, sfx: () => { Audio1.shing(); Vib.tap(); } }
+    ];
+    steps.forEach(step => {
+      T.set(() => {
+        if (G.phase !== 'countdown') return;
+        st.className = 'signal-text ' + step.cls;
+        st.textContent = step.txt;
+        step.sfx();
+      }, step.delay);
+    });
+    T.set(() => {
+      if (G.phase !== 'countdown') return;
+      if (G.mode === 'qr') { qrAfterCountdown(); return; }
+      startRound();
+    }, 3000);
   }
 
   function startRound() {
@@ -2039,6 +2291,7 @@
     setWaitingSignal();
     renderDots();
     if (G.mode === 'pro4p') { G.last = null; renderRoster(); }
+    if (G.mode === 'qr') { qrPlanRound(); return; }
     const delay = 1500 + Math.random() * 13500; // 1.5〜15秒（ランダム）
     T.set(cue, delay);
   }
@@ -2057,6 +2310,7 @@
     if (Audio1.master) Audio1.master.gain.value = 0.9;
     Audio1.cue(); Vib.cue();
 
+    if (G.mode === 'qr') { qrHostCueSent(); return; }
     const [mn, mx] = CPU_RANGE[G.diff] || CPU_RANGE.normal;
     if (G.mode === 'cpu' || G.mode === 'online') {
       const ms = G.mode === 'online' ? rnd(210, 330) : rnd(mn, mx);
@@ -2065,7 +2319,7 @@
         if (G.phase === 'ready') { G.p2Rt = ms; resolveRound('p2'); }
       }, ms);
     } else if (G.mode === 'pro4p') {
-      const r1 = rnd(mn, mx), r2 = rnd(200, 320), r3 = rnd(240, 370);
+      const r1 = rnd(mn, mx), r2 = rnd(mn+30, mx+50), r3 = rnd(mn+65, mx+95);
       G.targets = { r1: r1, r2: r2, r3: r3 };
       const all = [r1, r2, r3];
       const fastest = Math.min(r1, r2, r3);
@@ -2082,7 +2336,7 @@
   function handleSlash(who) {
     if ($('victoryDance').classList.contains('show') || $('victoryOverlay').classList.contains('show')) return;
     if (G.phase === 'waiting') { foulSlash(who); return; }
-    if ((G.phase === 'resolved' || G.phase === 'finished') && who === 'p1' && G.mode !== '2p' && G.p1Rt === null && G.last && !G.last.foul && G.signalAt > 0) {
+    if ((G.phase === 'resolved' || G.phase === 'finished') && who === 'p1' && G.mode !== '2p' && G.mode !== 'qr' && G.p1Rt === null && G.last && !G.last.foul && G.signalAt > 0) {
       const rt = Math.max(1, Math.round(performance.now() - G.signalAt));
       G.p1Rt = rt;
       G.p1Times.push(rt);
@@ -2092,11 +2346,7 @@
       $('singleSlashBtn').classList.add('locked-out');
       renderSpeedBoard(); renderRoster();
       if ($('victoryOverlay').classList.contains('show')) {
-        const best = G.p1Times.length ? (Math.min.apply(null, G.p1Times) / 1000).toFixed(3) + t('sec') : '-';
-        const avg = G.p1Times.length ? (G.p1Times.reduce((a, b) => a + b, 0) / G.p1Times.length / 1000).toFixed(3) + t('sec') : '-';
-        $('vicStats').innerHTML =
-          t('vicScore', { a: G.p1, b: G.p2 }) + '<br>' +
-          t('vicTimes', { p1: safeHtml(p1Name()), best: best, avg: avg });
+        $('vicStats').innerHTML = renderVicStatsHtml();
       }
       return;
     }
@@ -2120,6 +2370,11 @@
     if (who !== 'p1' || G.p1Rt !== null) return;
     G.p1Rt = rt;
     Audio1.tap(); Vib.tap();
+    if (G.mode === 'qr') {
+      $('singleSlashBtn').classList.add('locked-out');
+      qrLocalTap(rt);
+      return;
+    }
     const fastestRival = Math.min(
       G.targets.r1 || Infinity,
       G.targets.r2 || Infinity,
@@ -2149,6 +2404,7 @@
     const st = $('signalText');
     st.className = 'signal-text foul';
     st.textContent = who === 'p1' ? t('foulP1') : t('foulP2');
+    if (G.mode === 'qr') { qrLocalFoul(who); return; }
     resolveRound(who === 'p1' ? 'p2' : 'p1', { foul: true, foulBy: who });
   }
 
@@ -2157,7 +2413,7 @@
     T.clear();
     G.phase = opts.final ? 'finished' : 'resolved';
     $('singleSlashBtn').classList.remove('armed');
-    const keepForLateTap = (G.mode !== '2p' && !opts.foul && G.p1Rt === null && G.signalAt > 0);
+    const keepForLateTap = (G.mode !== '2p' && G.mode !== 'qr' && !opts.foul && G.p1Rt === null && G.signalAt > 0);
     if (!keepForLateTap) $('singleSlashBtn').classList.add('locked-out');
     ['p1SlashBtn', 'p2SlashBtn'].forEach(id => $(id).classList.add('locked-out'));
     $('p1SlashBtn').classList.remove('armed');
@@ -2165,7 +2421,7 @@
     $('arena').classList.remove('armed');
 
     // 相手がタップする前に決着した場合、その相手の「反応予定タイム」を記録として表示する
-    if (winner === 'p1' && G.p2Rt === null && G.mode !== '2p') {
+    if (winner === 'p1' && G.p2Rt === null && G.mode !== '2p' && G.mode !== 'qr') {
       const cand = (G.mode === 'pro4p')
         ? Math.min(G.targets.r1 || Infinity, G.targets.r2 || Infinity, G.targets.r3 || Infinity)
         : G.targets.r1;
@@ -2192,6 +2448,8 @@
     }
 
     G.last = { winner: winner, p1Rt: p1t, p2Rt: p2t, foul: !!opts.foul, foulBy: opts.foulBy || null, rivalName: rivalName, round: G.round, proWinner: proWinner, proTimes: proTimes };
+    if (!Array.isArray(G.roundLogs)) G.roundLogs = [];
+    G.roundLogs.push(G.last);
 
     // 演出
     if (!opts.foul) Audio1.slash();
@@ -2237,6 +2495,37 @@
     }
   }
 
+  function fmtVicTime(v, isFoul) {
+    if (isFoul || v === 'FOUL') return (S.lang === 'en') ? 'Foul' : 'お手付き';
+    if (typeof v === 'number' && isFinite(v) && v > 0) return (v / 1000).toFixed(3) + t('sec');
+    return '—';
+  }
+  function renderVicStatsHtml() {
+    const best = G.p1Times.length ? (Math.min.apply(null, G.p1Times) / 1000).toFixed(3) + t('sec') : '-';
+    const avg = G.p1Times.length ? (G.p1Times.reduce((a, b) => a + b, 0) / G.p1Times.length / 1000).toFixed(3) + t('sec') : '-';
+    let html = t('vicScore', { a: G.p1, b: G.p2 }) + '<br>' + t('vicTimes', { p1: safeHtml(p1Name()), best: best, avg: avg });
+    const logs = Array.isArray(G.roundLogs) ? G.roundLogs : [];
+    if (logs.length) {
+      const p1Label = safeHtml(p1Name());
+      const p2Default = safeHtml(p2Name());
+      const winTxt = (S.lang === 'en') ? 'WIN' : '勝';
+      const loseTxt = (S.lang === 'en') ? 'LOSE' : '負';
+      html += '<div class="vic-round-logs">' + logs.map((lg, idx) => {
+        const rn = t('roundN', { n: lg.round || (idx + 1) });
+        const t1 = fmtVicTime(lg.p1Rt, lg.foul && lg.foulBy === 'p1');
+        const t2 = fmtVicTime(lg.p2Rt, lg.foul && lg.foulBy === 'p2');
+        const isWin = lg.winner === 'p1';
+        const rName = lg.rivalName ? safeHtml(lg.rivalName) : p2Default;
+        return '<div class="vic-round-row">' +
+          '<span class="rn">' + safeHtml(rn) + '</span>' +
+          '<span class="rt">' + p1Label + ' ' + safeHtml(t1) + ' vs ' + safeHtml(t2) + ' ' + rName + '</span>' +
+          '<span class="rw ' + (isWin ? 'win' : 'lose') + '">' + (isWin ? winTxt : loseTxt) + '</span>' +
+        '</div>';
+      }).join('') + '</div>';
+    }
+    return html;
+  }
+
   function showVictory() {
     if(G.resultRecorded)return;
     G.resultRecorded=true;
@@ -2245,13 +2534,9 @@
     const nm = G.winnerName || (p1w ? p1Name() : p2Name());
     $('vicTitle').textContent = t('vicWin', { name: nm });
     $('vicComment').textContent = roundComment(G.last);
-    const best = G.p1Times.length ? (Math.min.apply(null, G.p1Times) / 1000).toFixed(3) + t('sec') : '-';
-    const avg = G.p1Times.length ? (G.p1Times.reduce((a, b) => a + b, 0) / G.p1Times.length / 1000).toFixed(3) + t('sec') : '-';
-    $('vicStats').innerHTML =
-      t('vicScore', { a: G.p1, b: G.p2 }) + '<br>' +
-      t('vicTimes', { p1: safeHtml(p1Name()), best: best, avg: avg });
+    $('vicStats').innerHTML = renderVicStatsHtml();
     $('victoryOverlay').classList.add('show');
-    if (G.p2 >= 3) mockReply(true);
+    if (G.p2 >= 3 && G.mode !== 'qr') mockReply(true);
   }
 
   /* 入力 */
@@ -2272,6 +2557,8 @@
 
   $('backTitleBtn').addEventListener('click', () => { T.clear(); goTitle(); });
   function goTitle() {
+    try { qrAutoLeave(); } catch (_) {}
+    $('app').style.removeProperty('--match-scene');
     T.clear();
     G.phase = 'idle'; G.celebrating=false; clearVictoryFx(); G.profile=null;
     $('victoryOverlay').classList.remove('show');
@@ -2292,7 +2579,7 @@
 
   /* CPU entitlement: never grant from browser storage or mock purchase. */
   const IAI_PRODUCT = 'jp.signlink.Iai.pro';
-  let proEntitled = false, proBusy = false;
+  let proEntitled = SAFARI_TRIAL, proBusy = false;
   function storeKit() { return window.Capacitor?.isNativePlatform?.() ? window.Capacitor.Plugins?.StoreKit : null; }
   function cpuAllowed(diff) { return diff === 'easy' || (proEntitled && ['normal','master'].includes(diff)); }
   function renderCpuAccess() {
@@ -2303,13 +2590,14 @@
       b.classList.toggle('active',diff===G.diff);
       b.textContent=t('diff'+diff.charAt(0).toUpperCase()+diff.slice(1))+(diff==='easy'?'':' · PRO'+(locked?' 🔒':''));
     });
-    $('proStatus').textContent=t(proEntitled?'proOwned':storeKit()?'proRequired':'proWeb');
+    $('trialNotice').hidden=!SAFARI_TRIAL;
+    $('proStatus').textContent=t(SAFARI_TRIAL?'trialLabel':proEntitled?'proOwned':storeKit()?'proRequired':'proWeb');
     $('proPurchaseBtn').disabled=proBusy||proEntitled||!storeKit();
     $('proRestoreBtn').disabled=proBusy||!storeKit();
     refreshWardrobeAccess();
   }
   async function refreshPro() {
-    const sk=storeKit(); if(!sk){proEntitled=false;renderCpuAccess();return;}
+    const sk=storeKit(); if(!sk){proEntitled=SAFARI_TRIAL;renderCpuAccess();return;}
     try { proEntitled=(await sk.entitlement({id:IAI_PRODUCT})).entitled===true; } catch (_) {proEntitled=false;}
     renderCpuAccess();
   }
@@ -2320,15 +2608,6 @@
     catch (_) { await refreshPro(); $('proStatus').textContent=t('proError'); }
     finally { proBusy=false; const msg=$('proStatus').textContent; renderCpuAccess(); if(msg===t('proError')) $('proStatus').textContent=msg; }
   }
-  /* Wardrobe is strictly entitlement-gated; the Web can inspect all choices but cannot equip.
-     New characters are original scalable game sprites. The existing samurai remains unchanged
-     in its blue default; other colors recolor only blue clothing pixels on a same-origin canvas. */
-  const armorPalette={
-    blue:['#244c96','#101b49','#6f9ee5',220],red:['#ad263c','#501320','#ff8493',350],
-    black:['#333a43','#11151d','#929aa7',220],white:['#e3e8ee','#7d8b9f','#ffffff',210],
-    green:['#227f57','#103e32','#83d7a5',155],gold:['#be882d','#624118','#ffe0a0',43],
-    purple:['#6942a0','#36224e','#bd9aef',270]
-  };
   const safeHtml=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   function normalizeProfile(p={}){
     return {fighter:fighterIds.includes(p.fighter)?p.fighter:'samurai',armor:colorIds.includes(p.armor)?p.armor:'blue',
@@ -2339,49 +2618,27 @@
     const q=normalizeProfile(p);return t('color_'+q.armor)+( ['ja','zh-Hans','zh-Hant'].includes(S.lang)?'':' ')+t('fighter_'+q.fighter);
   }
   function profileName(p){return p.username ? p.username+' · '+characterName(p) : characterName(p);}
-  const spriteCache=new Map();
-  function vectorSprite(fighter,color){
-    const [main,dark,light]=armorPalette[color];
-    const ninja=fighter==='ninja',kuno=fighter==='kunoichi',war=fighter==='warlord',lord=fighter==='lord'||fighter==='jester',jest=fighter==='jester';
-    const face=jest?'#fff0df':'#eab78a';
-    const hair=ninja?`<path d="M92 81Q88 25 144 24Q205 25 211 93L202 122 185 96 112 95 103 119Z" fill="${dark}"/><path d="M98 90Q146 74 206 90L206 101Q155 90 98 105Z" fill="${main}"/><path d="M100 91L61 65 43 75 91 105" fill="${main}"/>`:war?`<path d="M88 100Q83 44 118 35L135 28 155 25 177 28 196 40Q220 59 213 102L203 119 187 91 105 91Z" fill="${dark}"/><path d="M94 80Q150 54 211 80L207 96Q151 78 96 96Z" fill="${main}" stroke="#dbb765" stroke-width="3"/><path d="M145 67Q110 54 104 12Q131 42 150 42Q174 43 201 12Q194 54 159 67Z" fill="url(#gold)"/><circle cx="152" cy="58" r="9" fill="#ffdd85"/>`:lord?`<path d="M93 94Q84 55 112 42L130 38 128 18Q141 4 154 19L157 35 176 39Q208 43 210 93L194 98 189 68 119 65 112 98Z" fill="#171b2b"/><path d="M130 38Q151 30 173 40L183 62 121 62Z" fill="${main}"/>`:kuno?`<path d="M91 100Q75 60 111 35Q151 13 190 36Q222 54 208 110L186 72 156 68 120 90 105 121Z" fill="#201b31"/><path d="M95 63Q47 51 47 107Q50 140 21 159Q79 163 97 111Z" fill="#201b31"/><path d="M113 42L99 31 89 52 111 58" fill="${main}"/><circle cx="102" cy="49" r="6" fill="#f3c25f"/>`:`<path d="M91 94Q84 42 125 33Q165 11 195 42Q220 61 207 105L189 72 162 62 129 75 106 112Z" fill="#1b2030"/>`;
-    const mask=ninja||kuno?`<path d="M109 111Q155 129 198 108L196 135Q176 154 152 154Q127 151 110 132Z" fill="${dark}"/><path d="M112 116Q154 136 195 115" fill="none" stroke="${light}" stroke-width="2"/>`:'';
-    const torso=lord?`<path d="M113 155L69 174 44 242 102 249 115 205 105 268 198 268 184 204 200 249 252 231 230 174 185 155Z" fill="url(#cloth)"/><path d="M125 152L152 202 180 152" fill="none" stroke="#f2e2bc" stroke-width="9"/><path d="M103 214Q150 224 201 211L201 234Q150 242 103 233Z" fill="url(#gold)"/>`:`<path d="M114 154L85 164 61 208 102 230 118 194 107 246 194 246 184 195 201 229 239 207 215 165 186 154Z" fill="url(#cloth)"/><path d="M119 154L152 190 183 154" fill="none" stroke="#e5e8ed" stroke-width="7"/><path d="M106 211L196 211 200 238 104 238Z" fill="${dark}" stroke="#d5aa58" stroke-width="3"/>`;
-    const plates=war?`<path d="M81 164L115 154 122 185 92 202 61 188Z M185 154L217 163 239 188 209 202 179 184Z" fill="${main}" stroke="#e0b35e" stroke-width="3"/><path d="M110 194L194 194 192 221 113 221Z" fill="${dark}" stroke="#d7ad60" stroke-width="2"/><path d="M115 202H190M115 211H190" stroke="${light}" stroke-width="2"/>`:ninja||kuno?`<path d="M115 162L185 162 195 210 110 210Z" fill="${dark}" opacity=".68"/><path d="M119 165L185 202M182 165L121 202" stroke="${light}" stroke-width="5" opacity=".55"/>`:`<path d="M115 176L188 176M112 185L191 185" stroke="${light}" opacity=".65" stroke-width="3"/>`;
-    const expression=jest?`<circle cx="128" cy="106" r="7" fill="#d95b6e" opacity=".7"/><circle cx="181" cy="106" r="7" fill="#d95b6e" opacity=".7"/><path d="M140 122Q154 139 172 121" stroke="#a03247" stroke-width="3" fill="#9a2536"/><path d="M135 88Q140 83 147 88M166 88Q172 83 179 88" stroke="#241e28" stroke-width="3" fill="none"/>`:`<path d="M123 88L144 93M168 93L188 85" stroke="#2b2330" stroke-width="4" stroke-linecap="round"/><path d="M141 126Q153 130 168 123" stroke="#814e43" stroke-width="2.5" fill="none"/>`;
-    const sword=lord?`<path d="M203 191Q256 159 280 105L284 106Q281 167 216 204Z" fill="url(#steel)" stroke="#dde7f5" stroke-width="2"/><path d="M187 211L211 196" stroke="#352432" stroke-width="9" stroke-linecap="round"/><circle cx="212" cy="196" r="7" fill="url(#gold)"/>`:`<path d="M103 188Q194 183 289 153L295 151Q288 173 264 181Q189 207 103 201Z" fill="url(#steel)" stroke="#dde7f5" stroke-width="1.5"/><path d="M72 198L111 194" stroke="#29212d" stroke-width="12" stroke-linecap="round"/><path d="M81 191L85 202M93 190L97 200" stroke="#d5b161" stroke-width="3"/><ellipse cx="112" cy="195" rx="5" ry="13" fill="url(#gold)" transform="rotate(-12 112 195)"/>`;
-    const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 320"><defs><linearGradient id="cloth" x2=".8" y2="1"><stop stop-color="${light}"/><stop offset=".4" stop-color="${main}"/><stop offset="1" stop-color="${dark}"/></linearGradient><linearGradient id="skin" x2=".7" y2="1"><stop stop-color="#fff1d8"/><stop offset=".6" stop-color="${face}"/><stop offset="1" stop-color="#b97b62"/></linearGradient><linearGradient id="steel" x2=".2" y2="1"><stop stop-color="#fff"/><stop offset=".45" stop-color="#98accb"/><stop offset=".52" stop-color="#fff"/><stop offset="1" stop-color="#5c718b"/></linearGradient><linearGradient id="gold" x2=".6" y2="1"><stop stop-color="#fff1b4"/><stop offset=".45" stop-color="#d5a148"/><stop offset="1" stop-color="#80511a"/></linearGradient></defs><g stroke="#151b2a" stroke-width="3" stroke-linejoin="round"><ellipse cx="151" cy="301" rx="95" ry="12" fill="#111827" opacity=".3" stroke="none"/><path d="M111 232L151 238 143 283 106 297 78 290 101 272Z M154 238L194 232 208 275 234 291 217 300 176 285Z" fill="url(#cloth)"/><path d="M101 277L138 278 138 297 91 301Q76 299 80 289Z M180 279L211 275 235 291Q243 299 228 302L182 300Z" fill="${dark}" stroke="#d9b36b"/>${torso}${plates}<path d="M106 213Q151 228 197 213L198 224Q154 244 104 225Z" fill="url(#gold)"/><path d="M143 232L155 249 169 231" fill="${main}" stroke="#d9b36b"/><path d="M132 143L171 143 177 163 151 176 126 162Z" fill="url(#skin)"/><path d="M98 81Q106 54 150 51Q196 50 204 83L202 122Q189 151 155 157Q121 151 104 126Z" fill="url(#skin)"/><ellipse cx="101" cy="105" rx="9" ry="12" fill="url(#skin)"/><ellipse cx="204" cy="105" rx="8" ry="12" fill="url(#skin)"/>${hair}<path d="M124 99Q135 94 146 101L145 106Q134 110 124 104Z M166 100Q179 94 190 97L188 105Q176 110 167 105Z" fill="#fff" stroke-width="1.5"/><ellipse cx="138" cy="102" rx="4" ry="5" fill="#24283b"/><ellipse cx="181" cy="101" rx="4" ry="5" fill="#24283b"/><path d="M154 101L150 114 157 115" fill="none" stroke="#a97661" stroke-width="2"/>${expression}${mask}${sword}<path d="M91 177L104 186 99 201 83 205 75 196 80 184Z M201 182L217 186 220 201 205 210 195 200Z" fill="url(#skin)"/><path d="M84 185L93 188M205 190L214 193" stroke="#af7861" stroke-width="2"/></g></svg>`;
-    return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+  function fighterFrame(profile, pose=0) {
+    return 'assets/fighters/'+profile.fighter+'/'+profile.armor+'-'+pose+'.webp';
   }
-  function recolorBase(color){
-    if(color==='blue')return Promise.resolve('assets/samurai-blue.webp');
-    if(spriteCache.has(color))return spriteCache.get(color);
-    const p=new Promise(resolve=>{
-      const img=new Image();
-      img.onload=()=>{try{
-        const cv=document.createElement('canvas');cv.width=img.naturalWidth;cv.height=img.naturalHeight;
-        const cx=cv.getContext('2d',{willReadFrequently:true});cx.drawImage(img,0,0);
-        const data=cx.getImageData(0,0,cv.width,cv.height),a=data.data;
-        const hex=armorPalette[color][0],rr=parseInt(hex.slice(1,3),16),gg=parseInt(hex.slice(3,5),16),bb=parseInt(hex.slice(5,7),16);
-        const lum=.2126*rr+.7152*gg+.0722*bb;
-        for(let i=0;i<a.length;i+=4){
-          const r=a[i],g=a[i+1],b=a[i+2];if(a[i+3]<8||b<r*1.20||b<g*1.12||b-r<18)continue;
-          const k=Math.min(1,(b-r-18)/38),v=.2126*r+.7152*g+.0722*b,scale=(v+10)/92;
-          const target=[rr,gg,bb].map(c=>Math.min(255,c*scale+Math.max(0,v-115)*.5));
-          for(let j=0;j<3;j++)a[i+j]=Math.round(a[i+j]*(1-k)+target[j]*k);
-        }
-        cx.putImageData(data,0,0);resolve(cv.toDataURL('image/png'));
-      }catch(_){resolve(vectorSprite('samurai',color));}};
-      img.onerror=()=>resolve(vectorSprite('samurai',color));img.src='assets/samurai-blue.webp';
-    });spriteCache.set(color,p);return p;
+  function profileSprite(profile) { return Promise.resolve(fighterFrame(profile)); }
+  // Pose and direction of the approved art, before mirroring.
+  const battleStances = {
+    samurai: { pose: 1, faces: 'right' }, ninja: { pose: 1, faces: 'left' },
+    kunoichi: { pose: 1, faces: 'right' }, warlord: { pose: 3, faces: 'left' },
+    lord: { pose: 3, faces: 'left' }, jester: { pose: 1, faces: 'left' }
+  };
+  function renderBattleFighter(id, profile, toward, label) {
+    const wrap = $(id), img = wrap.querySelector('img'), stance = battleStances[profile.fighter];
+    wrap.style.setProperty('--battle-facing', stance.faces === toward ? '1' : '-1');
+    img.src = fighterFrame(profile, stance.pose);
+    img.alt = label;
   }
-  let previewSeq=0,playerSeq=0;
-  function profileSprite(p){return p.fighter==='samurai'?recolorBase(p.armor):Promise.resolve(vectorSprite(p.fighter,p.armor));}
-  function renderPlayerSprite(){
-    const img=$('samuraiLeft').querySelector('img'),p=G.profile,seq=++playerSeq;
-    img.src='assets/samurai-blue.webp';img.alt=p?characterName(p):names().p1;
-    if(p)profileSprite(p).then(src=>{if(seq===playerSeq)img.src=src;});
+  function renderPlayerSprite() {
+    renderBattleFighter('samuraiLeft', G.profile || {fighter:'samurai', armor:'blue'}, 'right', p1Name());
+    renderBattleFighter('samuraiRight', G.cpuProfile || {fighter:'samurai', armor:'red'}, 'left', p2Name());
   }
+  let previewSeq=0;
   function readWardrobe(){return normalizeProfile({fighter:$('wardrobeCharacter').value,armor:$('wardrobeColor').value,username:$('wardrobeUser').value});}
   function previewWardrobe(){
     const p=readWardrobe(),seq=++previewSeq;
@@ -2399,7 +2656,7 @@
     const open=$('wardrobeModal').classList.contains('show');
     $('wardrobeSave').disabled=!proEntitled;
     $('wardrobeBuy').hidden=proEntitled;
-    $('wardrobeStatus').textContent=t(proEntitled?'proOwned':'wardrobeLocked');
+    $('wardrobeStatus').textContent=t(SAFARI_TRIAL?'trialLabel':proEntitled?'proOwned':'wardrobeLocked');
     if(open)fillWardrobe(readWardrobe());
   }
   function openWardrobe(){
@@ -2413,35 +2670,129 @@
     Object.assign(S,readWardrobe());saveSettings();$('wardrobeStatus').textContent=t('wardrobeSaved');toast(t('wardrobeSaved'));
   });
   $('wardrobeBuy').addEventListener('click',()=>{closeModal('wardrobeModal');openModal('proModal');});
-  const DANCE_MS=5600;
+  const victoryLines = {
+    samurai: ['勝負あり。', '我が剣、見切った。'],
+    ninja: ['任務完了。', '影の勝ちだ。'],
+    kunoichi: ['華麗に、決まりました。', 'お見事でしたね。'],
+    warlord: ['我が勝利だ！', 'この一太刀、見たか！'],
+    lord: ['見事じゃ。', '余の勝ちじゃ。'],
+    jester: ['わっはっは！ わしの勝ちじゃ！', 'どうじゃ～！ まいったか～！']
+  };
+
+  // The six bundled clips are decoded during the opening, before the first duel.
+  // A direct file:// opening cannot fetch sibling WAVs in some browsers.
+  // The file-only bundle contains the same six WAVs, base64-encoded.
+  const localVoiceBank = window.iaiLocalVoices ? Promise.resolve(window.iaiLocalVoices) : new Promise((resolve) => {
+    const script = document.createElement('script');
+    script.src = 'assets/voices/ja/local-files.js';
+    script.onload = () => resolve(window.iaiLocalVoices || null);
+    script.onerror = () => resolve(null);
+    document.head.appendChild(script);
+  });
+
+  const Voice1 = {
+    activeAudio: null, generation: 0, lastVariant: {},
+    pickVariant(fighter) {
+      const prev = this.lastVariant[fighter];
+      const idx = prev === 0 ? 1 : prev === 1 ? 0 : (Math.random() < 0.5 ? 0 : 1);
+      this.lastVariant[fighter] = idx;
+      return idx;
+    },
+    preload() {},
+    stop() {
+      this.generation++;
+      const a = this.activeAudio;
+      if (a) {
+        this.activeAudio = null;
+        try { a.pause(); a.currentTime = 0; } catch (_) {}
+      }
+    },
+    async play(fighter, preview = false) {
+      this.stop();
+      const ticket = this.generation;
+      const status = preview && $('wardrobeModal').classList.contains('show') ? $('wardrobeVoiceStatus') : null;
+      if (!S.se || document.hidden || (!preview && !G.celebrating)) return;
+      const idx = this.pickVariant(fighter);
+      const key = fighter + '-' + (idx + 1);
+      const line = (victoryLines[fighter] && victoryLines[fighter][idx]) || '';
+      try {
+        const bank = window.iaiLocalVoices || await localVoiceBank;
+        if (ticket !== this.generation || document.hidden || !S.se) return;
+        const srcUrl = (bank && bank[key])
+          ? ('data:audio/mpeg;base64,' + bank[key])
+          : ('assets/voices/ja/' + key + '.mp3');
+        const audio = new Audio(srcUrl);
+        audio.volume = 0.94;
+        this.activeAudio = audio;
+        audio.onended = () => {
+          if (this.activeAudio === audio) this.activeAudio = null;
+        };
+        await audio.play();
+        if (status) status.textContent = '🔊 ' + line;
+      } catch (_) {
+        if (ticket === this.generation && status) status.textContent = t('voiceRetry');
+      }
+    },
+    preview(fighter) { this.play(fighter, true); }
+  };
+  const voiceUI={
+ ja:['🔊 ボイス試聴','🔊 勝利ボイスを再生','音声が聞こえない場合は再生ボタンを押してください。'],
+ en:['🔊 Voice test','🔊 Replay victory voice','If silent, tap replay.'],
+ 'zh-Hans':['🔊 试听','🔊 重播胜利语音','无声时请点击重播。'],'zh-Hant':['🔊 試聽','🔊 重播勝利語音','無聲時請點擊重播。'],
+ ko:['🔊 음성 듣기','🔊 승리 음성 재생','소리가 없으면 다시 재생하세요.'],es:['🔊 Probar voz','🔊 Repetir voz de victoria','Si no suena, pulsa repetir.'],fr:['🔊 Tester la voix','🔊 Rejouer la voix de victoire','Sans son, appuyez sur rejouer.'],de:['🔊 Stimme testen','🔊 Siegesstimme wiederholen','Bei Stille erneut abspielen.'],pt:['🔊 Testar voz','🔊 Repetir voz de vitória','Sem som, toque em repetir.'],it:['🔊 Prova voce','🔊 Ripeti voce di vittoria','Se muta, premi ripeti.'],th:['🔊 ทดลองเสียง','🔊 เล่นเสียงชัยชนะซ้ำ','ถ้าไม่มีเสียงให้กดเล่นซ้ำ'],vi:['🔊 Thử giọng','🔊 Phát lại giọng chiến thắng','Nếu không có tiếng, hãy phát lại.']};
+ for(const [lang,values] of Object.entries(voiceUI)){[I18N[lang].voiceTest,I18N[lang].voiceReplay,I18N[lang].voiceRetry]=values;}
+  const DANCE_MS=5400;
   let danceSerial=0;
   function clearVictoryFx(){
-    danceSerial++;
+    Voice1.stop(); danceSerial++;
     $('arena').classList.remove('celebrate');$('victoryFx').replaceChildren();
     const d=$('victoryDance');d.classList.remove('show');d.setAttribute('aria-hidden','true');
     $('dancePetals').replaceChildren();
   }
-  function victorySprite(winner){
-    if(winner==='p1')return G.profile?profileSprite(G.profile):Promise.resolve('assets/samurai-blue.webp');
-    const index=G.mode==='pro4p'?(G.last?.proWinner||1):1;
-    return index===2?recolorBase('green'):index===3?recolorBase('gold'):Promise.resolve('assets/samurai-red.webp');
+  const poseTimes={
+    samurai:[0,750,1420,1630,2710,4000],
+    ninja:[0,650,1020,1290,2100,3100],
+    kunoichi:[0,650,1250,1880,2580,3570],
+    warlord:[0,830,1690,1960,2800,3900],
+    lord:[0,880,1580,2370,3270,4190],
+    jester:[0,550,1070,1720,2310,3400]
+  };
+  function stageDance(winner,seq,img) {
+    const rival=G.mode==='pro4p' ? G.last?.proWinner : 1;
+    const profile=winner==='p1' ? (G.profile || {fighter:'samurai',armor:'blue'})
+      : (G.mode==='cpu' && G.cpuProfile ? G.cpuProfile : {fighter:'samurai',armor:rival===2?'green':rival===3?'gold':'red'});
+    $('victoryDance').dataset.fighter=profile.fighter;
+    poseTimes[profile.fighter].forEach((time,pose)=>{
+      const src=fighterFrame(profile,pose);
+      const preload=new Image(); preload.src=src;
+      if(!time) img.src=src;
+      else T.set(()=>{ if(seq===danceSerial && G.celebrating) img.src=src; },time);
+    });
   }
   function startVictoryDance(winner){
-    if(G.phase!=='finished'||!G.celebrating)return;
+    if(G.phase!=='finished'||!G.celebrating||$('victoryDance').classList.contains('show'))return;
     // Stop accepting late taps before leaving the match screen.
     ['singleSlashBtn','p1SlashBtn','p2SlashBtn'].forEach(id=>$(id).classList.add('locked-out'));
     document.querySelectorAll('.modal.show').forEach(m=>m.classList.remove('show'));
     clearVictoryFx();const seq=danceSerial,d=$('victoryDance'),img=$('danceSprite');
     $('battleScreen').classList.remove('active');
     $('danceWinner').textContent=t('vicWin',{name:G.winnerName|| (winner==='p1'?p1Name():p2Name())});
-    img.alt=G.winnerName||'';img.src=winner==='p1'?$('samuraiLeft').querySelector('img').src:'assets/samurai-red.webp';
+    img.alt=G.winnerName||'';
     d.style.setProperty('--dance-facing','1');
-    victorySprite(winner).then(src=>{if(seq===danceSerial&&d.classList.contains('show'))img.src=src;});
+    stageDance(winner,seq,img);
     for(let i=0;i<32;i++){const el=document.createElement('i');el.style.setProperty('--x',(i*37%100)+'%');el.style.setProperty('--delay',(.1+(i%12)*.15)+'s');el.style.setProperty('--dur',(3+(i%6)*.3)+'s');el.style.setProperty('--drift',((i%2?1:-1)*(30+i%7*9))+'px');$('dancePetals').appendChild(el);}
     d.classList.add('show');d.setAttribute('aria-hidden','false');
-    Audio1.stopBgm(); Audio1.win();
-    T.set(()=>{if(seq===danceSerial&&G.celebrating)Audio1.swish();},1100);
-    T.set(()=>{if(seq===danceSerial&&G.celebrating)Audio1.shing();},2800);
+    Audio1.stopBgm(); Audio1.win(0.055);
+    const fighter = d.dataset.fighter;
+    const effect=(fn,ms)=>T.set(()=>{if(seq===danceSerial&&G.celebrating&&!document.hidden)fn();},ms);
+    if($('voiceCheckStatus'))$('voiceCheckStatus').textContent='';
+    Voice1.play(fighter);
+    if(fighter==='ninja'){effect(()=>Audio1.swish(),650);effect(()=>Audio1.slash(),1290);}
+    else if(fighter==='kunoichi'){effect(()=>Audio1.swish(),1250);effect(()=>Audio1.shing(),2580);}
+    else if(fighter==='warlord'){effect(()=>{Audio1.tone(72,.38,'sine',.24);Audio1.slash();},1690);effect(()=>Audio1.shing(),2800);}
+    else if(fighter==='lord'){effect(()=>Audio1.tone(784,.4,'triangle',.12),1580);effect(()=>Audio1.shing(),3270);}
+    else if(fighter==='jester'){effect(()=>Audio1.sweep(480,800,.18,.10),550);effect(()=>Audio1.pop(),1720);effect(()=>Audio1.tone(880,.24,'triangle',.13),3400);}
+    else {effect(()=>Audio1.slash(),1420);effect(()=>Audio1.shing(),2710);}
     T.set(finishVictoryDance,DANCE_MS);
   }
   function finishVictoryDance(){
@@ -2450,6 +2801,9 @@
     $('battleScreen').classList.add('active');Audio1.syncBgm();showVictory();
   }
   $('danceSkip').addEventListener('click',finishVictoryDance);
+  $('voiceTestBtn').addEventListener('click',()=>{Audio1.unlock();Voice1.preview(readWardrobe().fighter);});
+  if($('vicVoiceBtn'))$('vicVoiceBtn').addEventListener('click',()=>{Audio1.unlock();Voice1.preview($('victoryDance').dataset.fighter||'samurai');});
+  for(const id of ['vicHomeBtn','vicRetryBtn'])$(id).addEventListener('click',()=>Voice1.stop(),true);
   $('proPurchaseBtn').addEventListener('click',()=>proAction('purchase'));
   $('proRestoreBtn').addEventListener('click',()=>proAction('restore'));
   document.querySelectorAll('.diff-pill').forEach(btn => {
@@ -2660,7 +3014,7 @@
   /* ============================================================
      8.5) 戦績・段位・ランキング・シェア
   ============================================================ */
-  const ST_KEY = 'setsuna_stats_v1';
+  const ST_KEY = SAFARI_TRIAL ? 'setsuna_stats_v1_trial' : 'setsuna_stats_v1';
   const DEF_ST = { matches: 0, wins: 0, streak: 0, bestStreak: 0, bestMs: null, sumMs: 0, nTimes: 0 };
   function loadStats() {
     try {
@@ -2847,7 +3201,7 @@
   $('statsShareBtn2').addEventListener('click', doShare);
   $('titleShareBtn').addEventListener('click', doShare);
   $('vicShareBtn').addEventListener('click', doShare);
-  $('vicStatsBtn').addEventListener('click', () => { $('victoryOverlay').classList.remove('show'); openStats(); });
+  $('vicStatsBtn').addEventListener('click', () => { Voice1.stop(); $('victoryOverlay').classList.remove('show'); openStats(); });
   $('rankTabs').addEventListener('click', e => {
     const b = e.target.closest('[data-rtab]');
     if (!b) return;
@@ -2888,9 +3242,7 @@
     if ($('victoryOverlay').classList.contains('show')) {
       const p1w = G.p1 >= 3;
       $('vicTitle').textContent = t('vicWin', { name: G.winnerName || (p1w ? p1Name() : p2Name()) });
-      const best = G.p1Times.length ? (Math.min.apply(null, G.p1Times) / 1000).toFixed(3) + t('sec') : '-';
-      const avg = G.p1Times.length ? (G.p1Times.reduce((a, b) => a + b, 0) / G.p1Times.length / 1000).toFixed(3) + t('sec') : '-';
-      $('vicStats').innerHTML = t('vicScore', { a: G.p1, b: G.p2 }) + '<br>' + t('vicTimes', { p1: safeHtml(p1Name()), best: best, avg: avg });
+      $('vicStats').innerHTML = renderVicStatsHtml();
     }
     buildStamps($('lobbyStamps'));
     buildStamps($('battleStamps'));
@@ -2911,219 +3263,901 @@
   try { playOpening(false); } catch (e) { endOpening(); }
 
   // Safari/WKWebView: touchend/pointerup are activation gestures; retry after interruptions.
+  Voice1.preload();
   const unlock = () => Audio1.unlock();
+  window.addEventListener('pagehide', () => Audio1.pauseForBackground());
   ['pointerdown','pointerup','touchend','click','keydown'].forEach(ev => document.addEventListener(ev, unlock, {capture:true, passive:true}));
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) { Audio1.stopBgm(); if(Audio1.master) Audio1.master.gain.value=0; }
-    else { if(Audio1.master) Audio1.master.gain.value=G.phase==='waiting'?0:0.9; Audio1.syncBgm(); refreshPro(); }
+    if (document.hidden) Audio1.pauseForBackground();
+    else { Audio1.recover(); refreshPro(); }
   });
-  window.addEventListener('pageshow', () => { Audio1.syncBgm(); refreshPro(); });
+  window.addEventListener('pageshow', () => { Audio1.recover(); refreshPro(); });
+  window.addEventListener('focus', () => Audio1.recover());
+  window.addEventListener('iai-native-active', () => Audio1.recover());
+  try { navigator.audioSession?.addEventListener('statechange',()=>{if(navigator.audioSession.state!=='interrupted')Audio1.recover();}); } catch(_) {}
 
   // デバッグ用（検証スクリプトが未定義キーを確認）
   window.__iaido = { S: S, G: G, L: L, missing: missingKeys, t: t };
-})();
 
-// ===================== QRコード招待 & プレイ中設定 & ゲスト専用モード =====================
-(function initQrAndInGameSettings() {
-  // プレイ画面内の「⚙️ 設定」ボタン
-  const bSet = document.getElementById('battleSettingsBtn');
-  if (bSet) bSet.addEventListener('click', () => {
-    document.getElementById('settingsModal')?.classList.add('show');
-  });
+/* ===================== プレイ中の設定 & QRコード招待（リアルタイム1対1） ===================== */
+const bSet = document.getElementById('battleSettingsBtn');
+if (bSet) bSet.addEventListener('click', () => openModal('settingsModal'));
 
-  // 超軽量 QRコード生成 (QR Version 4-L, 33x33, 英数/Byteモード最大78バイト対応)
-  function makeQrSvg(text) {
-    // 簡易だが完全に規格準拠なQR生成のため、UTF-8バイト列をVersion 4-L (EC=7%, 容量78B) に詰める
-    const bytes = Array.from(new TextEncoder().encode(text));
-    // Reed-Solomon GF(256)
-    const EXP = new Uint8Array(512), LOG = new Uint8Array(256);
-    for (let i = 0, v = 1; i < 255; i++) { EXP[i] = v; LOG[v] = i; v = (v << 1) ^ (v & 128 ? 0x11d : 0); }
-    for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
-    const gfMul = (a, b) => (a === 0 || b === 0) ? 0 : EXP[LOG[a] + LOG[b]];
-    function rsGen(deg) {
-      let p = [1];
-      for (let i = 0; i < deg; i++) {
-        const next = new Array(p.length + 1).fill(0);
-        for (let j = 0; j < p.length; j++) {
-          next[j] ^= gfMul(p[j], 1);
-          next[j + 1] ^= gfMul(p[j], EXP[i]);
-        }
-        p = next;
+/* ---- 超軽量 QRコード生成 (QR Version 4-L, 33x33, Byteモード最大78バイト) ---- */
+function makeQrSvg(text) {
+  const bytes = Array.from(new TextEncoder().encode(text));
+  const EXP = new Uint8Array(512), LOG = new Uint8Array(256);
+  for (let i = 0, v = 1; i < 255; i++) { EXP[i] = v; LOG[v] = i; v = (v << 1) ^ (v & 128 ? 0x11d : 0); }
+  for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+  const gfMul = (a, b) => (a === 0 || b === 0) ? 0 : EXP[LOG[a] + LOG[b]];
+  function rsGen(deg) {
+    let p = [1];
+    for (let i = 0; i < deg; i++) {
+      const next = new Array(p.length + 1).fill(0);
+      for (let j = 0; j < p.length; j++) {
+        next[j] ^= gfMul(p[j], 1);
+        next[j + 1] ^= gfMul(p[j], EXP[i]);
       }
-      return p;
+      p = next;
     }
-    function rsEncode(data, ecLen) {
-      const gen = rsGen(ecLen);
-      const res = data.concat(new Array(ecLen).fill(0));
-      for (let i = 0; i < data.length; i++) {
-        const factor = res[i];
-        if (factor !== 0) {
-          for (let j = 0; j < gen.length; j++) res[i + j] ^= gfMul(gen[j], factor);
-        }
-      }
-      return res.slice(data.length);
-    }
-
-    // Version 4-L: total codewords 100 = 80 data + 20 ec (1 block)
-    const bits = [];
-    const pushBits = (val, len) => { for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1); };
-    pushBits(0b0100, 4); // Byte mode
-    pushBits(bytes.length, 8);
-    bytes.forEach(b => pushBits(b, 8));
-    const maxBits = 80 * 8;
-    for (let i = 0; i < 4 && bits.length < maxBits; i++) bits.push(0);
-    while (bits.length % 8 !== 0) bits.push(0);
-    const dataCw = [];
-    for (let i = 0; i < bits.length; i += 8) {
-      let v = 0; for (let j = 0; j < 8; j++) v = (v << 1) | bits[i + j];
-      dataCw.push(v);
-    }
-    const pads = [0xec, 0x11];
-    for (let i = 0; dataCw.length < 80; i++) dataCw.push(pads[i % 2]);
-    const ecCw = rsEncode(dataCw, 20);
-    const allCw = dataCw.concat(ecCw);
-    const allBits = [];
-    allCw.forEach(c => { for (let i = 7; i >= 0; i--) allBits.push((c >> i) & 1); });
-    for (let i = 0; i < 7; i++) allBits.push(0); // remainder bits for V4
-
-    const N = 33;
-    const mat = Array.from({ length: N }, () => new Int8Array(N).fill(-1));
-    const isFunc = Array.from({ length: N }, () => new Uint8Array(N));
-    function setMod(r, c, v, fn = true) {
-      if (r < 0 || c < 0 || r >= N || c >= N) return;
-      mat[r][c] = v ? 1 : 0;
-      if (fn) isFunc[r][c] = 1;
-    }
-    function finder(r0, c0) {
-      for (let dr = -1; dr <= 7; dr++) for (let dc = -1; dc <= 7; dc++) {
-        const r = r0 + dr, c = c0 + dc;
-        if (r < 0 || c < 0 || r >= N || c >= N) continue;
-        const on = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6 &&
-          (dr === 0 || dr === 6 || dc === 0 || dc === 6 || (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4));
-        setMod(r, c, on ? 1 : 0, true);
-      }
-    }
-    finder(0, 0); finder(0, N - 7); finder(N - 7, 0);
-    // Alignment at (26, 26)
-    for (let dr = -2; dr <= 2; dr++) for (let dc = -2; dc <= 2; dc++) {
-      const on = Math.abs(dr) === 2 || Math.abs(dc) === 2 || (dr === 0 && dc === 0);
-      setMod(26 + dr, 26 + dc, on ? 1 : 0, true);
-    }
-    // Timing
-    for (let i = 8; i < N - 8; i++) {
-      setMod(6, i, i % 2 === 0 ? 1 : 0, true);
-      setMod(i, 6, i % 2 === 0 ? 1 : 0, true);
-    }
-    setMod(N - 8, 8, 1, true); // Dark module
-    // Reserve format info
-    for (let i = 0; i < 9; i++) {
-      if (i !== 6) { isFunc[8][i] = 1; isFunc[i][8] = 1; }
-    }
-    for (let i = 0; i < 8; i++) { isFunc[8][N - 1 - i] = 1; isFunc[N - 1 - i][8] = 1; }
-
-    // Data placement
-    let bi = 0, up = true;
-    for (let c = N - 1; c > 0; c -= 2) {
-      if (c === 6) c--;
-      for (let i = 0; i < N; i++) {
-        const r = up ? (N - 1 - i) : i;
-        for (let dx = 0; dx < 2; dx++) {
-          const cc = c - dx;
-          if (!isFunc[r][cc]) {
-            const bit = bi < allBits.length ? allBits[bi++] : 0;
-            const mask = ((r + cc) % 2 === 0) ? 1 : 0; // mask 0
-            setMod(r, cc, bit ^ mask, false);
-          }
-        }
-      }
-      up = !up;
-    }
-    // Format info for L (01) + mask 0 (000) -> 01000 -> BCH + XOR 101010000010010 = 111011111000100
-    const fmt = 0b111011111000100;
-    const fBits = Array.from({ length: 15 }, (_, i) => (fmt >> (14 - i)) & 1);
-    const c1 = [[8,0],[8,1],[8,2],[8,3],[8,4],[8,5],[8,7],[8,8],[7,8],[5,8],[4,8],[3,8],[2,8],[1,8],[0,8]];
-    const c2 = [[32,8],[31,8],[30,8],[29,8],[28,8],[27,8],[26,8],[8,25],[8,26],[8,27],[8,28],[8,29],[8,30],[8,31],[8,32]];
-    fBits.forEach((b, i) => { setMod(c1[i][0], c1[i][1], b, true); setMod(c2[i][0], c2[i][1], b, true); });
-
-    let rects = '';
-    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
-      if (mat[r][c] === 1) rects += `<rect x="${c}" y="${r}" width="1" height="1"/>`;
-    }
-    return `<svg viewBox="-2 -2 ${N + 4} ${N + 4}" width="182" height="182" shape-rendering="crispEdges" aria-label="QR Code"><rect x="-2" y="-2" width="${N + 4}" height="${N + 4}" fill="#fff"/><g fill="#111">${rects}</g></svg>`;
+    return p;
   }
-
-  let currentQrRoom = String(Math.floor(1000 + Math.random() * 9000));
-  function renderQrInvite() {
-    const codeEl = document.getElementById('qrRoomCode');
-    const wrap = document.getElementById('qrSvgWrap');
-    const urlEl = document.getElementById('qrUrlText');
-    const url = `https://signlinkjp.github.io/iai-game/?room=${currentQrRoom}&guest=1`;
-    if (codeEl) codeEl.textContent = currentQrRoom;
-    if (urlEl) urlEl.textContent = url;
-    if (wrap) wrap.innerHTML = makeQrSvg(url);
+  function rsEncode(data, ecLen) {
+    const gen = rsGen(ecLen);
+    const res = data.concat(new Array(ecLen).fill(0));
+    for (let i = 0; i < data.length; i++) {
+      const factor = res[i];
+      if (factor !== 0) {
+        for (let j = 0; j < gen.length; j++) res[i + j] ^= gfMul(gen[j], factor);
+      }
+    }
+    return res.slice(data.length);
   }
+  // Version 4-L: total 100 codewords = 80 data + 20 ec (1 block)
+  const bits = [];
+  const pushBits = (val, len) => { for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1); };
+  pushBits(0b0100, 4); // Byte mode
+  pushBits(bytes.length, 8);
+  bytes.forEach(b => pushBits(b, 8));
+  const maxBits = 80 * 8;
+  for (let i = 0; i < 4 && bits.length < maxBits; i++) bits.push(0);
+  while (bits.length % 8 !== 0) bits.push(0);
+  const dataCw = [];
+  for (let i = 0; i < bits.length; i += 8) {
+    let v = 0; for (let j = 0; j < 8; j++) v = (v << 1) | bits[i + j];
+    dataCw.push(v);
+  }
+  const pads = [0xec, 0x11];
+  for (let i = 0; dataCw.length < 80; i++) dataCw.push(pads[i % 2]);
+  const ecCw = rsEncode(dataCw, 20);
+  const allCw = dataCw.concat(ecCw);
+  const allBits = [];
+  allCw.forEach(c => { for (let i = 7; i >= 0; i--) allBits.push((c >> i) & 1); });
+  for (let i = 0; i < 7; i++) allBits.push(0); // remainder bits for V4
 
-  const qrBtn = document.getElementById('qrInviteBtn');
-  if (qrBtn) qrBtn.addEventListener('click', () => {
-    renderQrInvite();
-    document.getElementById('qrInviteModal')?.classList.add('show');
-  });
-  const qrModalEl = document.getElementById('qrInviteModal');
-  if (qrModalEl) qrModalEl.addEventListener('click', (e) => {
-    if (e.target === qrModalEl || e.target.closest('[data-close="qrInviteModal"]')) qrModalEl.classList.remove('show');
-  });
-  const qrRef = document.getElementById('qrRefreshBtn');
-  if (qrRef) qrRef.addEventListener('click', () => {
-    currentQrRoom = String(Math.floor(1000 + Math.random() * 9000));
-    renderQrInvite();
-  });
-  const qrCopy = document.getElementById('qrCopyUrlBtn');
-  if (qrCopy) qrCopy.addEventListener('click', () => {
-    const url = `https://signlinkjp.github.io/iai-game/?room=${currentQrRoom}&guest=1`;
-    navigator.clipboard?.writeText(url).catch(() => {});
-    if (typeof showToast === 'function') showToast('招待URLをコピーしました');
-  });
+  const N = 33;
+  const mat = Array.from({ length: N }, () => new Int8Array(N).fill(-1));
+  const isFunc = Array.from({ length: N }, () => new Uint8Array(N));
+  function setMod(r, c, v, fn = true) {
+    if (r < 0 || c < 0 || r >= N || c >= N) return;
+    mat[r][c] = v ? 1 : 0;
+    if (fn) isFunc[r][c] = 1;
+  }
+  function finder(r0, c0) {
+    for (let dr = -1; dr <= 7; dr++) for (let dc = -1; dc <= 7; dc++) {
+      const r = r0 + dr, c = c0 + dc;
+      if (r < 0 || c < 0 || r >= N || c >= N) continue;
+      const on = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6 &&
+        (dr === 0 || dr === 6 || dc === 0 || dc === 6 || (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4));
+      setMod(r, c, on ? 1 : 0, true);
+    }
+  }
+  finder(0, 0); finder(0, N - 7); finder(N - 7, 0);
+  for (let dr = -2; dr <= 2; dr++) for (let dc = -2; dc <= 2; dc++) {
+    const on = Math.abs(dr) === 2 || Math.abs(dc) === 2 || (dr === 0 && dc === 0);
+    setMod(26 + dr, 26 + dc, on ? 1 : 0, true);
+  }
+  for (let i = 8; i < N - 8; i++) {
+    setMod(6, i, i % 2 === 0 ? 1 : 0, true);
+    setMod(i, 6, i % 2 === 0 ? 1 : 0, true);
+  }
+  setMod(N - 8, 8, 1, true);
+  for (let i = 0; i < 9; i++) {
+    if (i !== 6) { isFunc[8][i] = 1; isFunc[i][8] = 1; }
+  }
+  for (let i = 0; i < 8; i++) { isFunc[8][N - 1 - i] = 1; isFunc[N - 1 - i][8] = 1; }
 
-  function enterGuestMode(room) {
-    document.body.dataset.guestMode = '1';
-    const op = document.getElementById('opening');
-    if (op) op.style.display = 'none';
-    document.querySelectorAll('.modal').forEach(m => m.classList.remove('show'));
-    // ゲスト側は設定・戻る・スタンプをすべて非表示
-    ['backTitleBtn', 'battleSettingsBtn', 'stampBtn'].forEach(id => {
-      const el = document.getElementById(id);
-      if (el) el.style.display = 'none';
+  let bi = 0, up = true;
+  for (let c = N - 1; c > 0; c -= 2) {
+    if (c === 6) c--;
+    for (let i = 0; i < N; i++) {
+      const r = up ? (N - 1 - i) : i;
+      for (let dx = 0; dx < 2; dx++) {
+        const cc = c - dx;
+        if (!isFunc[r][cc]) {
+          const bit = bi < allBits.length ? allBits[bi++] : 0;
+          const mask = ((r + cc) % 2 === 0) ? 1 : 0; // mask 0
+          setMod(r, cc, bit ^ mask, false);
+        }
+      }
+    }
+    up = !up;
+  }
+  const fmt = 0b111011111000100; // L (01) + mask 0
+  const fBits = Array.from({ length: 15 }, (_, i) => (fmt >> (14 - i)) & 1);
+  const c1 = [[8,0],[8,1],[8,2],[8,3],[8,4],[8,5],[8,7],[8,8],[7,8],[5,8],[4,8],[3,8],[2,8],[1,8],[0,8]];
+  const c2 = [[32,8],[31,8],[30,8],[29,8],[28,8],[27,8],[26,8],[8,25],[8,26],[8,27],[8,28],[8,29],[8,30],[8,31],[8,32]];
+  fBits.forEach((b, i) => { setMod(c1[i][0], c1[i][1], b, true); setMod(c2[i][0], c2[i][1], b, true); });
+
+  let rects = '';
+  for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+    if (mat[r][c] === 1) rects += `<rect x="${c}" y="${r}" width="1" height="1"/>`;
+  }
+  return `<svg viewBox="-2 -2 ${N + 4} ${N + 4}" width="182" height="182" shape-rendering="crispEdges" aria-label="QR Code"><rect x="-2" y="-2" width="${N + 4}" height="${N + 4}" fill="#fff"/><g fill="#111">${rects}</g></svg>`;
+}
+
+/* ---- Supabase Realtime（broadcast + presence だけ／SDKなし・DBなし） ---- */
+const QR_BASE_URL = 'https://signlinkjp.github.io/iai-game/';
+const QR_CHANNEL_PREFIX = 'iai-duel:';
+const QR_RT = {
+  url: 'https://siivncidktbuyqwsjeqd.supabase.co',
+  key: 'sb_publishable_lrs0ilfAGmibFiiP4DHYaA_Bk7lgzuZ',
+};
+
+function qrSocketUrl() {
+  return QR_RT.url.replace('https://', 'wss://') + '/realtime/v1/websocket?apikey=' +
+    encodeURIComponent(QR_RT.key) + '&vsn=1.0.0';
+}
+
+class IaiNet {
+  constructor({ onStatus, onPresence, onEvent } = {}) {
+    this.onStatus = onStatus; this.onPresence = onPresence; this.onEvent = onEvent;
+    this.ws = null; this.topic = ''; this.joinRef = ''; this.joined = false; this.closed = true;
+    this.ref = 0; this.retry = 0; this.retryTimer = null; this.beatTimer = null;
+    this.presence = {}; this.meta = {};
+    this.id = 'iai' + Math.random().toString(36).slice(2, 9);
+  }
+  open(topic) {
+    this.topic = topic;
+    if (!this.closed) this.close();
+    this.closed = false;
+    this.connect();
+  }
+  connect() {
+    if (this.closed || !this.topic) return;
+    if (this.ws && (this.ws.readyState === 0 || this.ws.readyState === 1)) return;
+    let ws;
+    try { ws = new WebSocket(qrSocketUrl()); }
+    catch (_) { this.retryLater(); return; }
+    this.ws = ws;
+    ws.onopen = () => {
+      if (this.ws !== ws) return;
+      this.retry = 0; this.joined = false;
+      this.join();
+      this.startBeat();
+      this.onStatus && this.onStatus('open');
+    };
+    ws.onmessage = (ev) => { if (this.ws === ws) this.handle(ev.data); };
+    ws.onerror = () => {};
+    ws.onclose = () => {
+      if (this.ws !== ws) return;
+      this.ws = null; this.joined = false; this.stopBeat();
+      if (!this.closed) { this.onStatus && this.onStatus('reconnecting'); this.retryLater(); }
+    };
+  }
+  retryLater() {
+    if (this.closed || this.retryTimer) return;
+    const wait = Math.min(8000, 600 * Math.pow(2, this.retry++));
+    this.retryTimer = setTimeout(() => { this.retryTimer = null; this.connect(); }, wait);
+  }
+  join() {
+    this.joinRef = String(++this.ref);
+    this.send({
+      topic: 'realtime:' + this.topic,
+      event: 'phx_join',
+      payload: {
+        access_token: QR_RT.key,
+        config: {
+          broadcast: { ack: false, self: false },
+          presence: { key: this.id, enabled: true },
+          postgres_changes: [],
+        },
+      },
+      ref: this.joinRef,
+      join_ref: this.joinRef,
     });
-    // 勝利画面も「対戦終了」だけにする
-    const vh = document.getElementById('vicHomeBtn');
-    const vs = document.getElementById('vicStatsBtn');
-    const vst = document.getElementById('vicStampBtn');
-    const vsh = document.getElementById('vicShareBtn');
-    const vr = document.getElementById('vicRetryBtn');
-    [vh, vs, vst, vsh].forEach(el => { if (el) el.style.display = 'none'; });
-    if (vr) {
-      vr.textContent = '対戦終了（閉じる）';
-      vr.addEventListener('click', (e) => {
-        e.stopImmediatePropagation();
-        const ov = document.getElementById('guestEndedOverlay');
-        const sum = document.getElementById('guestFinalSummary');
-        const vt = document.getElementById('vicTitle');
-        if (sum && vt) sum.textContent = `部屋 #${room} ・ ${vt.textContent}`;
-        if (ov) ov.style.display = 'flex';
-      }, { capture: true });
+  }
+  send(msg) {
+    if (!this.ws || this.ws.readyState !== 1) return false;
+    try { this.ws.send(JSON.stringify(msg)); return true; } catch (_) { return false; }
+  }
+  broadcast(event, payload) {
+    if (!this.joined) return false;
+    return this.send({
+      topic: 'realtime:' + this.topic,
+      event: 'broadcast',
+      payload: { type: 'broadcast', event, payload },
+      ref: null,
+      join_ref: this.joinRef,
+    });
+  }
+  track() {
+    if (!this.joined) return false;
+    return this.send({
+      topic: 'realtime:' + this.topic,
+      event: 'presence',
+      payload: { type: 'presence', event: 'track', payload: this.meta || {} },
+      ref: null,
+      join_ref: this.joinRef,
+    });
+  }
+  startBeat() {
+    this.stopBeat();
+    const beat = () => {
+      this.send({ topic: 'phoenix', event: 'heartbeat', payload: {}, ref: 'hb' + (++this.ref) });
+      this.beatTimer = setTimeout(beat, 25000);
+    };
+    this.beatTimer = setTimeout(beat, 25000);
+  }
+  stopBeat() { if (this.beatTimer) clearTimeout(this.beatTimer); this.beatTimer = null; }
+  members() {
+    const out = [];
+    for (const [key, value] of Object.entries(this.presence || {})) {
+      for (const meta of (value && value.metas) || []) out.push(Object.assign({ key }, meta));
     }
-    document.getElementById('startCpuBtn')?.click(); setTimeout(() => { const p2 = document.getElementById('p2Label'); if (p2) p2.textContent = `🔴 ホスト #${room}`; }, 40);
+    return out;
   }
-
-  const qrPrev = document.getElementById('qrGuestPreviewBtn');
-  if (qrPrev) qrPrev.addEventListener('click', () => enterGuestMode(currentQrRoom));
-
-  const params = new URLSearchParams(location.search);
-  if (params.get('guest') === '1') {
-    const room = params.get('room') || currentQrRoom;
-    setTimeout(() => enterGuestMode(room), 30);
+  emitPresence() { this.onPresence && this.onPresence(this.members()); }
+  handle(raw) {
+    let m;
+    try { m = JSON.parse(typeof raw === 'string' ? raw : String(raw)); } catch (_) { return; }
+    if (!m || !m.topic) return;
+    if (m.event === 'phx_reply') {
+      if (m.ref == null || String(m.ref) !== this.joinRef) return;
+      const ok = m.payload && m.payload.status === 'ok';
+      this.joined = ok;
+      if (ok) { this.track(); this.onStatus && this.onStatus('joined'); }
+      else this.onStatus && this.onStatus('error');
+      return;
+    }
+    if (m.event === 'presence_state') { this.presence = m.payload || {}; this.emitPresence(); return; }
+    if (m.event === 'presence_diff') {
+      const diff = m.payload || {};
+      for (const k of Object.keys(diff.leaves || {})) delete this.presence[k];
+      for (const [k, v] of Object.entries(diff.joins || {})) this.presence[k] = v;
+      this.emitPresence();
+      return;
+    }
+    if (m.event === 'broadcast') {
+      const p = m.payload || {};
+      if (p.payload && p.payload.from === this.id) return; // 自分の送信は無視
+      this.onEvent && this.onEvent(p.event, p.payload || {});
+      return;
+    }
+    if (m.event === 'phx_close' || m.event === 'phx_error') {
+      this.joined = false;
+      this.onStatus && this.onStatus('closed');
+    }
   }
+  close() {
+    this.closed = true;
+    this.stopBeat();
+    if (this.retryTimer) clearTimeout(this.retryTimer);
+    this.retryTimer = null;
+    if (this.ws && this.ws.readyState <= 1) { try { this.ws.close(); } catch (_) {} }
+    this.ws = null; this.joined = false; this.presence = {};
+  }
+}
+
+/* ---- セッション ---- */
+const QR = {
+  net: null, role: '', code: '', name: '', peerName: '', peerKey: '',
+  tag: '', seq: 0, judgedSeq: 0, hostRt: null, guestRt: null,
+  matchStarted: false, ended: false, starting: false,
+  joinTimer: null, judgeTimer: null, leaveTimer: null, watch: null,
+};
+
+function qrNewCode(n) {
+  const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let s = '';
+  for (let i = 0; i < (n || 6); i++) s += A[Math.floor(Math.random() * A.length)];
+  return s;
+}
+function qrUrl(code) { return QR_BASE_URL + '?room=' + encodeURIComponent(code || QR.code) + '&guest=1'; }
+function qrSetStatus(txt) { const el = $('qrStatus'); if (el) el.textContent = txt; }
+function qrChip(txt, live) {
+  const el = $('netChip');
+  if (!el) return;
+  if (!txt) { el.classList.remove('show'); return; }
+  el.textContent = txt;
+  el.classList.add('show');
+  el.classList.toggle('live', !!live);
+}
+function qrIsGuest() { return document.body.dataset.guestMode === '1'; }
+
+function qrClearTimers() {
+  ['joinTimer', 'judgeTimer', 'leaveTimer'].forEach(k => { if (QR[k]) { clearTimeout(QR[k]); QR[k] = null; } });
+  if (QR.watch) { QR.watch.disconnect(); QR.watch = null; }
+}
+function qrAutoLeave() {
+  if (!QR.net) return;
+  if (QR.role === 'host' && QR.matchStarted && !QR.ended) qrSend('bye', {});
+  qrShutdown();
+  qrChip('');
+}
+function qrShutdown() {
+  qrClearTimers();
+  if (QR.net) { QR.net.close(); QR.net = null; }
+  QR.matchStarted = false; QR.ended = false; QR.peerKey = ''; QR.peerName = '';
+  QR.seq = 0; QR.judgedSeq = 0; QR.hostRt = null; QR.guestRt = null;
+}
+
+function qrConnect() {
+  if (QR.net) QR.net.close();
+  const net = new IaiNet({
+    onStatus: (st) => {
+      if (st === 'joined') {
+        if (QR.role === 'host') {
+          qrSetStatus(QR.peerKey ? 'ゲストと接続しています…' : '接続しました。相手の参加待ち…');
+        } else {
+          qrChip('🌐 接続しました。ホストの開始を待っています…', true);
+          net.broadcast('hello', { from: net.id, role: 'guest', name: QR.name, tag: QR.tag });
+        }
+      } else if (st === 'reconnecting') {
+        qrChip('🌐 再接続中…');
+        if (QR.role === 'host') qrSetStatus('サーバーに再接続しています…');
+      } else if (st === 'error') {
+        qrChip('🌐 接続エラー（再試行中）');
+        if (QR.role === 'host') qrSetStatus('接続エラー。自動で再試行しています…');
+      }
+    },
+    onPresence: (members) => qrPresence(members),
+    onEvent: (ev, payload) => qrEvent(ev, payload || {}),
+  });
+  net.meta = { role: QR.role, name: QR.name, tag: QR.tag };
+  QR.net = net;
+  net.open(QR_CHANNEL_PREFIX + QR.code);
+}
+
+function qrPresence(members) {
+  if (!QR.net || !QR.code) return;
+  const others = (members || []).filter(m => m && m.key && m.key !== QR.net.id);
+  if (QR.role === 'host') {
+    const guest = others.find(m => m.role === 'guest');
+    if (guest) {
+      if (!QR.matchStarted && !QR.peerKey) {
+        QR.peerKey = guest.key;
+        QR.peerName = guest.name || 'ゲスト';
+        qrHostGuestArrived();
+      }
+    } else if (QR.matchStarted && QR.peerKey && !QR.ended) {
+      qrHostPeerGoneSoon();
+    }
+  } else if (QR.role === 'guest') {
+    const host = others.find(m => m.role === 'host');
+    if (host) {
+      if (!QR.peerKey) {
+        QR.peerKey = host.key;
+        QR.peerName = host.name || 'ホスト';
+        qrGuestHostSeen();
+      }
+    } else if (QR.matchStarted && !QR.ended) {
+      qrGuestHostGoneSoon();
+    }
+  }
+}
+
+function qrSend(event, payload) {
+  if (!QR.net) return false;
+  return QR.net.broadcast(event, Object.assign({ from: QR.net.id, tag: QR.tag }, payload || {}));
+}
+
+function qrHostGuestArrived() {
+  if (QR.role !== 'host' || QR.matchStarted) return;
+  QR.matchStarted = true;
+  if (QR.leaveTimer) { clearTimeout(QR.leaveTimer); QR.leaveTimer = null; }
+  qrSetStatus('ゲストが参加しました！ まもなく対戦開始…');
+  qrSend('welcome', { name: QR.name });
+  setTimeout(() => {
+    if (!QR.matchStarted || QR.ended) return;
+    const modal = $('qrInviteModal');
+    if (modal && !modal.classList.contains('show')) {
+      // The host closed the invite in this short window: do not start behind their back.
+      qrSend('bye', {});
+      qrShutdown();
+      qrChip('');
+      return;
+    }
+    qrSend('start', { name: QR.name });
+    qrBeginLocal('host');
+  }, 800);
+}
+
+function qrBeginLocal(role) {
+  QR.role = role;
+  QR.starting = true;
+  if (role === 'guest') {
+    qrGuestChrome();
+    closeModal('qrInviteModal');
+    const gw = $('guestWait'); if (gw) gw.style.display = 'none';
+    startMatch('qr', { onlineName: QR.peerName || 'ホスト' });
+    qrChip('🌐 オンライン対戦中（vs ' + (QR.peerName || 'ホスト') + '）', true);
+  } else {
+    closeModal('qrInviteModal');
+    startMatch('qr', { onlineName: QR.peerName || 'ゲスト' });
+    qrChip('🌐 オンライン対戦中（ゲスト接続中）', true);
+  }
+  setTimeout(() => { QR.starting = false; }, 60);
+}
+
+/* --- 試合の進行（ホストが合図と判定を持つ） --- */
+function qrAfterCountdown() {
+  if (G.mode !== 'qr') return;
+  startRound();
+}
+
+function qrPlanRound() {
+  if (QR.role !== 'host' || G.mode !== 'qr') return;
+  QR.seq += 1;
+  QR.hostRt = null; QR.guestRt = null;
+  qrSend('next', { seq: QR.seq });
+  const delay = 1500 + Math.random() * 13500;
+  T.set(qrHostCueFire, delay);
+}
+
+function qrHostCueFire() {
+  if (QR.role !== 'host' || G.mode !== 'qr' || G.phase !== 'waiting') return;
+  cue();
+}
+
+function qrHostCueSent() {
+  if (QR.role !== 'host') return;
+  qrSend('cue', { seq: QR.seq });
+  if (QR.judgeTimer) clearTimeout(QR.judgeTimer);
+  QR.judgeTimer = setTimeout(() => { QR.judgeTimer = null; qrHostJudge(true); }, 3900);
+}
+
+function qrLocalTap(rt) {
+  if (QR.role === 'host') { QR.hostRt = rt; qrHostJudge(false); }
+  else qrSend('tap', { seq: QR.seq, rt });
+}
+
+function qrLocalFoul(who) {
+  if (QR.role === 'host') { QR.hostRt = 'FOUL'; qrHostJudge(true); }
+  else qrSend('foul', { seq: QR.seq });
+}
+
+function qrHostJudge(deadline) {
+  if (QR.role !== 'host' || G.mode !== 'qr' || QR.ended) return;
+  if (QR.judgedSeq === QR.seq) return;
+  const h = QR.hostRt, g = QR.guestRt;
+  if (h === 'FOUL' || g === 'FOUL') {
+    QR.judgedSeq = QR.seq;
+    qrResolve(h === 'FOUL' ? 'guest' : 'host', h === 'FOUL' ? 'host' : 'guest');
+    return;
+  }
+  if (h != null && g != null) {
+    QR.judgedSeq = QR.seq;
+    qrResolve(h <= g ? 'host' : 'guest', null);
+    return;
+  }
+  if (!deadline) return;
+  QR.judgedSeq = QR.seq;
+  if (h == null && g == null) { qrHostReplay(); return; }
+  qrResolve(h != null ? 'host' : 'guest', null);
+}
+
+function qrResolve(winner, foulBy) {
+  if (QR.role !== 'host' || G.mode !== 'qr') return;
+  if (QR.judgeTimer) { clearTimeout(QR.judgeTimer); QR.judgeTimer = null; }
+  G.p1Rt = QR.hostRt;
+  G.p2Rt = QR.guestRt;
+  const opts = foulBy ? { foul: true, foulBy: foulBy === 'host' ? 'p1' : 'p2' } : {};
+  resolveRound(winner === 'host' ? 'p1' : 'p2', opts);
+  const last = G.last || {};
+  const end = G.phase === 'finished';
+  qrSend('round', {
+    seq: QR.seq, round: last.round || G.round,
+    hostRt: last.p1Rt, guestRt: last.p2Rt,
+    hostScore: G.p1, guestScore: G.p2,
+    winner, foulBy: foulBy || null, end,
+  });
+  if (end) {
+    QR.ended = true;
+    qrChip('');
+    setTimeout(() => { if (QR.net) { QR.net.close(); QR.net = null; } }, 4000);
+  }
+}
+
+function qrHostReplay() {
+  if (G.mode !== 'qr' || QR.ended) return;
+  const st = $('signalText');
+  st.className = 'signal-text net-wait';
+  st.textContent = S.lang === 'en' ? 'Again…' : '見合い直し…';
+  $('speedBoard').classList.remove('show');
+  T.set(startRound, 1300);
+}
+
+function qrHostPeerGoneSoon() {
+  if (QR.leaveTimer || QR.ended) return;
+  QR.leaveTimer = setTimeout(() => {
+    QR.leaveTimer = null;
+    if (!QR.matchStarted || QR.ended) return;
+    qrEndHost('相手が退出しました');
+  }, 2600);
+}
+
+function qrEndHost(reason) {
+  QR.ended = true;
+  qrClearTimers();
+  qrChip('');
+  if (typeof toast === 'function') toast(reason);
+  if (QR.net) { QR.net.close(); QR.net = null; }
+  setTimeout(() => { T.clear(); G.phase = 'idle'; goTitle(); }, 700);
+}
+
+/* --- ゲスト側 --- */
+function qrGuestCue() {
+  if (QR.role !== 'guest' || G.mode !== 'qr' || QR.ended) return;
+  if (G.phase === 'finished') return;
+  G.phase = 'ready';
+  G.signalAt = performance.now();
+  const st = $('signalText');
+  st.className = 'signal-text strike';
+  st.textContent = t('ready');
+  ['singleSlashBtn', 'p1SlashBtn', 'p2SlashBtn'].forEach(id => $(id).classList.add('armed'));
+  $('singleSlashBtn').classList.remove('locked-out');
+  $('arena').classList.add('armed');
+  if (Audio1.master) Audio1.master.gain.value = 0.9;
+  Audio1.cue(); Vib.cue();
+}
+
+function qrGuestRound(m) {
+  if (QR.role !== 'guest' || QR.ended) return;
+  if (QR.judgedSeq === m.seq) return;
+  QR.judgedSeq = m.seq;
+  T.clear();
+  const p1t = m.guestRt === 'FOUL' ? 'FOUL' : (typeof m.guestRt === 'number' ? m.guestRt : null);
+  const p2t = m.hostRt === 'FOUL' ? 'FOUL' : (typeof m.hostRt === 'number' ? m.hostRt : null);
+  const end = !!m.end;
+  const winnerIsMe = m.winner === 'guest';
+  G.phase = end ? 'finished' : 'resolved';
+  G.p1 = Number(m.guestScore) || 0;
+  G.p2 = Number(m.hostScore) || 0;
+  G.round = end ? (Number(m.round) || G.round) : (Number(m.round) || G.round) + 1;
+  G.last = {
+    winner: winnerIsMe ? 'p1' : 'p2', p1Rt: p1t, p2Rt: p2t,
+    foul: !!m.foulBy, foulBy: m.foulBy === 'guest' ? 'p1' : (m.foulBy === 'host' ? 'p2' : null),
+    rivalName: G.onlineName, round: Number(m.round) || 1, proWinner: null, proTimes: null,
+  };
+  if (typeof p1t === 'number') G.p1Times.push(p1t);
+  if (typeof p2t === 'number') G.p2Times.push(p2t);
+  G.roundLogs.push(G.last);
+  G.winnerName = winnerIsMe ? p1Name() : p2Name();
+
+  ['singleSlashBtn', 'p1SlashBtn', 'p2SlashBtn'].forEach(id => { $(id).classList.remove('armed'); $(id).classList.add('locked-out'); });
+  $('arena').classList.remove('armed');
+
+  if (!m.foulBy) {
+    Audio1.slash();
+    const flash = $('slashFlash');
+    flash.style.transition = 'none'; flash.style.opacity = '0.72';
+    setTimeout(() => { flash.style.transition = 'opacity .18s ease'; flash.style.opacity = '0'; }, 70);
+    const impact = $('impact');
+    impact.classList.remove('hit'); void impact.offsetWidth; impact.classList.add('hit');
+    const arena = $('arena');
+    arena.classList.remove('shake'); void arena.offsetWidth; arena.classList.add('shake');
+    setTimeout(() => arena.classList.remove('shake'), 430);
+  }
+  if (winnerIsMe) {
+    $('samuraiLeft').classList.add('dash-right');
+    $('samuraiRight').classList.add('defeated');
+  } else {
+    $('samuraiRight').classList.add('dash-left');
+    $('samuraiLeft').classList.add('defeated');
+  }
+  renderDots();
+  renderSpeedBoard();
+  renderSignalResult();
+  $('speedBoard').classList.add('show');
+  $('roundLabel').textContent = t('roundN', { n: Math.min(Number(m.round) || 1, 5) });
+
+  if (end) {
+    if (winnerIsMe) { $('samuraiLeft').classList.add('victory'); Audio1.win(); Vib.win(); }
+    else { $('samuraiRight').classList.add('victory'); }
+    const score = G.p1 + ' - ' + G.p2;
+    setTimeout(() => {
+      qrGuestEnded(
+        winnerIsMe ? 'あなたの勝ち！' : 'あなたの負け',
+        winnerIsMe ? '3本先取、見事な居合でした。' : '相手に3本取られました。また挑戦してください。',
+        '部屋 #' + QR.code + ' ・ ' + score + ' ・ ' + (winnerIsMe ? '勝ち' : '負け')
+      );
+    }, 1300);
+  }
+}
+
+function qrGuestEnded(title, note, summary) {
+  QR.ended = true;
+  T.clear();
+  qrChip('');
+  const gw = $('guestWait'); if (gw) gw.style.display = 'none';
+  const ov = $('guestEndedOverlay');
+  if (!ov) return;
+  const tEl = $('guestEndTitle'), nEl = $('guestEndNote'), sEl = $('guestFinalSummary');
+  if (tEl) tEl.textContent = title || '対戦が終了しました';
+  if (nEl) nEl.textContent = note || 'QR招待対戦のセッションは終了しました。';
+  if (sEl) sEl.textContent = summary || '';
+  ov.style.display = 'flex';
+  ['singleSlashBtn', 'p1SlashBtn', 'p2SlashBtn'].forEach(id => $(id).classList.add('locked-out'));
+  if (QR.net) { QR.net.close(); QR.net = null; }
+}
+
+function qrGuestHostSeen() {
+  if (QR.role !== 'guest') return;
+  if (QR.matchStarted) return;
+  qrChip('🌐 ホスト「' + (QR.peerName || 'ホスト') + '」に接続しました', true);
+  const gt = $('guestWaitTitle');
+  if (gt) gt.textContent = 'ホストと接続しました';
+  const gn = $('guestWaitNote');
+  if (gn) gn.textContent = (S.lang === 'en' ? 'The duel starts in a moment.' : 'まもなく対戦が始まります。');
+}
+
+function qrGuestHostGoneSoon() {
+  if (QR.leaveTimer || QR.ended) return;
+  QR.leaveTimer = setTimeout(() => {
+    QR.leaveTimer = null;
+    if (QR.ended) return;
+    qrGuestEnded('接続が切れました', 'ホストが退出しました。この画面からは他の機能へ進めません。');
+  }, 2600);
+}
+
+function qrGuestChrome() {
+  document.body.dataset.guestMode = '1';
+  // Mark the opening as finished, not merely hidden: Audio1.unlock() replays a
+  // not-yet-finished opening on the first tap (line ~1660) and would cover the duel.
+  try { endOpening(); } catch (_) {}
+  const op = $('opening');
+  if (op) op.style.display = 'none';
+  document.querySelectorAll('.modal').forEach(m => m.classList.remove('show'));
+  ['backTitleBtn', 'battleSettingsBtn', 'stampBtn'].forEach(id => { const el = $(id); if (el) el.style.display = 'none'; });
+  const vic = $('victoryOverlay');
+  if (vic) vic.style.display = 'none';
+  const d = $('dualControls');
+  if (d) d.classList.remove('show');
+  const lb = $('lobbyScreen');
+  if (lb) lb.classList.remove('active');
+}
+
+/* --- イベント受信 --- */
+function qrEvent(ev, p) {
+  if (QR.role === 'host') {
+    if (ev === 'tap') {
+      if (p.seq !== QR.seq || QR.hostRt === 'FOUL') return;
+      const rt = Number(p.rt);
+      if (!isFinite(rt) || rt < 1 || rt > 5000) return;
+      QR.guestRt = Math.round(rt);
+      qrHostJudge(false);
+      return;
+    }
+    if (ev === 'foul') {
+      if (p.seq !== QR.seq) return;
+      QR.guestRt = 'FOUL';
+      qrHostJudge(true);
+      return;
+    }
+    if (ev === 'hello') {
+      if (QR.matchStarted) qrSend('welcome', { name: QR.name });
+      else qrHostGuestArrived();
+      return;
+    }
+    if (ev === 'bye') {
+      if (QR.matchStarted && !QR.ended) qrEndHost('相手が退出しました');
+    }
+    return;
+  }
+  if (QR.role !== 'guest') return;
+  if (ev === 'welcome') {
+    QR.peerName = p.name || QR.peerName || 'ホスト';
+    if (!QR.matchStarted) qrGuestHostSeen();
+    return;
+  }
+  if (ev === 'start') {
+    if (QR.matchStarted || QR.ended) return;
+    QR.matchStarted = true;
+    QR.peerName = p.name || QR.peerName || 'ホスト';
+    if (QR.joinTimer) { clearTimeout(QR.joinTimer); QR.joinTimer = null; }
+    qrBeginLocal('guest');
+    return;
+  }
+  if (ev === 'next') {
+    if (!QR.matchStarted || QR.ended) return;
+    QR.seq = Number(p.seq) || QR.seq;
+    if (G.phase === 'countdown' || G.phase === 'idle') return;
+    if (G.phase === 'finished') return;
+    startRound();
+    return;
+  }
+  if (ev === 'cue') {
+    if (!QR.matchStarted || QR.ended) return;
+    QR.seq = Number(p.seq) || QR.seq;
+    qrGuestCue();
+    return;
+  }
+  if (ev === 'round') { qrGuestRound(p); return; }
+  if (ev === 'replay') {
+    if (QR.ended) return;
+    const st = $('signalText');
+    if (st) { st.className = 'signal-text net-wait'; st.textContent = '見合い直し…'; }
+    return;
+  }
+  if (ev === 'bye') {
+    if (!QR.ended) qrGuestEnded('対戦が終了しました', 'ホストが対戦を終了しました。', $('guestFinalSummary') ? $('guestFinalSummary').textContent : '');
+  }
+}
+
+/* --- ホストのモーダル --- */
+function qrResetInvite() {
+  qrShutdown();
+  QR.role = 'host';
+  QR.code = qrNewCode(6);
+  QR.tag = qrNewCode(4);
+  QR.name = p1Name();
+  QR.matchStarted = false; QR.ended = false;
+  renderQrInvite();
+}
+
+function renderQrInvite() {
+  const codeEl = $('qrRoomCode');
+  const wrap = $('qrSvgWrap');
+  const urlEl = $('qrUrlText');
+  const url = qrUrl(QR.code);
+  if (codeEl) codeEl.textContent = QR.code || '------';
+  if (urlEl) urlEl.textContent = url;
+  if (wrap) wrap.innerHTML = makeQrSvg(url);
+}
+
+function qrOpenHostModal() {
+  if (qrIsGuest()) return;
+  if (QR.role === 'host' && QR.net && QR.code && !QR.ended) {
+    renderQrInvite();
+    openModal('qrInviteModal');
+    return;
+  }
+  qrResetInvite();
+  openModal('qrInviteModal');
+  qrSetStatus('相手の参加待ち…（ゲストがQRを読むと自動で始まります）');
+  qrConnect();
+  qrWatchModal();
+}
+
+function qrWatchModal() {
+  const modal = $('qrInviteModal');
+  if (!modal) return;
+  if (QR.watch) QR.watch.disconnect();
+  QR.watch = new MutationObserver(() => {
+    if (modal.classList.contains('show')) return;
+    if (QR.starting || QR.matchStarted) return;
+    if (QR.role === 'host' && QR.net) {
+      // 招待を取り消した：ルームを閉じる（ゲストが待っていても空ルームに残らない）
+      qrShutdown();
+      qrSetStatus('相手の参加待ち…');
+    }
+  });
+  QR.watch.observe(modal, { attributes: true, attributeFilter: ['class'] });
+}
+
+/* --- つなぎ込み --- */
+const qrBtn = $('qrInviteBtn');
+if (qrBtn) qrBtn.addEventListener('click', () => {
+  Audio1.ensure();
+  if (G.mode === 'qr' && G.phase !== 'idle' && !QR.ended) { toast(S.lang === 'en' ? 'A duel is in progress.' : '対戦中です'); return; }
+  qrOpenHostModal();
+});
+
+const qrRefBtn = $('qrRefreshBtn');
+if (qrRefBtn) qrRefBtn.addEventListener('click', () => {
+  if (QR.peerKey) { toast(S.lang === 'en' ? 'A guest already joined.' : 'ゲストが参加済みです'); return; }
+  QR.code = qrNewCode(6);
+  QR.tag = qrNewCode(4);
+  renderQrInvite();
+  qrSetStatus('新しいルームを発行しました。相手の参加待ち…');
+  if (QR.role !== 'host') QR.role = 'host';
+  qrConnect();
+});
+
+const qrCopyBtn = $('qrCopyUrlBtn');
+if (qrCopyBtn) qrCopyBtn.addEventListener('click', () => {
+  const url = qrUrl(QR.code);
+  try {
+    navigator.clipboard.writeText(url);
+    toast('招待URLをコピーしました');
+  } catch (_) { toast(url); }
+});
+
+const qrPrevBtn = $('qrGuestPreviewBtn');
+if (qrPrevBtn) qrPrevBtn.addEventListener('click', () => {
+  const url = qrUrl(QR.code);
+  const w = window.open(url, '_blank');
+  if (!w) toast('ポップアップがブロックされました。URLをコピーして開いてください');
+});
+
+/* --- ゲストとして起動（?room=XXXX&guest=1） --- */
+function qrGuestEnter(room) {
+  QR.role = 'guest';
+  QR.code = room || '';
+  QR.tag = qrNewCode(4);
+  QR.name = p1Name();
+  qrGuestChrome();
+  $('titleScreen').classList.remove('active');
+  $('lobbyScreen').classList.remove('active');
+  const gw = $('guestWait');
+  if (gw) gw.style.display = 'flex';
+  const gc = $('guestWaitCode'); if (gc) gc.textContent = QR.code || '----';
+  const gt = $('guestWaitTitle'); if (gt) gt.textContent = S.lang === 'en' ? 'Connecting to the host…' : 'ホストに接続中…';
+  const gn = $('guestWaitNote'); if (gn) gn.textContent = S.lang === 'en' ? 'Joining the room in this QR code. Please wait.' : 'QRコードのルームに接続しています。そのままお待ちください。';
+  qrChip('');
+  if (!QR.code) {
+    qrGuestEnded('ルームが指定されていません', 'QRコードのURLをそのまま開いてください。');
+    return;
+  }
+  qrConnect();
+  QR.joinTimer = setTimeout(() => {
+    if (QR.matchStarted || QR.ended) return;
+    if (QR.peerKey) {
+      qrGuestEnded('対戦が始まりません', 'ホストは接続していますが、対戦が開始されませんでした。ホスト側でQRコードを出し直してください。');
+    } else {
+      qrGuestEnded('ホストが見つかりません', 'このルームのホストがまだ接続していません。新しいQRコードを読み込んでください。');
+    }
+  }, 40000);
+}
+
+const qrParams = new URLSearchParams(location.search);
+if (qrParams.get('guest') === '1') {
+  const room = String(qrParams.get('room') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
+  setTimeout(() => qrGuestEnter(room), 30);
+}
+
+/* ===================== 筆文字バナー（IAI ロゴと同じ筆致） ===================== */
+const BRUSH_KEYS = ['3', '2', '1', 'kessen', 'miai', 'kiru', 'ippon'];
+function updateSignalBrush() {
+  const banner = $('signalBanner'), img = $('signalBrush'), st = $('signalText');
+  if (!banner || !img || !st) return;
+  let key = '';
+  if (!st.classList.contains('foul')) {
+    if (st.classList.contains('strike')) key = 'kiru';
+    else if (st.classList.contains('point')) key = 'ippon';
+    else if (st.classList.contains('cd-kessen')) key = 'kessen';
+    else if (st.classList.contains('cd-3')) key = '3';
+    else if (st.classList.contains('cd-2')) key = '2';
+    else if (st.classList.contains('cd-1')) key = '1';
+    else if ((st.textContent || '').trim() === '見合い…') key = 'miai';
+  }
+  if (S.lang !== 'ja' || !key) {
+    banner.removeAttribute('data-brush');
+    img.removeAttribute('src');
+    img.hidden = true;
+    return;
+  }
+  if (banner.getAttribute('data-brush') !== key) {
+    banner.setAttribute('data-brush', key);
+    img.src = 'assets/brush/' + key + '.webp';
+    img.hidden = false;
+    img.classList.remove('pop');
+    void img.offsetWidth;
+    img.classList.add('pop');
+  }
+}
+if (S.lang === 'ja') BRUSH_KEYS.forEach(k => { const pre = new Image(); pre.src = 'assets/brush/' + k + '.webp'; });
+const signalEl = $('signalText');
+if (signalEl) {
+  new MutationObserver(updateSignalBrush).observe(signalEl, {
+    attributes: true, attributeFilter: ['class'], childList: true, characterData: true, subtree: true,
+  });
+}
+updateSignalBrush();
 })();
+
+
 
 </script>
 </body>

@@ -1,0 +1,215 @@
+# IAI!! Android（Google Play）AAB ビルド
+# ============================================================
+# IAI!! v1.0.0（versionCode 10）の Android App Bundle（.aab）を作り、
+# Actions の Artifact に `iai-android-aab` として残すワークフロー。
+# リポジトリ: https://github.com/signlinkjp/iai-game
+#
+# 置き場所:
+#   .github/workflows/android-play.yml
+#
+# ★ GitHub 連携の権限ではワークフローファイルを直接 push できないため、
+#   このファイルの中身をそのままコピーして GitHub の画面で貼り付けてください。
+#   1行目は必ず「# 」で始まる YAML コメントのままにしてください。
+#   （このファイルは docs/ に置いてある控えです）
+#
+# 使い方:
+#   Actions →「IAI!! Android Play Build (.aab)」→ Run workflow
+#   → 完了後、実行ページ下部の Artifacts から iai-android-aab を取得
+#   → Google Play Console の「アプリ バンドル」にアップロード
+#
+# 構成:
+#   Capacitor 8.6.2（@capacitor/android 8.6.2）/ JDK 21 / AGP はテンプレート既定
+#   appId: jp.signlink.Iai ・ appName: IAI!! ・ 縦画面固定 ・ 通信なし（完全オフライン）
+#
+# 署名（アップロードキー）:
+#   次の Secrets が入っていれば release 署名まで行います（無ければ未署名でビルド）。
+#     ANDROID_KEYSTORE_BASE64     … release.keystore を base64 にしたもの
+#     ANDROID_KEYSTORE_PASSWORD   … キーストアのパスワード
+#     ANDROID_KEY_ALIAS           … キーのエイリアス
+#     ANDROID_KEY_PASSWORD        … キーのパスワード
+#   ※ Google Play へアップロードする .aab は署名が必要です。
+#     未署名の .aab は Console 側で受け付けられません。
+# ============================================================
+
+name: IAI!! Android Play Build (.aab)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: iai-android-play
+  cancel-in-progress: false
+
+env:
+  APP_ID: jp.signlink.Iai
+  APP_NAME: IAI!!
+  VERSION_NAME: "1.0.0"
+  VERSION_CODE: "10"
+
+jobs:
+  android-aab:
+    name: Capacitor → Gradle bundleRelease → .aab
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Install web dependencies
+        run: |
+          set -euo pipefail
+          npm install --no-audit --no-fund
+
+      - name: Run the unit tests
+        run: |
+          set -euo pipefail
+          npm test
+
+      - name: Build www & add the Android project
+        run: |
+          set -euo pipefail
+          node tools/make-www.mjs
+          test -f www/index.html
+          test -f www/assets/icon-1024.png
+          test -f www/assets/bg-shrine.webp
+          if [ ! -d android ]; then
+            npx cap add android
+          fi
+          npx cap sync android
+          test -f android/app/src/main/assets/public/index.html
+          grep -q "$APP_ID" android/app/build.gradle
+          grep -q "$APP_NAME" android/app/src/main/res/values/strings.xml
+          echo "Capacitor Android sync OK ($APP_ID / $APP_NAME)"
+
+      - name: Lock the portrait orientation
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import re
+          path = "android/app/src/main/AndroidManifest.xml"
+          with open(path, "r", encoding="utf-8") as f:
+              txt = f.read()
+          if "android:screenOrientation" in txt:
+              txt = re.sub(r'android:screenOrientation="[^"]*"', 'android:screenOrientation="portrait"', txt)
+          else:
+              txt, n = re.subn(r'(<activity\b[^>]*?)(\s*>)', r'\1 android:screenOrientation="portrait"\2', txt, count=1)
+              assert n == 1, "MainActivity not found in AndroidManifest.xml"
+          with open(path, "w", encoding="utf-8") as f:
+              f.write(txt)
+          print("Portrait orientation locked")
+          PY
+
+      - name: Generate Android App Icons
+        run: |
+          set -euo pipefail
+          python3 -m pip install --quiet --break-system-packages pillow || (sudo apt-get update -qq && sudo apt-get install -y -qq python3-pil)
+          python3 - <<'PY'
+          from PIL import Image
+          import os
+          src = Image.open("assets/icon-1024.png").convert("RGBA")
+          sizes = {
+              "mipmap-mdpi": 48,
+              "mipmap-hdpi": 72,
+              "mipmap-xhdpi": 96,
+              "mipmap-xxhdpi": 144,
+              "mipmap-xxxhdpi": 192,
+          }
+          for folder, px in sizes.items():
+              d = f"android/app/src/main/res/{folder}"
+              os.makedirs(d, exist_ok=True)
+              resized = src.resize((px, px), Image.Resampling.LANCZOS)
+              resized.save(f"{d}/ic_launcher.png")
+              resized.save(f"{d}/ic_launcher_round.png")
+              resized.save(f"{d}/ic_launcher_foreground.png")
+          print("Android icons generated")
+          PY
+
+      - name: Configure Version & Signing
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import os, re, base64
+
+          gradle_path = "android/app/build.gradle"
+          with open(gradle_path, "r", encoding="utf-8") as f:
+              txt = f.read()
+
+          txt, n1 = re.subn(r'versionCode\s+\d+', 'versionCode 10', txt, count=1)
+          txt, n2 = re.subn(r'versionName\s+"[^"]+"', 'versionName "1.0.0"', txt, count=1)
+          assert n1 == 1 and n2 == 1, "versionCode / versionName not found in build.gradle"
+
+          ks_b64 = os.environ.get("ANDROID_KEYSTORE_BASE64", "").strip()
+          if not ks_b64:
+              print("No ANDROID_KEYSTORE_BASE64 secret; building an UNSIGNED aab (not uploadable to Play)")
+          else:
+              for name in ("ANDROID_KEYSTORE_PASSWORD", "ANDROID_KEY_ALIAS", "ANDROID_KEY_PASSWORD"):
+                  assert os.environ.get(name, "").strip(), f"{name} secret is missing"
+              with open("android/app/release.keystore", "wb") as f:
+                  f.write(base64.b64decode(ks_b64))
+              if "signingConfigs" not in txt:
+                  block = (
+                      "    signingConfigs {\n"
+                      "        release {\n"
+                      '            storeFile file("release.keystore")\n'
+                      '            storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")\n'
+                      '            keyAlias System.getenv("ANDROID_KEY_ALIAS")\n'
+                      '            keyPassword System.getenv("ANDROID_KEY_PASSWORD")\n'
+                      "        }\n"
+                      "    }\n"
+                  )
+                  txt, n3 = re.subn(r'(android\s*\{\n)', lambda m: m.group(1) + block, txt, count=1)
+                  assert n3 == 1, "android { block not found in build.gradle"
+              if "signingConfig signingConfigs.release" not in txt:
+                  txt, n4 = re.subn(
+                      r'(buildTypes\s*\{\s*\n\s*release\s*\{\n)',
+                      lambda m: m.group(1) + "            signingConfig signingConfigs.release\n",
+                      txt,
+                      count=1,
+                  )
+                  assert n4 == 1, "buildTypes release block not found in build.gradle"
+              print("Release keystore written and signingConfig wired")
+
+          with open(gradle_path, "w", encoding="utf-8") as f:
+              f.write(txt)
+          PY
+          grep -nE 'versionCode|versionName|signingConfig' android/app/build.gradle
+
+      - name: Build Release AAB
+        env:
+          # signingConfigs は System.getenv() で読むので、ビルド時にも渡しておく
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          cd android
+          chmod +x gradlew
+          ./gradlew bundleRelease
+          ls -la app/build/outputs/bundle/release/
+
+      - name: Upload AAB Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: iai-android-aab
+          path: android/app/build/outputs/bundle/release/*.aab
+          if-no-files-found: error
+          retention-days: 30
