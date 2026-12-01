@@ -691,6 +691,38 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
   .vic-round-row .rw.win{color:#8be28b}
   .vic-round-row .rw.lose{color:#ff9482}
   @keyframes cdPop{0%{transform:skewX(-7deg) rotate(-3deg) scale(.58);opacity:.15}100%{transform:skewX(-7deg) rotate(-3deg) scale(1);opacity:1}}
+}
+
+  /* ===== Brush banners: same gold/sumi brush as the IAI!! title logo ===== */
+  #battleScreen{position:relative;}
+  #signalBrush{display:none;height:96px;width:auto;max-width:94vw;margin:0 auto;
+    filter:drop-shadow(0 3px 0 #140b04) drop-shadow(0 8px 18px rgba(0,0,0,.85));
+    transform-origin:50% 55%;}
+  .signal-banner[data-brush] #signalBrush{display:block;}
+  .signal-banner[data-brush] .signal-text{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;
+    overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
+  .signal-banner[data-brush="3"] #signalBrush,
+  .signal-banner[data-brush="2"] #signalBrush,
+  .signal-banner[data-brush="1"] #signalBrush{height:clamp(60px,14vh,88px);}
+  .signal-banner[data-brush="kessen"] #signalBrush{height:clamp(44px,10vh,64px);}
+  .signal-banner[data-brush="kiru"] #signalBrush{height:clamp(56px,13vh,84px);transform:rotate(-4deg) skewX(-4deg);}
+  .signal-banner[data-brush="ippon"] #signalBrush{height:clamp(64px,15vh,96px);max-width:90vw;object-fit:contain;transform:rotate(-5deg) skewX(-5deg);}
+  .signal-banner[data-brush="miai"] #signalBrush{height:clamp(21px,4.8vh,26px);opacity:.95;}
+  #signalBrush.pop{animation:brushPop .34s cubic-bezier(.18,1.25,.35,1) both;}
+  @keyframes brushPop{0%{scale:.72;opacity:.25}60%{scale:1.05;opacity:1}100%{scale:1;opacity:1}}
+
+  /* ===== Online (QR) status chip ===== */
+  #netChip{display:none;position:absolute;left:8px;bottom:6px;z-index:14;
+    font-size:10.5px;font-weight:800;letter-spacing:.02em;color:#ffe9c0;background:rgba(10,8,6,.86);
+    border:1px solid rgba(255,204,77,.45);border-radius:999px;padding:3px 10px;max-width:62vw;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  #battleScreen.prematch .samurai-stage,#battleScreen.prematch .speed-board,#battleScreen.prematch .controls{visibility:hidden;}
+  .signal-text.net-wait{font-size:14px !important;font-weight:800 !important;letter-spacing:.06em;
+    padding:6px 14px !important;background:rgba(10,8,6,.72) !important;border-color:rgba(255,204,77,.35) !important;
+    color:#ffe9c0 !important;box-shadow:none !important;}
+  #netChip.show{display:block;}
+  #netChip.live{color:#bdf6c4;border-color:rgba(117,228,134,.55);}
+  #qrStatus{font-size:13px;font-weight:800;line-height:1.5;text-align:center;color:#ffe2a0;margin:0 0 10px;min-height:20px;}
 </style>
 </head>
 <body>
@@ -824,7 +856,8 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     <div class="pro-roster" id="proRoster"></div>
 
     <div class="arena" id="arena">
-      <div class="signal-banner"><div class="signal-text" id="signalText" aria-live="polite">見合い…</div></div>
+      <div id="netChip" aria-live="polite"></div>
+      <div class="signal-banner" id="signalBanner"><img id="signalBrush" alt="" width="654" height="273"><div class="signal-text" id="signalText" aria-live="polite">見合い…</div></div>
 
       <div class="samurai-stage">
         <div class="samurai-wrap left" id="samuraiLeft">
@@ -1155,14 +1188,26 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
           <div><div class="code-label" data-i18n="roomCode">参加コード</div><div class="code-val" id="qrRoomCode">----</div></div>
           <button class="back-mini" id="qrRefreshBtn">🔄 再発行</button>
         </div>
+        <div id="qrStatus" role="status" aria-live="polite">相手の参加待ち…</div>
         <div id="qrSvgWrap" style="background:#fff;border-radius:16px;padding:14px;display:flex;justify-content:center;align-items:center;margin:0 auto 10px;width:210px;height:210px;box-shadow:0 8px 24px rgba(0,0,0,.35);"></div>
         <div id="qrUrlText" style="font-size:11px;color:#cbd5e1;word-break:break-all;background:rgba(255,255,255,.06);padding:8px 10px;border-radius:10px;margin-bottom:10px;"></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button class="btn" id="qrCopyUrlBtn" style="flex:1;min-width:120px;">📋 URLをコピー</button>
-          <button class="btn gold" id="qrGuestPreviewBtn" style="flex:1;min-width:140px;">👤 ゲスト画面を体験</button>
+          <button class="btn gold" id="qrGuestPreviewBtn" style="flex:1;min-width:140px;">👤 ゲスト画面を開く</button>
         </div>
-        <p style="font-size:11px;color:var(--muted);margin:10px 0 0;line-height:1.5;">※ 試作デモではゲスト画面の動作（対戦と結果のみ・終了時ロック）を確認できます。本番アプリ化時にSupabaseリアルタイム通信へ接続します。</p>
+        <p style="font-size:11px;color:var(--muted);margin:10px 0 0;line-height:1.5;">※ ゲストがQRを読むと自動でこのルームに接続し、3・2・1・決戦のあとリアルタイムで1対1対戦が始まります。ゲスト側は対戦と結果のみ表示され、1試合（3本先取）が終わると終了画面になります。</p>
       </div>
+    </div>
+  </div>
+
+  <!-- ===================== ゲスト接続待ち ===================== -->
+  <div id="guestWait" aria-live="polite" style="display:none;position:fixed;inset:0;z-index:190;background:radial-gradient(ellipse at 50% 28%,#2c1a12,#0c0806 72%);align-items:center;justify-content:center;padding:24px;text-align:center;">
+    <div style="max-width:340px;width:100%;">
+      <div style="font-size:40px;margin-bottom:10px;">📱</div>
+      <div id="guestWaitTitle" style="font-size:19px;font-weight:900;color:#ffcc4d;margin-bottom:8px;">ホストに接続中…</div>
+      <p id="guestWaitNote" style="font-size:13px;color:#d6cbbd;line-height:1.65;margin:0 0 14px;">QRコードのルームに接続しています。そのままお待ちください。</p>
+      <div style="font-size:12px;color:#94a3b8;">部屋コード <b id="guestWaitCode" style="color:#ffe9c0;">----</b></div>
+      <div class="spinner" style="display:block;margin:16px auto 0;"></div>
     </div>
   </div>
 
@@ -1170,8 +1215,8 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
   <div id="guestEndedOverlay" style="display:none;position:fixed;inset:0;z-index:200;background:rgba(10,7,6,.96);backdrop-filter:blur(10px);align-items:center;justify-content:center;padding:24px;text-align:center;">
     <div style="max-width:340px;width:100%;background:linear-gradient(180deg,#2a1912,#170e0b);border:1px solid rgba(255,204,77,.35);border-radius:22px;padding:24px 18px;box-shadow:0 20px 60px rgba(0,0,0,.7);">
       <div style="font-size:40px;margin-bottom:8px;">⚔️</div>
-      <div style="font-size:20px;font-weight:900;color:#ffcc4d;margin-bottom:8px;">対戦が終了しました</div>
-      <p style="font-size:13px;color:#d6cbbd;line-height:1.65;margin:0 0 14px;">QR招待対戦（Webゲスト）のセッションは終了しました。この画面からは他の機能へ進めません。</p>
+      <div id="guestEndTitle" style="font-size:20px;font-weight:900;color:#ffcc4d;margin-bottom:8px;">対戦が終了しました</div>
+      <p id="guestEndNote" style="font-size:13px;color:#d6cbbd;line-height:1.65;margin:0 0 14px;">QR招待対戦（Webゲスト）のセッションは終了しました。この画面からは他の機能へ進めません。</p>
       <div id="guestFinalSummary" style="font-size:13px;font-weight:700;color:#fff;background:rgba(255,255,255,.06);border-radius:12px;padding:10px;margin-bottom:14px;"></div>
       <div style="font-size:12px;color:#94a3b8;">タブを閉じて終了してください</div>
     </div>
@@ -1197,7 +1242,9 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
       mCpu: 'CPUと真剣勝負', mCpuDesc: '無料モード · 3本先取（反応速度を記録）',
       m2p: '2人対戦（1台で対決）', m2pDesc: '無料モード · 左右ボタンで同時に抜刀！',
       mPro: '4人一斉早抜き', mProDesc: 'Proモード試作 · 複数人同時プレイで最速を競う',
-      bQrInvite: 'QRコード招待対戦（相手はWebで参加）', bOnline: 'オンライン対戦（試作ロビー）', bPro: '👑 Pro案内', bHowTo: '❓ 遊び方',
+      bQrInvite: 'QRコード招待対戦（相手はWebで参加）',
+      qrTitle: '📱 QRコード招待対戦',
+      qrLead: '相手がアプリを入れていなくても、スマホのカメラでこのQRコードを読むだけで、Webブラウザからリアルタイムの1対1対戦に参加できます。ゲスト側は対戦と結果のみ表示され、1試合（3本先取）が終わると終了画面になります。', bOnline: 'オンライン対戦（試作ロビー）', bPro: '👑 Pro案内', bHowTo: '❓ 遊び方',
       bPrivacy: '🛡️ プライバシー', bSettings: '⚙️ 設定',
       footer: 'IAI!! v1.0 · データは端末内のみで完結',
       back: '戻る', roundN: '第{n}本', slash: '⚔️ 居合斬り！', slashSub: '合図が鳴った瞬間にタップ！',
@@ -1283,7 +1330,9 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
       mCpu: 'Duel the CPU', mCpuDesc: 'Free · first to 3 (reaction times recorded)',
       m2p: '2P on one device', m2pDesc: 'Free · both players tap their own button!',
       mPro: '4-player rush', mProDesc: 'PRO prototype · fastest of many players',
-      bQrInvite: 'QR Invite Duel (Web Guest)', bOnline: 'Online duel (prototype lobby)', bPro: '👑 Pro guide', bHowTo: '❓ How to play',
+      bQrInvite: 'QR Invite Duel (Web Guest)',
+      qrTitle: '📱 QR Invite Duel',
+      qrLead: 'Your opponent does not need the app: scanning this QR code with a phone camera joins a live 1-on-1 duel in a web browser. The guest sees only the duel and the result, and the session locks when the first-to-3 match ends.', bOnline: 'Online duel (prototype lobby)', bPro: '👑 Pro guide', bHowTo: '❓ How to play',
       bPrivacy: '🛡️ Privacy', bSettings: '⚙️ Settings',
       footer: 'IAI!! v1.0 · everything stays on this device',
       back: 'Back', roundN: 'Round {n}', slash: '⚔️ Draw!', slashSub: 'Tap the instant the cue sounds!',
@@ -1806,6 +1855,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     renderPolicy();
     renderProLists();
     refreshDynamic();
+    if (typeof updateSignalBrush === 'function') updateSignalBrush();
   }
 
   function renderPolicy() {
@@ -1815,7 +1865,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
       ja: [
         ['取得する情報', '本試作は、氏名・メールアドレス・電話番号・連絡先などの個人情報を一切取得しません。アカウント登録もありません。'],
         ['端末内の保存', '設定（効果音・BGM・バイブ・文字サイズ・言語・オープニング・キャラクター・衣装色・任意のユーザー名）および戦績を、お使いの端末のブラウザ内（localStorage）に保存します。外部への送信は行いません。'],
-        ['通信対戦について', '製品版のオンライン対戦では、対戦の成立に必要なルームID・反応タイム・スタンプ／定型文のみを対戦用サーバーへ送信します。氏名・連絡先・位置情報は送信しません。本試作では通信を行わず、相手はすべて模擬プレイヤーです。'],
+        ['通信対戦について', 'QRコード招待対戦では、試合の進行に必要なルームID・キャラクター名（任意）・反応タイム・勝敗のみを対戦用サーバー（Supabase Realtime）へ送信します。氏名・メール・電話番号・連絡先・位置情報は送信しません。CPU戦・1台2人戦・4人一斉早抜きは通信せず、端末内だけで動作します。'],
         ['解析・広告', 'アクセス解析SDK・広告SDK・トラッキングは使用していません。'],
         ['端末の機能', 'バイブレーションは対応端末の振動のみに使用します。カメラ・マイク・位置情報・写真へのアクセスは行いません。'],
         ['お子さまの利用', '個人情報を取得しないため、年齢を問わず安心してご利用いただけます。'],
@@ -1825,7 +1875,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
       en: [
         ['Information we collect', 'This prototype collects no personal information — no name, email, phone number, contacts, or account registration.'],
         ['Storage on your device', 'Your settings (sound, BGM, vibration, text size, language, opening, character, outfit color and optional username) and match records are stored in this browser via localStorage. Nothing is sent anywhere.'],
-        ['Online play', 'In the released version, online duels send only the room ID, reaction times, and stamps/preset messages needed to run the match. Names, contacts, and location are never sent. This prototype performs no networking — every opponent is simulated.'],
+        ['Online play', 'QR-invite duels send only the room ID, character name (optional), reaction times and the result needed to run the match, through a match server (Supabase Realtime). Real name, email, phone number, contacts and location are never sent. CPU, one-device 2P and 4-player rush modes run entirely on the device with no networking.'],
         ['Analytics and ads', 'No analytics SDKs, ad SDKs, or tracking are used.'],
         ['Device features', 'Vibration is used only to buzz supported devices. No access to camera, microphone, location, or photos.'],
         ['Children', 'Because no personal data is collected, the app is safe for all ages.'],
@@ -2055,7 +2105,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
   }
   function p2Name() {
     if(G.mode==="cpu" && G.cpuProfile)return profileName(G.cpuProfile);
-    if (G.mode === 'online' && G.onlineName) return G.onlineName;
+    if ((G.mode === 'online' || G.mode === 'qr') && G.onlineName) return G.onlineName;
     if (G.mode === 'pro4p') return t('rivalAll');
     return names().p2;
   }
@@ -2066,6 +2116,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     let p2Main = '', p2Sub = '';
     if (G.mode === '2p') { p2Main = '🔴 ' + names().p2; p2Sub = t('p2P2').trim(); }
     else if (G.mode === 'online') { p2Main = '🌐 ' + (G.onlineName || names().rivals[0]); }
+    else if (G.mode === 'qr') { p2Main = '🔴 ' + (G.onlineName || (S.lang === 'en' ? 'Guest' : 'ゲスト')); }
     else if (G.mode === 'pro4p') { p2Main = '🔴 ' + t('rivalAll'); }
     else { p2Main = '🔴 ' + p2Name(); p2Sub = t('cpuSuffix', { d: t('d' + G.diff.charAt(0).toUpperCase() + G.diff.slice(1)) }).trim(); }
     $('p2Label').innerHTML = '<span class="hud-main">' + safeHtml(p2Main) + '</span>' + (p2Sub ? '<span class="hud-sub">' + safeHtml(p2Sub) + '</span>' : '');
@@ -2167,15 +2218,18 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     G.profile = equippedProfile(); G.cpuProfile=mode==="cpu"?chooseCpuProfile():null; G.celebrating=false; G.resultRecorded=false; clearVictoryFx();
     renderPlayerSprite();
     if (opts && opts.onlineName !== undefined) G.onlineName = opts.onlineName;
-    if (mode !== 'online') G.onlineName = null;
+    if (mode !== 'online' && mode !== 'qr') G.onlineName = null;
     G.p1 = 0; G.p2 = 0; G.round = 1;
-    G.p1Times = []; G.p2Times = []; G.last = null; G.lastRival = null; G.winnerName = null;
+    // A match's history is only this match: never carry rounds from a previous opponent.
+    G.p1Times = []; G.p2Times = []; G.roundLogs = []; G.last = null; G.lastRival = null; G.winnerName = null;
     G.phase = 'idle';
     $('titleScreen').classList.remove('active');
     $('lobbyScreen').classList.remove('active');
     $('battleScreen').classList.add('active');
     $('victoryOverlay').classList.remove('show');
+    $('battleScreen').classList.remove('prematch');
     $('proRoster').classList.toggle('show', mode === 'pro4p');
+    $('vicRetryBtn').style.display = mode === 'qr' ? 'none' : '';
     const is2p = mode === '2p';
     $('singleSlashBtn').style.display = is2p ? 'none' : 'flex';
     $('dualControls').classList.toggle('show', is2p);
@@ -2213,6 +2267,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     });
     T.set(() => {
       if (G.phase !== 'countdown') return;
+      if (G.mode === 'qr') { qrAfterCountdown(); return; }
       startRound();
     }, 3000);
   }
@@ -2236,6 +2291,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     setWaitingSignal();
     renderDots();
     if (G.mode === 'pro4p') { G.last = null; renderRoster(); }
+    if (G.mode === 'qr') { qrPlanRound(); return; }
     const delay = 1500 + Math.random() * 13500; // 1.5〜15秒（ランダム）
     T.set(cue, delay);
   }
@@ -2254,6 +2310,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     if (Audio1.master) Audio1.master.gain.value = 0.9;
     Audio1.cue(); Vib.cue();
 
+    if (G.mode === 'qr') { qrHostCueSent(); return; }
     const [mn, mx] = CPU_RANGE[G.diff] || CPU_RANGE.normal;
     if (G.mode === 'cpu' || G.mode === 'online') {
       const ms = G.mode === 'online' ? rnd(210, 330) : rnd(mn, mx);
@@ -2279,7 +2336,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
   function handleSlash(who) {
     if ($('victoryDance').classList.contains('show') || $('victoryOverlay').classList.contains('show')) return;
     if (G.phase === 'waiting') { foulSlash(who); return; }
-    if ((G.phase === 'resolved' || G.phase === 'finished') && who === 'p1' && G.mode !== '2p' && G.p1Rt === null && G.last && !G.last.foul && G.signalAt > 0) {
+    if ((G.phase === 'resolved' || G.phase === 'finished') && who === 'p1' && G.mode !== '2p' && G.mode !== 'qr' && G.p1Rt === null && G.last && !G.last.foul && G.signalAt > 0) {
       const rt = Math.max(1, Math.round(performance.now() - G.signalAt));
       G.p1Rt = rt;
       G.p1Times.push(rt);
@@ -2313,6 +2370,11 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     if (who !== 'p1' || G.p1Rt !== null) return;
     G.p1Rt = rt;
     Audio1.tap(); Vib.tap();
+    if (G.mode === 'qr') {
+      $('singleSlashBtn').classList.add('locked-out');
+      qrLocalTap(rt);
+      return;
+    }
     const fastestRival = Math.min(
       G.targets.r1 || Infinity,
       G.targets.r2 || Infinity,
@@ -2342,6 +2404,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     const st = $('signalText');
     st.className = 'signal-text foul';
     st.textContent = who === 'p1' ? t('foulP1') : t('foulP2');
+    if (G.mode === 'qr') { qrLocalFoul(who); return; }
     resolveRound(who === 'p1' ? 'p2' : 'p1', { foul: true, foulBy: who });
   }
 
@@ -2350,7 +2413,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     T.clear();
     G.phase = opts.final ? 'finished' : 'resolved';
     $('singleSlashBtn').classList.remove('armed');
-    const keepForLateTap = (G.mode !== '2p' && !opts.foul && G.p1Rt === null && G.signalAt > 0);
+    const keepForLateTap = (G.mode !== '2p' && G.mode !== 'qr' && !opts.foul && G.p1Rt === null && G.signalAt > 0);
     if (!keepForLateTap) $('singleSlashBtn').classList.add('locked-out');
     ['p1SlashBtn', 'p2SlashBtn'].forEach(id => $(id).classList.add('locked-out'));
     $('p1SlashBtn').classList.remove('armed');
@@ -2358,7 +2421,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     $('arena').classList.remove('armed');
 
     // 相手がタップする前に決着した場合、その相手の「反応予定タイム」を記録として表示する
-    if (winner === 'p1' && G.p2Rt === null && G.mode !== '2p') {
+    if (winner === 'p1' && G.p2Rt === null && G.mode !== '2p' && G.mode !== 'qr') {
       const cand = (G.mode === 'pro4p')
         ? Math.min(G.targets.r1 || Infinity, G.targets.r2 || Infinity, G.targets.r3 || Infinity)
         : G.targets.r1;
@@ -2473,7 +2536,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     $('vicComment').textContent = roundComment(G.last);
     $('vicStats').innerHTML = renderVicStatsHtml();
     $('victoryOverlay').classList.add('show');
-    if (G.p2 >= 3) mockReply(true);
+    if (G.p2 >= 3 && G.mode !== 'qr') mockReply(true);
   }
 
   /* 入力 */
@@ -2494,6 +2557,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
 
   $('backTitleBtn').addEventListener('click', () => { T.clear(); goTitle(); });
   function goTitle() {
+    try { qrAutoLeave(); } catch (_) {}
     $('app').style.removeProperty('--match-scene');
     T.clear();
     G.phase = 'idle'; G.celebrating=false; clearVictoryFx(); G.profile=null;
@@ -3214,209 +3278,886 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
 
   // デバッグ用（検証スクリプトが未定義キーを確認）
   window.__iaido = { S: S, G: G, L: L, missing: missingKeys, t: t };
-})();
 
-// ===================== QRコード招待 & プレイ中設定 & ゲスト専用モード =====================
-(function initQrAndInGameSettings() {
-  // プレイ画面内の「⚙️ 設定」ボタン
-  const bSet = document.getElementById('battleSettingsBtn');
-  if (bSet) bSet.addEventListener('click', () => {
-    document.getElementById('settingsModal')?.classList.add('show');
-  });
+/* ===================== プレイ中の設定 & QRコード招待（リアルタイム1対1） ===================== */
+const bSet = document.getElementById('battleSettingsBtn');
+if (bSet) bSet.addEventListener('click', () => openModal('settingsModal'));
 
-  // 超軽量 QRコード生成 (QR Version 4-L, 33x33, 英数/Byteモード最大78バイト対応)
-  function makeQrSvg(text) {
-    // 簡易だが完全に規格準拠なQR生成のため、UTF-8バイト列をVersion 4-L (EC=7%, 容量78B) に詰める
-    const bytes = Array.from(new TextEncoder().encode(text));
-    // Reed-Solomon GF(256)
-    const EXP = new Uint8Array(512), LOG = new Uint8Array(256);
-    for (let i = 0, v = 1; i < 255; i++) { EXP[i] = v; LOG[v] = i; v = (v << 1) ^ (v & 128 ? 0x11d : 0); }
-    for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
-    const gfMul = (a, b) => (a === 0 || b === 0) ? 0 : EXP[LOG[a] + LOG[b]];
-    function rsGen(deg) {
-      let p = [1];
-      for (let i = 0; i < deg; i++) {
-        const next = new Array(p.length + 1).fill(0);
-        for (let j = 0; j < p.length; j++) {
-          next[j] ^= gfMul(p[j], 1);
-          next[j + 1] ^= gfMul(p[j], EXP[i]);
-        }
-        p = next;
+/* ---- 超軽量 QRコード生成 (QR Version 4-L, 33x33, Byteモード最大78バイト) ---- */
+function makeQrSvg(text) {
+  const bytes = Array.from(new TextEncoder().encode(text));
+  const EXP = new Uint8Array(512), LOG = new Uint8Array(256);
+  for (let i = 0, v = 1; i < 255; i++) { EXP[i] = v; LOG[v] = i; v = (v << 1) ^ (v & 128 ? 0x11d : 0); }
+  for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+  const gfMul = (a, b) => (a === 0 || b === 0) ? 0 : EXP[LOG[a] + LOG[b]];
+  function rsGen(deg) {
+    let p = [1];
+    for (let i = 0; i < deg; i++) {
+      const next = new Array(p.length + 1).fill(0);
+      for (let j = 0; j < p.length; j++) {
+        next[j] ^= gfMul(p[j], 1);
+        next[j + 1] ^= gfMul(p[j], EXP[i]);
       }
-      return p;
+      p = next;
     }
-    function rsEncode(data, ecLen) {
-      const gen = rsGen(ecLen);
-      const res = data.concat(new Array(ecLen).fill(0));
-      for (let i = 0; i < data.length; i++) {
-        const factor = res[i];
-        if (factor !== 0) {
-          for (let j = 0; j < gen.length; j++) res[i + j] ^= gfMul(gen[j], factor);
-        }
-      }
-      return res.slice(data.length);
-    }
-
-    // Version 4-L: total codewords 100 = 80 data + 20 ec (1 block)
-    const bits = [];
-    const pushBits = (val, len) => { for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1); };
-    pushBits(0b0100, 4); // Byte mode
-    pushBits(bytes.length, 8);
-    bytes.forEach(b => pushBits(b, 8));
-    const maxBits = 80 * 8;
-    for (let i = 0; i < 4 && bits.length < maxBits; i++) bits.push(0);
-    while (bits.length % 8 !== 0) bits.push(0);
-    const dataCw = [];
-    for (let i = 0; i < bits.length; i += 8) {
-      let v = 0; for (let j = 0; j < 8; j++) v = (v << 1) | bits[i + j];
-      dataCw.push(v);
-    }
-    const pads = [0xec, 0x11];
-    for (let i = 0; dataCw.length < 80; i++) dataCw.push(pads[i % 2]);
-    const ecCw = rsEncode(dataCw, 20);
-    const allCw = dataCw.concat(ecCw);
-    const allBits = [];
-    allCw.forEach(c => { for (let i = 7; i >= 0; i--) allBits.push((c >> i) & 1); });
-    for (let i = 0; i < 7; i++) allBits.push(0); // remainder bits for V4
-
-    const N = 33;
-    const mat = Array.from({ length: N }, () => new Int8Array(N).fill(-1));
-    const isFunc = Array.from({ length: N }, () => new Uint8Array(N));
-    function setMod(r, c, v, fn = true) {
-      if (r < 0 || c < 0 || r >= N || c >= N) return;
-      mat[r][c] = v ? 1 : 0;
-      if (fn) isFunc[r][c] = 1;
-    }
-    function finder(r0, c0) {
-      for (let dr = -1; dr <= 7; dr++) for (let dc = -1; dc <= 7; dc++) {
-        const r = r0 + dr, c = c0 + dc;
-        if (r < 0 || c < 0 || r >= N || c >= N) continue;
-        const on = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6 &&
-          (dr === 0 || dr === 6 || dc === 0 || dc === 6 || (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4));
-        setMod(r, c, on ? 1 : 0, true);
-      }
-    }
-    finder(0, 0); finder(0, N - 7); finder(N - 7, 0);
-    // Alignment at (26, 26)
-    for (let dr = -2; dr <= 2; dr++) for (let dc = -2; dc <= 2; dc++) {
-      const on = Math.abs(dr) === 2 || Math.abs(dc) === 2 || (dr === 0 && dc === 0);
-      setMod(26 + dr, 26 + dc, on ? 1 : 0, true);
-    }
-    // Timing
-    for (let i = 8; i < N - 8; i++) {
-      setMod(6, i, i % 2 === 0 ? 1 : 0, true);
-      setMod(i, 6, i % 2 === 0 ? 1 : 0, true);
-    }
-    setMod(N - 8, 8, 1, true); // Dark module
-    // Reserve format info
-    for (let i = 0; i < 9; i++) {
-      if (i !== 6) { isFunc[8][i] = 1; isFunc[i][8] = 1; }
-    }
-    for (let i = 0; i < 8; i++) { isFunc[8][N - 1 - i] = 1; isFunc[N - 1 - i][8] = 1; }
-
-    // Data placement
-    let bi = 0, up = true;
-    for (let c = N - 1; c > 0; c -= 2) {
-      if (c === 6) c--;
-      for (let i = 0; i < N; i++) {
-        const r = up ? (N - 1 - i) : i;
-        for (let dx = 0; dx < 2; dx++) {
-          const cc = c - dx;
-          if (!isFunc[r][cc]) {
-            const bit = bi < allBits.length ? allBits[bi++] : 0;
-            const mask = ((r + cc) % 2 === 0) ? 1 : 0; // mask 0
-            setMod(r, cc, bit ^ mask, false);
-          }
-        }
-      }
-      up = !up;
-    }
-    // Format info for L (01) + mask 0 (000) -> 01000 -> BCH + XOR 101010000010010 = 111011111000100
-    const fmt = 0b111011111000100;
-    const fBits = Array.from({ length: 15 }, (_, i) => (fmt >> (14 - i)) & 1);
-    const c1 = [[8,0],[8,1],[8,2],[8,3],[8,4],[8,5],[8,7],[8,8],[7,8],[5,8],[4,8],[3,8],[2,8],[1,8],[0,8]];
-    const c2 = [[32,8],[31,8],[30,8],[29,8],[28,8],[27,8],[26,8],[8,25],[8,26],[8,27],[8,28],[8,29],[8,30],[8,31],[8,32]];
-    fBits.forEach((b, i) => { setMod(c1[i][0], c1[i][1], b, true); setMod(c2[i][0], c2[i][1], b, true); });
-
-    let rects = '';
-    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
-      if (mat[r][c] === 1) rects += `<rect x="${c}" y="${r}" width="1" height="1"/>`;
-    }
-    return `<svg viewBox="-2 -2 ${N + 4} ${N + 4}" width="182" height="182" shape-rendering="crispEdges" aria-label="QR Code"><rect x="-2" y="-2" width="${N + 4}" height="${N + 4}" fill="#fff"/><g fill="#111">${rects}</g></svg>`;
+    return p;
   }
-
-  let currentQrRoom = String(Math.floor(1000 + Math.random() * 9000));
-  function renderQrInvite() {
-    const codeEl = document.getElementById('qrRoomCode');
-    const wrap = document.getElementById('qrSvgWrap');
-    const urlEl = document.getElementById('qrUrlText');
-    const url = `https://signlinkjp.github.io/iai-game/?room=${currentQrRoom}&guest=1`;
-    if (codeEl) codeEl.textContent = currentQrRoom;
-    if (urlEl) urlEl.textContent = url;
-    if (wrap) wrap.innerHTML = makeQrSvg(url);
+  function rsEncode(data, ecLen) {
+    const gen = rsGen(ecLen);
+    const res = data.concat(new Array(ecLen).fill(0));
+    for (let i = 0; i < data.length; i++) {
+      const factor = res[i];
+      if (factor !== 0) {
+        for (let j = 0; j < gen.length; j++) res[i + j] ^= gfMul(gen[j], factor);
+      }
+    }
+    return res.slice(data.length);
   }
+  // Version 4-L: total 100 codewords = 80 data + 20 ec (1 block)
+  const bits = [];
+  const pushBits = (val, len) => { for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1); };
+  pushBits(0b0100, 4); // Byte mode
+  pushBits(bytes.length, 8);
+  bytes.forEach(b => pushBits(b, 8));
+  const maxBits = 80 * 8;
+  for (let i = 0; i < 4 && bits.length < maxBits; i++) bits.push(0);
+  while (bits.length % 8 !== 0) bits.push(0);
+  const dataCw = [];
+  for (let i = 0; i < bits.length; i += 8) {
+    let v = 0; for (let j = 0; j < 8; j++) v = (v << 1) | bits[i + j];
+    dataCw.push(v);
+  }
+  const pads = [0xec, 0x11];
+  for (let i = 0; dataCw.length < 80; i++) dataCw.push(pads[i % 2]);
+  const ecCw = rsEncode(dataCw, 20);
+  const allCw = dataCw.concat(ecCw);
+  const allBits = [];
+  allCw.forEach(c => { for (let i = 7; i >= 0; i--) allBits.push((c >> i) & 1); });
+  for (let i = 0; i < 7; i++) allBits.push(0); // remainder bits for V4
 
-  const qrBtn = document.getElementById('qrInviteBtn');
-  if (qrBtn) qrBtn.addEventListener('click', () => {
-    renderQrInvite();
-    document.getElementById('qrInviteModal')?.classList.add('show');
-  });
-  const qrModalEl = document.getElementById('qrInviteModal');
-  if (qrModalEl) qrModalEl.addEventListener('click', (e) => {
-    if (e.target === qrModalEl || e.target.closest('[data-close="qrInviteModal"]')) qrModalEl.classList.remove('show');
-  });
-  const qrRef = document.getElementById('qrRefreshBtn');
-  if (qrRef) qrRef.addEventListener('click', () => {
-    currentQrRoom = String(Math.floor(1000 + Math.random() * 9000));
-    renderQrInvite();
-  });
-  const qrCopy = document.getElementById('qrCopyUrlBtn');
-  if (qrCopy) qrCopy.addEventListener('click', () => {
-    const url = `https://signlinkjp.github.io/iai-game/?room=${currentQrRoom}&guest=1`;
-    navigator.clipboard?.writeText(url).catch(() => {});
-    if (typeof showToast === 'function') showToast('招待URLをコピーしました');
-  });
+  const N = 33;
+  const mat = Array.from({ length: N }, () => new Int8Array(N).fill(-1));
+  const isFunc = Array.from({ length: N }, () => new Uint8Array(N));
+  function setMod(r, c, v, fn = true) {
+    if (r < 0 || c < 0 || r >= N || c >= N) return;
+    mat[r][c] = v ? 1 : 0;
+    if (fn) isFunc[r][c] = 1;
+  }
+  function finder(r0, c0) {
+    for (let dr = -1; dr <= 7; dr++) for (let dc = -1; dc <= 7; dc++) {
+      const r = r0 + dr, c = c0 + dc;
+      if (r < 0 || c < 0 || r >= N || c >= N) continue;
+      const on = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6 &&
+        (dr === 0 || dr === 6 || dc === 0 || dc === 6 || (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4));
+      setMod(r, c, on ? 1 : 0, true);
+    }
+  }
+  finder(0, 0); finder(0, N - 7); finder(N - 7, 0);
+  for (let dr = -2; dr <= 2; dr++) for (let dc = -2; dc <= 2; dc++) {
+    const on = Math.abs(dr) === 2 || Math.abs(dc) === 2 || (dr === 0 && dc === 0);
+    setMod(26 + dr, 26 + dc, on ? 1 : 0, true);
+  }
+  for (let i = 8; i < N - 8; i++) {
+    setMod(6, i, i % 2 === 0 ? 1 : 0, true);
+    setMod(i, 6, i % 2 === 0 ? 1 : 0, true);
+  }
+  setMod(N - 8, 8, 1, true);
+  for (let i = 0; i < 9; i++) {
+    if (i !== 6) { isFunc[8][i] = 1; isFunc[i][8] = 1; }
+  }
+  for (let i = 0; i < 8; i++) { isFunc[8][N - 1 - i] = 1; isFunc[N - 1 - i][8] = 1; }
 
-  function enterGuestMode(room) {
-    document.body.dataset.guestMode = '1';
-    const op = document.getElementById('opening');
-    if (op) op.style.display = 'none';
-    document.querySelectorAll('.modal').forEach(m => m.classList.remove('show'));
-    // ゲスト側は設定・戻る・スタンプをすべて非表示
-    ['backTitleBtn', 'battleSettingsBtn', 'stampBtn'].forEach(id => {
-      const el = document.getElementById(id);
-      if (el) el.style.display = 'none';
+  let bi = 0, up = true;
+  for (let c = N - 1; c > 0; c -= 2) {
+    if (c === 6) c--;
+    for (let i = 0; i < N; i++) {
+      const r = up ? (N - 1 - i) : i;
+      for (let dx = 0; dx < 2; dx++) {
+        const cc = c - dx;
+        if (!isFunc[r][cc]) {
+          const bit = bi < allBits.length ? allBits[bi++] : 0;
+          const mask = ((r + cc) % 2 === 0) ? 1 : 0; // mask 0
+          setMod(r, cc, bit ^ mask, false);
+        }
+      }
+    }
+    up = !up;
+  }
+  const fmt = 0b111011111000100; // L (01) + mask 0
+  const fBits = Array.from({ length: 15 }, (_, i) => (fmt >> (14 - i)) & 1);
+  const c1 = [[8,0],[8,1],[8,2],[8,3],[8,4],[8,5],[8,7],[8,8],[7,8],[5,8],[4,8],[3,8],[2,8],[1,8],[0,8]];
+  const c2 = [[32,8],[31,8],[30,8],[29,8],[28,8],[27,8],[26,8],[8,25],[8,26],[8,27],[8,28],[8,29],[8,30],[8,31],[8,32]];
+  fBits.forEach((b, i) => { setMod(c1[i][0], c1[i][1], b, true); setMod(c2[i][0], c2[i][1], b, true); });
+
+  let rects = '';
+  for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+    if (mat[r][c] === 1) rects += `<rect x="${c}" y="${r}" width="1" height="1"/>`;
+  }
+  return `<svg viewBox="-2 -2 ${N + 4} ${N + 4}" width="182" height="182" shape-rendering="crispEdges" aria-label="QR Code"><rect x="-2" y="-2" width="${N + 4}" height="${N + 4}" fill="#fff"/><g fill="#111">${rects}</g></svg>`;
+}
+
+/* ---- Supabase Realtime（broadcast + presence だけ／SDKなし・DBなし） ---- */
+const QR_BASE_URL = 'https://signlinkjp.github.io/iai-game/';
+const QR_CHANNEL_PREFIX = 'iai-duel:';
+const QR_RT = {
+  url: 'https://siivncidktbuyqwsjeqd.supabase.co',
+  key: 'sb_publishable_lrs0ilfAGmibFiiP4DHYaA_Bk7lgzuZ',
+};
+
+function qrSocketUrl() {
+  return QR_RT.url.replace('https://', 'wss://') + '/realtime/v1/websocket?apikey=' +
+    encodeURIComponent(QR_RT.key) + '&vsn=1.0.0';
+}
+
+class IaiNet {
+  constructor({ onStatus, onPresence, onEvent } = {}) {
+    this.onStatus = onStatus; this.onPresence = onPresence; this.onEvent = onEvent;
+    this.ws = null; this.topic = ''; this.joinRef = ''; this.joined = false; this.closed = true;
+    this.ref = 0; this.retry = 0; this.retryTimer = null; this.beatTimer = null;
+    this.presence = {}; this.meta = {};
+    this.id = 'iai' + Math.random().toString(36).slice(2, 9);
+  }
+  open(topic) {
+    this.topic = topic;
+    if (!this.closed) this.close();
+    this.closed = false;
+    this.connect();
+  }
+  connect() {
+    if (this.closed || !this.topic) return;
+    if (this.ws && (this.ws.readyState === 0 || this.ws.readyState === 1)) return;
+    let ws;
+    try { ws = new WebSocket(qrSocketUrl()); }
+    catch (_) { this.retryLater(); return; }
+    this.ws = ws;
+    ws.onopen = () => {
+      if (this.ws !== ws) return;
+      this.retry = 0; this.joined = false;
+      this.join();
+      this.startBeat();
+      this.onStatus && this.onStatus('open');
+    };
+    ws.onmessage = (ev) => { if (this.ws === ws) this.handle(ev.data); };
+    ws.onerror = () => {};
+    ws.onclose = () => {
+      if (this.ws !== ws) return;
+      this.ws = null; this.joined = false; this.stopBeat();
+      if (!this.closed) { this.onStatus && this.onStatus('reconnecting'); this.retryLater(); }
+    };
+  }
+  retryLater() {
+    if (this.closed || this.retryTimer) return;
+    const wait = Math.min(8000, 600 * Math.pow(2, this.retry++));
+    this.retryTimer = setTimeout(() => { this.retryTimer = null; this.connect(); }, wait);
+  }
+  join() {
+    this.joinRef = String(++this.ref);
+    this.send({
+      topic: 'realtime:' + this.topic,
+      event: 'phx_join',
+      payload: {
+        access_token: QR_RT.key,
+        config: {
+          broadcast: { ack: false, self: false },
+          presence: { key: this.id, enabled: true },
+          postgres_changes: [],
+        },
+      },
+      ref: this.joinRef,
+      join_ref: this.joinRef,
     });
-    // 勝利画面も「対戦終了」だけにする
-    const vh = document.getElementById('vicHomeBtn');
-    const vs = document.getElementById('vicStatsBtn');
-    const vst = document.getElementById('vicStampBtn');
-    const vsh = document.getElementById('vicShareBtn');
-    const vr = document.getElementById('vicRetryBtn');
-    [vh, vs, vst, vsh].forEach(el => { if (el) el.style.display = 'none'; });
-    if (vr) {
-      vr.textContent = '対戦終了（閉じる）';
-      vr.addEventListener('click', (e) => {
-        e.stopImmediatePropagation();
-        const ov = document.getElementById('guestEndedOverlay');
-        const sum = document.getElementById('guestFinalSummary');
-        const vt = document.getElementById('vicTitle');
-        if (sum && vt) sum.textContent = `部屋 #${room} ・ ${vt.textContent}`;
-        if (ov) ov.style.display = 'flex';
-      }, { capture: true });
+  }
+  send(msg) {
+    if (!this.ws || this.ws.readyState !== 1) return false;
+    try { this.ws.send(JSON.stringify(msg)); return true; } catch (_) { return false; }
+  }
+  broadcast(event, payload) {
+    if (!this.joined) return false;
+    return this.send({
+      topic: 'realtime:' + this.topic,
+      event: 'broadcast',
+      payload: { type: 'broadcast', event, payload },
+      ref: null,
+      join_ref: this.joinRef,
+    });
+  }
+  track() {
+    if (!this.joined) return false;
+    return this.send({
+      topic: 'realtime:' + this.topic,
+      event: 'presence',
+      payload: { type: 'presence', event: 'track', payload: this.meta || {} },
+      ref: null,
+      join_ref: this.joinRef,
+    });
+  }
+  startBeat() {
+    this.stopBeat();
+    const beat = () => {
+      this.send({ topic: 'phoenix', event: 'heartbeat', payload: {}, ref: 'hb' + (++this.ref) });
+      this.beatTimer = setTimeout(beat, 25000);
+    };
+    this.beatTimer = setTimeout(beat, 25000);
+  }
+  stopBeat() { if (this.beatTimer) clearTimeout(this.beatTimer); this.beatTimer = null; }
+  members() {
+    const out = [];
+    for (const [key, value] of Object.entries(this.presence || {})) {
+      for (const meta of (value && value.metas) || []) out.push(Object.assign({ key }, meta));
     }
-    document.getElementById('startCpuBtn')?.click(); setTimeout(() => { const p2 = document.getElementById('p2Label'); if (p2) p2.textContent = `🔴 ホスト #${room}`; }, 40);
+    return out;
   }
-
-  const qrPrev = document.getElementById('qrGuestPreviewBtn');
-  if (qrPrev) qrPrev.addEventListener('click', () => enterGuestMode(currentQrRoom));
-
-  const params = new URLSearchParams(location.search);
-  if (params.get('guest') === '1') {
-    const room = params.get('room') || currentQrRoom;
-    setTimeout(() => enterGuestMode(room), 30);
+  emitPresence() { this.onPresence && this.onPresence(this.members()); }
+  handle(raw) {
+    let m;
+    try { m = JSON.parse(typeof raw === 'string' ? raw : String(raw)); } catch (_) { return; }
+    if (!m || !m.topic) return;
+    if (m.event === 'phx_reply') {
+      if (m.ref == null || String(m.ref) !== this.joinRef) return;
+      const ok = m.payload && m.payload.status === 'ok';
+      this.joined = ok;
+      if (ok) { this.track(); this.onStatus && this.onStatus('joined'); }
+      else this.onStatus && this.onStatus('error');
+      return;
+    }
+    if (m.event === 'presence_state') { this.presence = m.payload || {}; this.emitPresence(); return; }
+    if (m.event === 'presence_diff') {
+      const diff = m.payload || {};
+      for (const k of Object.keys(diff.leaves || {})) delete this.presence[k];
+      for (const [k, v] of Object.entries(diff.joins || {})) this.presence[k] = v;
+      this.emitPresence();
+      return;
+    }
+    if (m.event === 'broadcast') {
+      const p = m.payload || {};
+      if (p.payload && p.payload.from === this.id) return; // 自分の送信は無視
+      this.onEvent && this.onEvent(p.event, p.payload || {});
+      return;
+    }
+    if (m.event === 'phx_close' || m.event === 'phx_error') {
+      this.joined = false;
+      this.onStatus && this.onStatus('closed');
+    }
   }
+  close() {
+    this.closed = true;
+    this.stopBeat();
+    if (this.retryTimer) clearTimeout(this.retryTimer);
+    this.retryTimer = null;
+    if (this.ws && this.ws.readyState <= 1) { try { this.ws.close(); } catch (_) {} }
+    this.ws = null; this.joined = false; this.presence = {};
+  }
+}
+
+/* ---- セッション ---- */
+const QR = {
+  net: null, role: '', code: '', name: '', peerName: '', peerKey: '',
+  tag: '', seq: 0, judgedSeq: 0, hostRt: null, guestRt: null,
+  matchStarted: false, ended: false, starting: false,
+  joinTimer: null, judgeTimer: null, leaveTimer: null, watch: null,
+};
+
+function qrNewCode(n) {
+  const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let s = '';
+  for (let i = 0; i < (n || 6); i++) s += A[Math.floor(Math.random() * A.length)];
+  return s;
+}
+function qrUrl(code) { return QR_BASE_URL + '?room=' + encodeURIComponent(code || QR.code) + '&guest=1'; }
+function qrSetStatus(txt) { const el = $('qrStatus'); if (el) el.textContent = txt; }
+function qrChip(txt, live) {
+  const el = $('netChip');
+  if (!el) return;
+  if (!txt) { el.classList.remove('show'); return; }
+  el.textContent = txt;
+  el.classList.add('show');
+  el.classList.toggle('live', !!live);
+}
+function qrIsGuest() { return document.body.dataset.guestMode === '1'; }
+
+function qrClearTimers() {
+  ['joinTimer', 'judgeTimer', 'leaveTimer'].forEach(k => { if (QR[k]) { clearTimeout(QR[k]); QR[k] = null; } });
+  if (QR.watch) { QR.watch.disconnect(); QR.watch = null; }
+}
+function qrAutoLeave() {
+  if (!QR.net) return;
+  if (QR.role === 'host' && QR.matchStarted && !QR.ended) qrSend('bye', {});
+  qrShutdown();
+  qrChip('');
+}
+function qrShutdown() {
+  qrClearTimers();
+  if (QR.net) { QR.net.close(); QR.net = null; }
+  QR.matchStarted = false; QR.ended = false; QR.peerKey = ''; QR.peerName = '';
+  QR.seq = 0; QR.judgedSeq = 0; QR.hostRt = null; QR.guestRt = null;
+}
+
+function qrConnect() {
+  if (QR.net) QR.net.close();
+  const net = new IaiNet({
+    onStatus: (st) => {
+      if (st === 'joined') {
+        if (QR.role === 'host') {
+          qrSetStatus(QR.peerKey ? 'ゲストと接続しています…' : '接続しました。相手の参加待ち…');
+        } else {
+          qrChip('🌐 接続しました。ホストの開始を待っています…', true);
+          net.broadcast('hello', { from: net.id, role: 'guest', name: QR.name, tag: QR.tag });
+        }
+      } else if (st === 'reconnecting') {
+        qrChip('🌐 再接続中…');
+        if (QR.role === 'host') qrSetStatus('サーバーに再接続しています…');
+      } else if (st === 'error') {
+        qrChip('🌐 接続エラー（再試行中）');
+        if (QR.role === 'host') qrSetStatus('接続エラー。自動で再試行しています…');
+      }
+    },
+    onPresence: (members) => qrPresence(members),
+    onEvent: (ev, payload) => qrEvent(ev, payload || {}),
+  });
+  net.meta = { role: QR.role, name: QR.name, tag: QR.tag };
+  QR.net = net;
+  net.open(QR_CHANNEL_PREFIX + QR.code);
+}
+
+function qrPresence(members) {
+  if (!QR.net || !QR.code) return;
+  const others = (members || []).filter(m => m && m.key && m.key !== QR.net.id);
+  if (QR.role === 'host') {
+    const guest = others.find(m => m.role === 'guest');
+    if (guest) {
+      if (!QR.matchStarted && !QR.peerKey) {
+        QR.peerKey = guest.key;
+        QR.peerName = guest.name || 'ゲスト';
+        qrHostGuestArrived();
+      }
+    } else if (QR.matchStarted && QR.peerKey && !QR.ended) {
+      qrHostPeerGoneSoon();
+    }
+  } else if (QR.role === 'guest') {
+    const host = others.find(m => m.role === 'host');
+    if (host) {
+      if (!QR.peerKey) {
+        QR.peerKey = host.key;
+        QR.peerName = host.name || 'ホスト';
+        qrGuestHostSeen();
+      }
+    } else if (QR.matchStarted && !QR.ended) {
+      qrGuestHostGoneSoon();
+    }
+  }
+}
+
+function qrSend(event, payload) {
+  if (!QR.net) return false;
+  return QR.net.broadcast(event, Object.assign({ from: QR.net.id, tag: QR.tag }, payload || {}));
+}
+
+function qrHostGuestArrived() {
+  if (QR.role !== 'host' || QR.matchStarted) return;
+  QR.matchStarted = true;
+  if (QR.leaveTimer) { clearTimeout(QR.leaveTimer); QR.leaveTimer = null; }
+  qrSetStatus('ゲストが参加しました！ まもなく対戦開始…');
+  qrSend('welcome', { name: QR.name });
+  setTimeout(() => {
+    if (!QR.matchStarted || QR.ended) return;
+    const modal = $('qrInviteModal');
+    if (modal && !modal.classList.contains('show')) {
+      // The host closed the invite in this short window: do not start behind their back.
+      qrSend('bye', {});
+      qrShutdown();
+      qrChip('');
+      return;
+    }
+    qrSend('start', { name: QR.name });
+    qrBeginLocal('host');
+  }, 800);
+}
+
+function qrBeginLocal(role) {
+  QR.role = role;
+  QR.starting = true;
+  if (role === 'guest') {
+    qrGuestChrome();
+    closeModal('qrInviteModal');
+    const gw = $('guestWait'); if (gw) gw.style.display = 'none';
+    startMatch('qr', { onlineName: QR.peerName || 'ホスト' });
+    qrChip('🌐 オンライン対戦中（vs ' + (QR.peerName || 'ホスト') + '）', true);
+  } else {
+    closeModal('qrInviteModal');
+    startMatch('qr', { onlineName: QR.peerName || 'ゲスト' });
+    qrChip('🌐 オンライン対戦中（ゲスト接続中）', true);
+  }
+  setTimeout(() => { QR.starting = false; }, 60);
+}
+
+/* --- 試合の進行（ホストが合図と判定を持つ） --- */
+function qrAfterCountdown() {
+  if (G.mode !== 'qr') return;
+  startRound();
+}
+
+function qrPlanRound() {
+  if (QR.role !== 'host' || G.mode !== 'qr') return;
+  QR.seq += 1;
+  QR.hostRt = null; QR.guestRt = null;
+  qrSend('next', { seq: QR.seq });
+  const delay = 1500 + Math.random() * 13500;
+  T.set(qrHostCueFire, delay);
+}
+
+function qrHostCueFire() {
+  if (QR.role !== 'host' || G.mode !== 'qr' || G.phase !== 'waiting') return;
+  cue();
+}
+
+function qrHostCueSent() {
+  if (QR.role !== 'host') return;
+  qrSend('cue', { seq: QR.seq });
+  if (QR.judgeTimer) clearTimeout(QR.judgeTimer);
+  QR.judgeTimer = setTimeout(() => { QR.judgeTimer = null; qrHostJudge(true); }, 3900);
+}
+
+function qrLocalTap(rt) {
+  if (QR.role === 'host') { QR.hostRt = rt; qrHostJudge(false); }
+  else qrSend('tap', { seq: QR.seq, rt });
+}
+
+function qrLocalFoul(who) {
+  if (QR.role === 'host') { QR.hostRt = 'FOUL'; qrHostJudge(true); }
+  else qrSend('foul', { seq: QR.seq });
+}
+
+function qrHostJudge(deadline) {
+  if (QR.role !== 'host' || G.mode !== 'qr' || QR.ended) return;
+  if (QR.judgedSeq === QR.seq) return;
+  const h = QR.hostRt, g = QR.guestRt;
+  if (h === 'FOUL' || g === 'FOUL') {
+    QR.judgedSeq = QR.seq;
+    qrResolve(h === 'FOUL' ? 'guest' : 'host', h === 'FOUL' ? 'host' : 'guest');
+    return;
+  }
+  if (h != null && g != null) {
+    QR.judgedSeq = QR.seq;
+    qrResolve(h <= g ? 'host' : 'guest', null);
+    return;
+  }
+  if (!deadline) return;
+  QR.judgedSeq = QR.seq;
+  if (h == null && g == null) { qrHostReplay(); return; }
+  qrResolve(h != null ? 'host' : 'guest', null);
+}
+
+function qrResolve(winner, foulBy) {
+  if (QR.role !== 'host' || G.mode !== 'qr') return;
+  if (QR.judgeTimer) { clearTimeout(QR.judgeTimer); QR.judgeTimer = null; }
+  G.p1Rt = QR.hostRt;
+  G.p2Rt = QR.guestRt;
+  const opts = foulBy ? { foul: true, foulBy: foulBy === 'host' ? 'p1' : 'p2' } : {};
+  resolveRound(winner === 'host' ? 'p1' : 'p2', opts);
+  const last = G.last || {};
+  const end = G.phase === 'finished';
+  qrSend('round', {
+    seq: QR.seq, round: last.round || G.round,
+    hostRt: last.p1Rt, guestRt: last.p2Rt,
+    hostScore: G.p1, guestScore: G.p2,
+    winner, foulBy: foulBy || null, end,
+  });
+  if (end) {
+    QR.ended = true;
+    qrChip('');
+    setTimeout(() => { if (QR.net) { QR.net.close(); QR.net = null; } }, 4000);
+  }
+}
+
+function qrHostReplay() {
+  if (G.mode !== 'qr' || QR.ended) return;
+  const st = $('signalText');
+  st.className = 'signal-text net-wait';
+  st.textContent = S.lang === 'en' ? 'Again…' : '見合い直し…';
+  $('speedBoard').classList.remove('show');
+  T.set(startRound, 1300);
+}
+
+function qrHostPeerGoneSoon() {
+  if (QR.leaveTimer || QR.ended) return;
+  QR.leaveTimer = setTimeout(() => {
+    QR.leaveTimer = null;
+    if (!QR.matchStarted || QR.ended) return;
+    qrEndHost('相手が退出しました');
+  }, 2600);
+}
+
+function qrEndHost(reason) {
+  QR.ended = true;
+  qrClearTimers();
+  qrChip('');
+  if (typeof toast === 'function') toast(reason);
+  if (QR.net) { QR.net.close(); QR.net = null; }
+  setTimeout(() => { T.clear(); G.phase = 'idle'; goTitle(); }, 700);
+}
+
+/* --- ゲスト側 --- */
+function qrGuestCue() {
+  if (QR.role !== 'guest' || G.mode !== 'qr' || QR.ended) return;
+  if (G.phase === 'finished') return;
+  G.phase = 'ready';
+  G.signalAt = performance.now();
+  const st = $('signalText');
+  st.className = 'signal-text strike';
+  st.textContent = t('ready');
+  ['singleSlashBtn', 'p1SlashBtn', 'p2SlashBtn'].forEach(id => $(id).classList.add('armed'));
+  $('singleSlashBtn').classList.remove('locked-out');
+  $('arena').classList.add('armed');
+  if (Audio1.master) Audio1.master.gain.value = 0.9;
+  Audio1.cue(); Vib.cue();
+}
+
+function qrGuestRound(m) {
+  if (QR.role !== 'guest' || QR.ended) return;
+  if (QR.judgedSeq === m.seq) return;
+  QR.judgedSeq = m.seq;
+  T.clear();
+  const p1t = m.guestRt === 'FOUL' ? 'FOUL' : (typeof m.guestRt === 'number' ? m.guestRt : null);
+  const p2t = m.hostRt === 'FOUL' ? 'FOUL' : (typeof m.hostRt === 'number' ? m.hostRt : null);
+  const end = !!m.end;
+  const winnerIsMe = m.winner === 'guest';
+  G.phase = end ? 'finished' : 'resolved';
+  G.p1 = Number(m.guestScore) || 0;
+  G.p2 = Number(m.hostScore) || 0;
+  G.round = end ? (Number(m.round) || G.round) : (Number(m.round) || G.round) + 1;
+  G.last = {
+    winner: winnerIsMe ? 'p1' : 'p2', p1Rt: p1t, p2Rt: p2t,
+    foul: !!m.foulBy, foulBy: m.foulBy === 'guest' ? 'p1' : (m.foulBy === 'host' ? 'p2' : null),
+    rivalName: G.onlineName, round: Number(m.round) || 1, proWinner: null, proTimes: null,
+  };
+  if (typeof p1t === 'number') G.p1Times.push(p1t);
+  if (typeof p2t === 'number') G.p2Times.push(p2t);
+  G.roundLogs.push(G.last);
+  G.winnerName = winnerIsMe ? p1Name() : p2Name();
+
+  ['singleSlashBtn', 'p1SlashBtn', 'p2SlashBtn'].forEach(id => { $(id).classList.remove('armed'); $(id).classList.add('locked-out'); });
+  $('arena').classList.remove('armed');
+
+  if (!m.foulBy) {
+    Audio1.slash();
+    const flash = $('slashFlash');
+    flash.style.transition = 'none'; flash.style.opacity = '0.72';
+    setTimeout(() => { flash.style.transition = 'opacity .18s ease'; flash.style.opacity = '0'; }, 70);
+    const impact = $('impact');
+    impact.classList.remove('hit'); void impact.offsetWidth; impact.classList.add('hit');
+    const arena = $('arena');
+    arena.classList.remove('shake'); void arena.offsetWidth; arena.classList.add('shake');
+    setTimeout(() => arena.classList.remove('shake'), 430);
+  }
+  if (winnerIsMe) {
+    $('samuraiLeft').classList.add('dash-right');
+    $('samuraiRight').classList.add('defeated');
+  } else {
+    $('samuraiRight').classList.add('dash-left');
+    $('samuraiLeft').classList.add('defeated');
+  }
+  renderDots();
+  renderSpeedBoard();
+  renderSignalResult();
+  $('speedBoard').classList.add('show');
+  $('roundLabel').textContent = t('roundN', { n: Math.min(Number(m.round) || 1, 5) });
+
+  if (end) {
+    if (winnerIsMe) { $('samuraiLeft').classList.add('victory'); Audio1.win(); Vib.win(); }
+    else { $('samuraiRight').classList.add('victory'); }
+    const score = G.p1 + ' - ' + G.p2;
+    setTimeout(() => {
+      qrGuestEnded(
+        winnerIsMe ? 'あなたの勝ち！' : 'あなたの負け',
+        winnerIsMe ? '3本先取、見事な居合でした。' : '相手に3本取られました。また挑戦してください。',
+        '部屋 #' + QR.code + ' ・ ' + score + ' ・ ' + (winnerIsMe ? '勝ち' : '負け')
+      );
+    }, 1300);
+  }
+}
+
+function qrGuestEnded(title, note, summary) {
+  QR.ended = true;
+  T.clear();
+  qrChip('');
+  const gw = $('guestWait'); if (gw) gw.style.display = 'none';
+  const ov = $('guestEndedOverlay');
+  if (!ov) return;
+  const tEl = $('guestEndTitle'), nEl = $('guestEndNote'), sEl = $('guestFinalSummary');
+  if (tEl) tEl.textContent = title || '対戦が終了しました';
+  if (nEl) nEl.textContent = note || 'QR招待対戦のセッションは終了しました。';
+  if (sEl) sEl.textContent = summary || '';
+  ov.style.display = 'flex';
+  ['singleSlashBtn', 'p1SlashBtn', 'p2SlashBtn'].forEach(id => $(id).classList.add('locked-out'));
+  if (QR.net) { QR.net.close(); QR.net = null; }
+}
+
+function qrGuestHostSeen() {
+  if (QR.role !== 'guest') return;
+  if (QR.matchStarted) return;
+  qrChip('🌐 ホスト「' + (QR.peerName || 'ホスト') + '」に接続しました', true);
+  const gt = $('guestWaitTitle');
+  if (gt) gt.textContent = 'ホストと接続しました';
+  const gn = $('guestWaitNote');
+  if (gn) gn.textContent = (S.lang === 'en' ? 'The duel starts in a moment.' : 'まもなく対戦が始まります。');
+}
+
+function qrGuestHostGoneSoon() {
+  if (QR.leaveTimer || QR.ended) return;
+  QR.leaveTimer = setTimeout(() => {
+    QR.leaveTimer = null;
+    if (QR.ended) return;
+    qrGuestEnded('接続が切れました', 'ホストが退出しました。この画面からは他の機能へ進めません。');
+  }, 2600);
+}
+
+function qrGuestChrome() {
+  document.body.dataset.guestMode = '1';
+  // Mark the opening as finished, not merely hidden: Audio1.unlock() replays a
+  // not-yet-finished opening on the first tap (line ~1660) and would cover the duel.
+  try { endOpening(); } catch (_) {}
+  const op = $('opening');
+  if (op) op.style.display = 'none';
+  document.querySelectorAll('.modal').forEach(m => m.classList.remove('show'));
+  ['backTitleBtn', 'battleSettingsBtn', 'stampBtn'].forEach(id => { const el = $(id); if (el) el.style.display = 'none'; });
+  const vic = $('victoryOverlay');
+  if (vic) vic.style.display = 'none';
+  const d = $('dualControls');
+  if (d) d.classList.remove('show');
+  const lb = $('lobbyScreen');
+  if (lb) lb.classList.remove('active');
+}
+
+/* --- イベント受信 --- */
+function qrEvent(ev, p) {
+  if (QR.role === 'host') {
+    if (ev === 'tap') {
+      if (p.seq !== QR.seq || QR.hostRt === 'FOUL') return;
+      const rt = Number(p.rt);
+      if (!isFinite(rt) || rt < 1 || rt > 5000) return;
+      QR.guestRt = Math.round(rt);
+      qrHostJudge(false);
+      return;
+    }
+    if (ev === 'foul') {
+      if (p.seq !== QR.seq) return;
+      QR.guestRt = 'FOUL';
+      qrHostJudge(true);
+      return;
+    }
+    if (ev === 'hello') {
+      if (QR.matchStarted) qrSend('welcome', { name: QR.name });
+      else qrHostGuestArrived();
+      return;
+    }
+    if (ev === 'bye') {
+      if (QR.matchStarted && !QR.ended) qrEndHost('相手が退出しました');
+    }
+    return;
+  }
+  if (QR.role !== 'guest') return;
+  if (ev === 'welcome') {
+    QR.peerName = p.name || QR.peerName || 'ホスト';
+    if (!QR.matchStarted) qrGuestHostSeen();
+    return;
+  }
+  if (ev === 'start') {
+    if (QR.matchStarted || QR.ended) return;
+    QR.matchStarted = true;
+    QR.peerName = p.name || QR.peerName || 'ホスト';
+    if (QR.joinTimer) { clearTimeout(QR.joinTimer); QR.joinTimer = null; }
+    qrBeginLocal('guest');
+    return;
+  }
+  if (ev === 'next') {
+    if (!QR.matchStarted || QR.ended) return;
+    QR.seq = Number(p.seq) || QR.seq;
+    if (G.phase === 'countdown' || G.phase === 'idle') return;
+    if (G.phase === 'finished') return;
+    startRound();
+    return;
+  }
+  if (ev === 'cue') {
+    if (!QR.matchStarted || QR.ended) return;
+    QR.seq = Number(p.seq) || QR.seq;
+    qrGuestCue();
+    return;
+  }
+  if (ev === 'round') { qrGuestRound(p); return; }
+  if (ev === 'replay') {
+    if (QR.ended) return;
+    const st = $('signalText');
+    if (st) { st.className = 'signal-text net-wait'; st.textContent = '見合い直し…'; }
+    return;
+  }
+  if (ev === 'bye') {
+    if (!QR.ended) qrGuestEnded('対戦が終了しました', 'ホストが対戦を終了しました。', $('guestFinalSummary') ? $('guestFinalSummary').textContent : '');
+  }
+}
+
+/* --- ホストのモーダル --- */
+function qrResetInvite() {
+  qrShutdown();
+  QR.role = 'host';
+  QR.code = qrNewCode(6);
+  QR.tag = qrNewCode(4);
+  QR.name = p1Name();
+  QR.matchStarted = false; QR.ended = false;
+  renderQrInvite();
+}
+
+function renderQrInvite() {
+  const codeEl = $('qrRoomCode');
+  const wrap = $('qrSvgWrap');
+  const urlEl = $('qrUrlText');
+  const url = qrUrl(QR.code);
+  if (codeEl) codeEl.textContent = QR.code || '------';
+  if (urlEl) urlEl.textContent = url;
+  if (wrap) wrap.innerHTML = makeQrSvg(url);
+}
+
+function qrOpenHostModal() {
+  if (qrIsGuest()) return;
+  if (QR.role === 'host' && QR.net && QR.code && !QR.ended) {
+    renderQrInvite();
+    openModal('qrInviteModal');
+    return;
+  }
+  qrResetInvite();
+  openModal('qrInviteModal');
+  qrSetStatus('相手の参加待ち…（ゲストがQRを読むと自動で始まります）');
+  qrConnect();
+  qrWatchModal();
+}
+
+function qrWatchModal() {
+  const modal = $('qrInviteModal');
+  if (!modal) return;
+  if (QR.watch) QR.watch.disconnect();
+  QR.watch = new MutationObserver(() => {
+    if (modal.classList.contains('show')) return;
+    if (QR.starting || QR.matchStarted) return;
+    if (QR.role === 'host' && QR.net) {
+      // 招待を取り消した：ルームを閉じる（ゲストが待っていても空ルームに残らない）
+      qrShutdown();
+      qrSetStatus('相手の参加待ち…');
+    }
+  });
+  QR.watch.observe(modal, { attributes: true, attributeFilter: ['class'] });
+}
+
+/* --- つなぎ込み --- */
+const qrBtn = $('qrInviteBtn');
+if (qrBtn) qrBtn.addEventListener('click', () => {
+  Audio1.ensure();
+  if (G.mode === 'qr' && G.phase !== 'idle' && !QR.ended) { toast(S.lang === 'en' ? 'A duel is in progress.' : '対戦中です'); return; }
+  qrOpenHostModal();
+});
+
+const qrRefBtn = $('qrRefreshBtn');
+if (qrRefBtn) qrRefBtn.addEventListener('click', () => {
+  if (QR.peerKey) { toast(S.lang === 'en' ? 'A guest already joined.' : 'ゲストが参加済みです'); return; }
+  QR.code = qrNewCode(6);
+  QR.tag = qrNewCode(4);
+  renderQrInvite();
+  qrSetStatus('新しいルームを発行しました。相手の参加待ち…');
+  if (QR.role !== 'host') QR.role = 'host';
+  qrConnect();
+});
+
+const qrCopyBtn = $('qrCopyUrlBtn');
+if (qrCopyBtn) qrCopyBtn.addEventListener('click', () => {
+  const url = qrUrl(QR.code);
+  try {
+    navigator.clipboard.writeText(url);
+    toast('招待URLをコピーしました');
+  } catch (_) { toast(url); }
+});
+
+const qrPrevBtn = $('qrGuestPreviewBtn');
+if (qrPrevBtn) qrPrevBtn.addEventListener('click', () => {
+  const url = qrUrl(QR.code);
+  const w = window.open(url, '_blank');
+  if (!w) toast('ポップアップがブロックされました。URLをコピーして開いてください');
+});
+
+/* --- ゲストとして起動（?room=XXXX&guest=1） --- */
+function qrGuestEnter(room) {
+  QR.role = 'guest';
+  QR.code = room || '';
+  QR.tag = qrNewCode(4);
+  QR.name = p1Name();
+  qrGuestChrome();
+  $('titleScreen').classList.remove('active');
+  $('lobbyScreen').classList.remove('active');
+  const gw = $('guestWait');
+  if (gw) gw.style.display = 'flex';
+  const gc = $('guestWaitCode'); if (gc) gc.textContent = QR.code || '----';
+  const gt = $('guestWaitTitle'); if (gt) gt.textContent = S.lang === 'en' ? 'Connecting to the host…' : 'ホストに接続中…';
+  const gn = $('guestWaitNote'); if (gn) gn.textContent = S.lang === 'en' ? 'Joining the room in this QR code. Please wait.' : 'QRコードのルームに接続しています。そのままお待ちください。';
+  qrChip('');
+  if (!QR.code) {
+    qrGuestEnded('ルームが指定されていません', 'QRコードのURLをそのまま開いてください。');
+    return;
+  }
+  qrConnect();
+  QR.joinTimer = setTimeout(() => {
+    if (QR.matchStarted || QR.ended) return;
+    if (QR.peerKey) {
+      qrGuestEnded('対戦が始まりません', 'ホストは接続していますが、対戦が開始されませんでした。ホスト側でQRコードを出し直してください。');
+    } else {
+      qrGuestEnded('ホストが見つかりません', 'このルームのホストがまだ接続していません。新しいQRコードを読み込んでください。');
+    }
+  }, 40000);
+}
+
+const qrParams = new URLSearchParams(location.search);
+if (qrParams.get('guest') === '1') {
+  const room = String(qrParams.get('room') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
+  setTimeout(() => qrGuestEnter(room), 30);
+}
+
+/* ===================== 筆文字バナー（IAI ロゴと同じ筆致） ===================== */
+const BRUSH_KEYS = ['3', '2', '1', 'kessen', 'miai', 'kiru', 'ippon'];
+function updateSignalBrush() {
+  const banner = $('signalBanner'), img = $('signalBrush'), st = $('signalText');
+  if (!banner || !img || !st) return;
+  let key = '';
+  if (!st.classList.contains('foul')) {
+    if (st.classList.contains('strike')) key = 'kiru';
+    else if (st.classList.contains('point')) key = 'ippon';
+    else if (st.classList.contains('cd-kessen')) key = 'kessen';
+    else if (st.classList.contains('cd-3')) key = '3';
+    else if (st.classList.contains('cd-2')) key = '2';
+    else if (st.classList.contains('cd-1')) key = '1';
+    else if ((st.textContent || '').trim() === '見合い…') key = 'miai';
+  }
+  if (S.lang !== 'ja' || !key) {
+    banner.removeAttribute('data-brush');
+    img.removeAttribute('src');
+    img.hidden = true;
+    return;
+  }
+  if (banner.getAttribute('data-brush') !== key) {
+    banner.setAttribute('data-brush', key);
+    img.src = 'assets/brush/' + key + '.webp';
+    img.hidden = false;
+    img.classList.remove('pop');
+    void img.offsetWidth;
+    img.classList.add('pop');
+  }
+}
+if (S.lang === 'ja') BRUSH_KEYS.forEach(k => { const pre = new Image(); pre.src = 'assets/brush/' + k + '.webp'; });
+const signalEl = $('signalText');
+if (signalEl) {
+  new MutationObserver(updateSignalBrush).observe(signalEl, {
+    attributes: true, attributeFilter: ['class'], childList: true, characterData: true, subtree: true,
+  });
+}
+updateSignalBrush();
 })();
+
+
 
 </script>
 </body>

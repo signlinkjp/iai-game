@@ -15,7 +15,7 @@ IAI!!（以下「本アプリ」）は、T-maks Games が提供する居合の�
 
 ### 通信と広告
 
-本バージョンは、外部のサーバーと通信しません。オンライン対戦ロビーとQRコード招待は、画面の流れを体験するためのもので、実際の通信は行わず、相手はすべて模擬プレイヤーです。広告・アクセス解析・トラッキングのSDKも入っていません。
+CPU戦・1台2人戦・4人一斉早抜きは端末内だけで動作し、外部と通信しません。QRコード招待対戦では、対戦の進行に必要なルームID・キャラクター名（任意）・反応タイム・勝敗だけを、対戦用のリアルタイムサーバー（Supabase Realtime）へ一時的に送ります。サーバーに履歴は保存せず、氏名・メールアドレス・電話番号・連絡先・位置情報は送りません。オンライン対戦ロビー（試作）は通信せず模擬相手です。広告・アクセス解析・トラッキングのSDKも入っていません。
 
 ### 購入について
 
@@ -37,7 +37,7 @@ Reaction times, best and average times, win rate, streaks, rank, match history, 
 
 ### Network and advertising
 
-This version does not contact any server. The online lobby and QR invite exist to show the flow of a duel: no networking takes place and every opponent is simulated. The App contains no advertising, analytics or tracking SDKs.
+CPU, one-device 2P and the 4-player rush run entirely on the device and contact no server. In a QR-invite duel, only the room ID, character name (optional), reaction times and the result needed to run the match are sent to a realtime match server (Supabase Realtime). Nothing is stored on the server, and real names, email addresses, phone numbers, contacts and location are never sent. The online lobby (prototype) does not network and its opponent is simulated. The App contains no advertising, analytics or tracking SDKs.
 
 ### Purchases
 
@@ -53,6 +53,6 @@ For anything about the App or this policy, write to t.maks.ts@gmail.com.
 
 - アプリ表示名: **IAI!!**（Bundle ID `jp.signlink.Iai` は変更しない）
 - プライバシー: **データを収集しません**（App のプライバシー → 「データを収集しない」）
-- ネットワーク: なし（オフライン専用。オンライン導線は模擬）
+- ネットワーク: QR招待対戦のみ（Supabase Realtime / broadcast・presenceのみ、保存なし）。CPU・2人戦・4人一斉はオフライン
 - 課金: 非消耗型1点 `jp.signlink.Iai.pro`（表示名 `IAI!! PRO`、¥300）
 - アプリ内にプライバシーポリシー全文を表示（タイトル → プライバシー）
