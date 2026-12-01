@@ -3,17 +3,19 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "IAI!! — 居合早抜きバトル（Capacitor iOS）",
+  "description": "IAI!! — 居合早抜きバトル（Capacitor 8 iOS / Android）",
   "license": "UNLICENSED",
   "scripts": {
     "test": "node --test tests/basic.test.mjs",
     "www": "node tools/make-www.mjs",
-    "ios:sync": "cap sync ios"
+    "ios:sync": "cap sync ios",
+    "android:sync": "node tools/make-www.mjs && npx cap sync android"
   },
   "engines": {
     "node": ">=22.0.0"
   },
   "dependencies": {
+    "@capacitor/android": "8.6.2",
     "@capacitor/core": "8.6.2",
     "@capacitor/haptics": "8.0.0",
     "@capacitor/ios": "8.6.2"
