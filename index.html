@@ -984,7 +984,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
       <div class="vic-title" id="vicTitle">蒼侍の勝利！</div>
       <div class="vic-comment" id="vicComment"></div>
       <div class="vic-rank" id="vicRank"></div>
-      <div class="vic-stats" id="vicStats"></div><div id="voiceCheckStatus" role="status" style="font-size:var(--t12);overflow-wrap:anywhere"></div><button class="vic-btn secondary" id="vicVoiceBtn" data-i18n="voiceReplay">🔊 勝利ボイスを再生</button>
+      <div class="vic-stats" id="vicStats"></div>
       <div class="vic-actions" style="margin-bottom:8px;">
         <button class="vic-btn secondary" id="vicStampBtn" data-i18n="vicStamp">💬 スタンプ</button>
         <button class="vic-btn secondary" id="vicShareBtn" data-i18n="bShare">📣 シェア</button>
@@ -2611,7 +2611,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     async play(fighter, preview = false) {
       this.stop();
       const ticket = this.generation;
-      const status = $(preview && $('wardrobeModal').classList.contains('show') ? 'wardrobeVoiceStatus' : 'voiceCheckStatus');
+      const status = preview && $('wardrobeModal').classList.contains('show') ? $('wardrobeVoiceStatus') : null;
       if (!S.se || document.hidden || (!preview && !G.celebrating)) return;
       const idx = this.pickVariant(fighter);
       const key = fighter + '-' + (idx + 1);
@@ -2686,7 +2686,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     Audio1.stopBgm(); Audio1.win(0.055);
     const fighter = d.dataset.fighter;
     const effect=(fn,ms)=>T.set(()=>{if(seq===danceSerial&&G.celebrating&&!document.hidden)fn();},ms);
-    $('voiceCheckStatus').textContent='';
+    if($('voiceCheckStatus'))$('voiceCheckStatus').textContent='';
     Voice1.play(fighter);
     if(fighter==='ninja'){effect(()=>Audio1.swish(),650);effect(()=>Audio1.slash(),1290);}
     else if(fighter==='kunoichi'){effect(()=>Audio1.swish(),1250);effect(()=>Audio1.shing(),2580);}
@@ -2703,7 +2703,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
   }
   $('danceSkip').addEventListener('click',finishVictoryDance);
   $('voiceTestBtn').addEventListener('click',()=>{Audio1.unlock();Voice1.preview(readWardrobe().fighter);});
-  $('vicVoiceBtn').addEventListener('click',()=>{Audio1.unlock();Voice1.preview($('victoryDance').dataset.fighter||'samurai');});
+  if($('vicVoiceBtn'))$('vicVoiceBtn').addEventListener('click',()=>{Audio1.unlock();Voice1.preview($('victoryDance').dataset.fighter||'samurai');});
   for(const id of ['vicHomeBtn','vicRetryBtn'])$(id).addEventListener('click',()=>Voice1.stop(),true);
   $('proPurchaseBtn').addEventListener('click',()=>proAction('purchase'));
   $('proRestoreBtn').addEventListener('click',()=>proAction('restore'));
