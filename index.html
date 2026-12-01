@@ -213,7 +213,7 @@
     transition:transform .14s cubic-bezier(.2,.9,.3,1.2);}
   .samurai-wrap .figure{width:min(45vw,158px);transition:filter .2s ease;}
   .samurai-wrap .figure img{width:100%;height:auto;max-height:196px;object-fit:contain;display:block;animation:bob 3.2s ease-in-out infinite;filter:drop-shadow(0 10px 16px rgba(0,0,0,.62));}
-  .samurai-wrap.right .figure{transform:none;}
+  .samurai-wrap .figure{transform:scaleX(var(--battle-facing,1));}
   @keyframes bob{0%,100%{transform:translateY(0);}50%{transform:translateY(-4px);}}
   .aura{position:absolute;bottom:10px;left:50%;width:150px;height:150px;margin-left:-75px;border-radius:50%;
     background:radial-gradient(circle,rgba(255,209,102,.55),rgba(255,170,60,0) 68%);opacity:0;
@@ -455,7 +455,7 @@
   /* Visual refresh only: twilight shrine / lacquer / brushed gold. */
   :root{--navy:#10182d;--indigo:#233d63;--crimson:#9d2338;--gold:#f5cc79;--gold2:#bf873a;--cream:#fff7e7;--panel:rgba(13,19,32,.94);--line:rgba(231,192,113,.27);}
   html,body{background:#0a101d;}
-  #app{background:linear-gradient(180deg,rgba(8,13,27,.30),rgba(9,14,25,.14) 46%,rgba(8,13,25,.72)),url('assets/bg-shrine.webp') center/cover no-repeat;box-shadow:0 0 45px #000;}
+  #app{background:linear-gradient(180deg,rgba(8,13,27,.30),rgba(9,14,25,.14) 46%,rgba(8,13,25,.72)),var(--match-scene,url('assets/bg-shrine.webp')) center/cover no-repeat;box-shadow:0 0 45px #000;}
   .title-wrap{background:linear-gradient(155deg,rgba(17,25,43,.93),rgba(10,16,30,.95));border:1px solid #b38b4f;border-radius:16px;box-shadow:0 18px 40px #05071099,inset 0 0 0 3px #ba94531c;}
   .home-logo .home-word{font-family:Georgia,'Times New Roman',serif;letter-spacing:5px;background:linear-gradient(180deg,#fff9e2,#edc778 54%,#a76a30);-webkit-background-clip:text;background-clip:text;color:transparent;}
   .badge{background:#c79b451c;border-color:#b99558;color:#f9df9e;}
@@ -481,6 +481,100 @@
   .topbar .brand,.footer{text-shadow:0 2px 5px #000,0 0 10px #000;}
   button:focus-visible{outline:2px solid #fff2bc;outline-offset:2px;}
 
+/* Accessibility: maintain touch targets and let content wrap/scroll. */
+  .screen{overflow-x:hidden;}
+  .title-wrap{margin:0;padding:14px 12px;flex:none;}
+  .subtitle,.mode-desc,.hint,.note,.howto-item,.pol,.footer{overflow-wrap:anywhere;line-height:1.55;}
+  .cpu-diff{flex-wrap:wrap;}
+  .diff-pill{white-space:normal;overflow:visible;text-overflow:clip;min-height:44px;flex:1 1 28%;}
+  .diff-pill[data-locked="true"]{border-color:#d5b36b;color:#ffe1a8;}
+  .mode-btn,.online-btn,.link-btn,.vic-btn,.btn{overflow-wrap:anywhere;white-space:normal;min-height:44px;}
+  .mode-title,.mode-desc{text-align:left;}
+  .srow{flex-wrap:wrap;align-items:flex-start;}
+  .srow>div:first-child{flex:1 1 120px;min-width:0;}
+  .seg{flex-wrap:wrap;max-width:100%;}
+  .seg button{white-space:normal;min-height:44px;overflow-wrap:anywhere;}
+  #segLang{width:100%;min-width:0;}
+  #languageSelect{width:100%;min-height:48px;font:inherit;font-size:var(--t13);color:#fff;background:#19243a;border:1px solid #b28c56;border-radius:9px;padding:9px 12px;}
+  .sheet-body{min-height:0;overflow-x:hidden;}
+  .sheet-head h2,.fighter-name,.speed-who{white-space:normal;overflow-wrap:anywhere;text-overflow:clip;}
+  .pro-cols,.vic-actions{flex-wrap:wrap;}
+  .pro-col{min-width:min(100%,140px);}
+  .vic-btn{min-width:min(100%,110px);}
+  #victoryOverlay{justify-content:flex-start;}
+  .vic-box{margin:auto 0;flex:none;}
+  .dual-controls .slash-btn{min-width:0;width:0;letter-spacing:0;min-height:64px;height:auto;padding:10px 4px;overflow-wrap:anywhere;}
+  .arena{min-height:190px;}
+  .signal-text{max-width:100%;overflow-wrap:anywhere;font-size:clamp(18px,var(--t24),38px);}
+  .signal-text.strike{font-size:clamp(26px,var(--t46),58px);padding:8px 14px;}
+  .speed-board,.controls,.hud-top{flex-shrink:0;}
+  @media(max-width:360px){.pro-cols{flex-direction:column;}.title-wrap{padding:12px 9px;}.screen{padding-left:9px;padding-right:9px;}}
+/* PRO wardrobe and victory action */
+  #wardrobeBtn{width:100%;margin-top:9px;}
+  .wardrobe-preview{display:grid;place-items:center;background:radial-gradient(ellipse at center,#3e4559,#101828 70%);border:1px solid #b28c5688;border-radius:14px;padding:10px;min-height:150px;}
+  .wardrobe-preview img{width:min(64vw,200px);height:185px;object-fit:contain;filter:drop-shadow(0 8px 10px #0008);}
+  #wardrobeName{font-size:var(--t15);font-weight:900;color:#ffe1a8;text-align:center;overflow-wrap:anywhere;}
+  .wardrobe-fields{display:grid;gap:10px;}
+  .wardrobe-fields label{font-size:var(--t12);font-weight:800;display:grid;gap:5px;}
+  .wardrobe-fields select,.wardrobe-fields input{width:100%;min-width:0;min-height:46px;padding:10px;border:1px solid #b28c5688;border-radius:9px;background:#19243a;color:white;font:inherit;font-size:var(--t13);user-select:text;-webkit-user-select:text;}
+  #wardrobeSave:disabled{opacity:.45;}
+  .wardrobe-status{font-size:var(--t11);line-height:1.55;overflow-wrap:anywhere;}
+  .arena.celebrate .samurai-wrap.victory .figure{animation:victoryAction 3.35s .35s both;transform-origin:50% 80%;filter:drop-shadow(0 0 20px #ffd37a);}
+  .arena.celebrate .samurai-wrap.victory img{animation:none;}
+  @keyframes victoryAction{0%{transform:scale(1) rotate(0)}15%{transform:translateY(-12px) scale(1.05) rotate(-8deg)}34%{transform:translateY(0) scale(1.14) rotate(5deg)}50%{transform:translateY(-20px) scale(1.19) rotate(-4deg)}66%{transform:translateY(0) scale(1.1) rotate(0)}100%{transform:translateY(-4px) scale(1.08)}}
+  #victoryFx{position:absolute;inset:0;pointer-events:none;z-index:7;overflow:hidden;display:none;}
+  .arena.celebrate #victoryFx{display:block;background:radial-gradient(ellipse at 50% 75%,#ffd98455,transparent 65%);animation:victoryGlow 3.8s both;}
+  #victoryFx i{position:absolute;top:-10%;left:var(--x);width:10px;height:6px;background:linear-gradient(120deg,#fff2c3,#f3a0b6);border-radius:80% 10% 80% 20%;animation:victoryPetal var(--dur) var(--delay) linear both;}
+  @keyframes victoryPetal{from{transform:translate(0,-5px) rotate(0);opacity:0}15%{opacity:1}85%{opacity:1}to{transform:translate(var(--drift),420px) rotate(560deg);opacity:0}}
+  @keyframes victoryGlow{0%,100%{opacity:0}15%,78%{opacity:1}}
+  @media(prefers-reduced-motion:reduce){.arena.celebrate .samurai-wrap.victory .figure{animation:none;}#victoryFx i{animation:none;display:none;}}
+/* Standalone cinematic, not an overlay of the match HUD. */
+  #victoryDance{position:absolute;inset:0;z-index:55;display:none;isolation:isolate;overflow:hidden;background:#111522;color:#fff;text-align:center;}
+  #victoryDance.show{display:block;animation:danceIn .3s ease both;}
+  .dance-camera{position:absolute;inset:-6%;background:linear-gradient(180deg,#0d132866,#10132322 55%,#100a0de6),var(--match-scene,url('assets/bg-shrine.webp')) center/cover no-repeat;animation:danceCamera 5.4s ease-in-out both;}
+  .dance-vignette{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 48%,transparent 30%,#090a13b0 95%);}
+  .dance-label{position:absolute;top:calc(env(safe-area-inset-top,0px) + 22px);left:12px;right:12px;z-index:4;font-size:var(--t21);font-weight:900;text-shadow:0 3px 14px #000;overflow-wrap:anywhere;animation:danceTitleIn .7s both;}
+  .dance-platform{position:absolute;left:5%;right:5%;bottom:19%;height:15%;border-radius:50%;background:radial-gradient(ellipse,#f8d79066,transparent 68%);animation:danceGround 5.4s both;}
+  .dance-actor{position:absolute;inset:17% 4% 17%;display:flex;align-items:center;justify-content:center;z-index:3;animation:danceBody 5.4s cubic-bezier(.4,0,.2,1) both;transform-origin:50% 88%;}
+  .dance-actor img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 14px 12px #0009) drop-shadow(0 0 12px #f5d79550);transform:scaleX(var(--dance-facing,1));}
+  .dance-trail{position:absolute;z-index:5;left:4%;right:4%;top:45%;height:9%;border-radius:50%;border-top:4px solid #fff6cc;box-shadow:0 -5px 14px #ffd48e;opacity:0;pointer-events:none;}
+  .trail-a{animation:danceTrail 1s 1.05s both;--arc:-29deg;}
+  .trail-b{animation:danceTrail 1s 2.8s both;--arc:24deg;}
+  .dance-petals{position:absolute;inset:0;z-index:2;overflow:hidden;pointer-events:none;}
+  .dance-petals i{position:absolute;left:var(--x);top:-7%;width:13px;height:8px;background:linear-gradient(120deg,#fff1d2,#e6a1b7);border-radius:80% 10% 80% 20%;animation:dancePetal var(--dur) var(--delay) linear both;}
+  .dance-seal{position:absolute;z-index:5;left:12px;right:12px;bottom:15%;font-size:var(--t24);font-weight:900;color:#ffe4a2;text-shadow:0 3px 15px #000;animation:danceSeal 1.6s 3.6s both;}
+  .dance-bottom{position:absolute;z-index:6;left:14px;right:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);display:flex;align-items:center;gap:12px;}
+  .dance-bottom .btn{width:auto;min-width:98px;padding:10px 15px;background:#101827e6;border:1px solid #e4c98c88;}
+  .dance-progress{height:4px;flex:1;background:#ffffff30;border-radius:4px;overflow:hidden;}
+  .dance-progress i{display:block;height:100%;background:#ffda87;transform-origin:left;animation:danceProgress 5.4s linear both;}
+  @keyframes danceIn{from{opacity:0}to{opacity:1}}
+  @keyframes danceCamera{0%{transform:scale(1.16) translateX(-2%)}35%{transform:scale(1.04)}70%{transform:scale(1.11) translateX(2%)}100%{transform:scale(1.18)}}
+  @keyframes danceTitleIn{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:none}}
+  @keyframes danceBody{0%{transform:translate(-8%,8%) scale(.88) rotate(-5deg);opacity:0}9%{opacity:1}18%{transform:translate(-4%,0) scale(.99) rotate(-6deg)}32%{transform:translate(5%,-5%) scale(1.07) rotate(8deg)}44%{transform:translate(2%,1%) scale(.98) rotate(0)}55%{transform:translate(-7%,-8%) scale(1.06) rotate(-10deg)}69%{transform:translate(5%,-2%) scale(1.12) rotate(8deg)}83%{transform:translate(0,1%) scale(.99) rotate(-3deg)}100%{transform:translate(0,-1%) scale(1.07) rotate(0)}}
+  @keyframes danceTrail{0%{transform:rotate(var(--arc)) scaleX(.2);opacity:0}28%{opacity:.9;transform:rotate(var(--arc)) scaleX(1)}100%{opacity:0;transform:rotate(var(--arc)) scaleX(1.2)}}
+  @keyframes dancePetal{from{transform:translate(0,0) rotate(0);opacity:0}15%{opacity:.85}80%{opacity:.8}to{transform:translate(var(--drift),105dvh) rotate(540deg);opacity:0}}
+  @keyframes danceGround{0%,100%{opacity:.35;transform:scale(.9)}45%{opacity:1;transform:scale(1.08)}}
+  @keyframes danceSeal{0%{opacity:0;transform:translateY(12px) scale(.85)}40%,100%{opacity:1;transform:none}}
+  @keyframes danceProgress{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+  @media(prefers-reduced-motion:reduce){#victoryDance.show,.dance-camera,.dance-actor,.dance-label,.dance-seal,.dance-platform{animation:none;transform:none;opacity:1}.dance-trail,.dance-petals{display:none}}
+
+  #victoryDance .dance-actor{animation:approach 5.4s ease-out both}
+  #victoryDance[data-fighter=ninja] .dance-actor{animation-name:shadowLeap}
+  #victoryDance[data-fighter=kunoichi] .dance-actor{animation-name:petalLeap}
+  #victoryDance[data-fighter=warlord] .dance-actor{animation-name:heavyStep}
+  #victoryDance[data-fighter=jester] .dance-actor{animation-name:comicHop}
+  #victoryDance[data-fighter=lord] .dance-actor{animation-name:fanGlide}
+  #victoryDance:is([data-fighter=lord],[data-fighter=jester]) .dance-trail{display:none}
+  @keyframes approach{0%,14%{transform:translateX(-5%)}26%{transform:translateX(-8%)}31%{transform:translateX(7%)}70%,100%{transform:translateX(0)}}
+  @keyframes shadowLeap{0%,14%{transform:translate(-9%,3%)}21%{transform:translate(-4%,-9%)}27%{transform:translate(12%,-4%)}41%{transform:translate(4%,3%)}66%,100%{transform:none}}
+  @keyframes petalLeap{12%{transform:translate(-4%,0)}28%{transform:translate(0,-9%) rotate(5deg)}44%{transform:translate(4%,-4%) rotate(-4deg)}56%,100%{transform:none}}
+  @keyframes heavyStep{20%{transform:translate(-4%,1%)}34%{transform:translate(-3%,-2%)}39%{transform:translate(5%,4%)}63%,100%{transform:none}}
+  @keyframes fanGlide{0%{transform:translateX(-7%)}48%{transform:translateX(3%)}80%,100%{transform:none}}
+  @keyframes comicHop{12%{transform:rotate(-5deg)}23%{transform:translateY(-5%) rotate(7deg)}34%{transform:rotate(-7deg)}45%{transform:translateY(-8%)}62%,100%{transform:none}}
+  @media(prefers-reduced-motion:reduce){#victoryDance[data-fighter] .dance-actor{animation:none}}
+
+  .home-logo{display:flex;width:100%;justify-content:center;margin:0 auto 3px;min-width:0;}
+  .home-brush-logo{display:block;width:min(100%,300px);height:auto;object-fit:contain;filter:drop-shadow(0 3px 5px #0008);}
 </style>
 </head>
 <body>
@@ -528,7 +622,7 @@
   </div>
 
   <!-- ===================== タイトル ===================== -->
-  <section id="titleScreen" class="screen active">
+  <section id="titleScreen" class="screen active"><div id="trialNotice" data-i18n="trialLabel" hidden style="font-weight:800;text-align:center;color:#ffe2a0;background:#172238;border:1px solid #c9a66b;border-radius:9px;padding:8px;flex:none;overflow-wrap:anywhere"></div>
     <div class="topbar">
       <div class="brand">⚔️ IAI!!</div>
       <button class="icon-btn" id="settingsBtn" aria-label="設定">⚙️</button>
@@ -538,33 +632,15 @@
 
     <div class="title-wrap">
       <div class="badge" data-i18n="badge">居合早抜きバトル · Samurai Quick Draw</div>
-      <h1 class="home-logo" aria-label="IAI!!">
-        <span class="home-word">IAI</span>
-        <span class="home-swords" aria-hidden="true">
-          <svg class="sk1" viewBox="0 0 240 34" aria-hidden="true">
-            <path d="M26 17 C 80 8, 150 6, 226 10 L 236 15 L 226 19 C 150 22, 80 24, 26 20 Z" fill="#e8eff7"/>
-            <path d="M30 17 C 90 10, 160 9, 228 12" stroke="#fff" stroke-width="2.4" fill="none" opacity=".95"/>
-            <rect x="19" y="5" width="8" height="24" rx="3" fill="#ffb703"/>
-            <rect x="0" y="10" width="21" height="14" rx="5" fill="#2a1a12"/>
-            <path d="M4 14h14M4 18h14M4 22h14" stroke="#c9a06a" stroke-width="1.5" opacity=".9"/>
-          </svg>
-          <svg class="sk2" viewBox="0 0 240 34" aria-hidden="true">
-            <path d="M26 17 C 80 8, 150 6, 226 10 L 236 15 L 226 19 C 150 22, 80 24, 26 20 Z" fill="#e8eff7"/>
-            <path d="M30 17 C 90 10, 160 9, 228 12" stroke="#fff" stroke-width="2.4" fill="none" opacity=".95"/>
-            <rect x="19" y="5" width="8" height="24" rx="3" fill="#ffb703"/>
-            <rect x="0" y="10" width="21" height="14" rx="5" fill="#2a1a12"/>
-            <path d="M4 14h14M4 18h14M4 22h14" stroke="#c9a06a" stroke-width="1.5" opacity=".9"/>
-          </svg>
-        </span>
-      </h1>
+      <h1 class="home-logo" aria-label="IAI!!"><img class="home-brush-logo" src="assets/title-brush.webp" alt="IAI!!" width="1086" height="362"></h1>
       <div class="title-sub" data-i18n="gameSub">居合早抜きバトル ／ Samurai Quick Draw</div>
       <div><span class="rank-chip" id="titleRankChip">🥋 見習い浪人</span></div>
       <div class="mini-stats" id="titleMiniStats"></div>
       <p class="subtitle" data-i18n-html="subtitle" style="margin-top:10px;">夕暮れの竹林で見合い、沈黙（1.5〜15秒）の後の合図で抜刀！<br>反応速度（0.xxx秒）を競う <strong>3本先取</strong> 真剣勝負</p>
 
       <div class="cpu-diff" aria-label="CPU level">
-        <button class="diff-pill" data-diff="easy" data-i18n="diffEasy">CPU 初級</button>
-        <button class="diff-pill active" data-diff="normal" data-i18n="diffNormal">CPU 中級</button>
+        <button class="diff-pill active" data-diff="easy" data-i18n="diffEasy">CPU 初級</button>
+        <button class="diff-pill" data-diff="normal" data-i18n="diffNormal">CPU 中級</button>
         <button class="diff-pill" data-diff="master" data-i18n="diffMaster">CPU 達人</button>
       </div>
 
@@ -595,6 +671,7 @@
       <button class="online-btn" id="qrInviteBtn" style="border-style:solid;border-color:rgba(255,204,77,.45);background:linear-gradient(135deg,rgba(255,154,60,.16),rgba(56,189,248,.12));margin-bottom:8px;"><span>📱</span><span data-i18n="bQrInvite">QRコード招待対戦（相手はWebで参加）</span></button>
       <button class="online-btn" id="onlineBtn"><span>🌐</span><span data-i18n="bOnline">オンライン対戦（試作ロビー）</span></button>
 
+      <button class="btn ghost" id="wardrobeBtn" data-i18n="wardrobeTitle">👑 PRO キャラクター・名前設定</button>
       <div class="link-row">
         <button class="link-btn" id="statsBtn" data-i18n="bStats">📊 戦績・ランキング</button>
         <button class="link-btn" id="titleShareBtn" data-i18n="bShare">📣 シェア</button>
@@ -644,12 +721,13 @@
         <div class="samurai-wrap right" id="samuraiRight">
           <div class="aura"></div>
           <div class="figure">
-            <img src="assets/samurai-red.webp" alt="紅侍" />
+            <img src="assets/fighters/samurai/red-0.webp" alt="紅侍" />
           
           </div>
         </div>
       </div>
 
+      <div id="victoryFx" aria-hidden="true"></div>
       <div id="impact"><div class="line"></div></div>
       <div class="shobu-banner" id="shobuBanner">勝負あり！！</div>
 
@@ -783,13 +861,24 @@
   </section>
 
   <!-- ===================== 勝利 ===================== -->
+  <section id="victoryDance" aria-hidden="true" aria-labelledby="danceWinner">
+    <div class="dance-camera" aria-hidden="true"></div>
+    <div class="dance-vignette" aria-hidden="true"></div>
+    <div class="dance-label" id="danceWinner"></div>
+    <div class="dance-platform" aria-hidden="true"></div>
+    <div class="dance-petals" id="dancePetals" aria-hidden="true"></div>
+    <div class="dance-actor"><img id="danceSprite" src="assets/samurai-blue.webp" alt=""></div>
+    <div class="dance-trail trail-a" aria-hidden="true"></div><div class="dance-trail trail-b" aria-hidden="true"></div>
+    <div class="dance-seal" data-i18n="danceTitle">勝利の演舞</div>
+    <div class="dance-bottom"><div class="dance-progress" aria-hidden="true"><i></i></div><button id="danceSkip" class="btn ghost" data-i18n="opSkip">スキップ</button></div>
+  </section>
   <div id="victoryOverlay">
     <div class="vic-box">
       <div class="badge" data-i18n="vicBadge">🏆 三本先取 決着</div>
       <div class="vic-title" id="vicTitle">蒼侍の勝利！</div>
       <div class="vic-comment" id="vicComment"></div>
       <div class="vic-rank" id="vicRank"></div>
-      <div class="vic-stats" id="vicStats"></div>
+      <div class="vic-stats" id="vicStats"></div><div id="voiceCheckStatus" role="status" style="font-size:var(--t12);overflow-wrap:anywhere"></div><button class="vic-btn secondary" id="vicVoiceBtn" data-i18n="voiceReplay">🔊 勝利ボイスを再生</button>
       <div class="vic-actions" style="margin-bottom:8px;">
         <button class="vic-btn secondary" id="vicStampBtn" data-i18n="vicStamp">💬 スタンプ</button>
         <button class="vic-btn secondary" id="vicShareBtn" data-i18n="bShare">📣 シェア</button>
@@ -810,7 +899,7 @@
       <div class="sheet-head"><button class="back-arrow" data-close="settingsModal"><span aria-hidden="true">←</span><span data-i18n="back">戻る</span></button><h2 data-i18n="settingsTitle">⚙️ 設定</h2><button class="x" data-close="settingsModal">✕</button></div>
       <div class="sheet-body">
         <div>
-          <div class="group-t" data-i18n="gSound">サウンド</div>
+          <div class="group-t" data-i18n="gSound">サウンド</div><div id="voicevoxCredits" class="note" style="margin-top:10px;overflow-wrap:anywhere">VOICEVOX:玄野武宏 / VOICEVOX:雀松朱司 / VOICEVOX:四国めたん / VOICEVOX:剣崎雌雄 / VOICEVOX:麒ヶ島宗麟 / VOICEVOX:白上虎太郎</div>
           <div class="srow"><div><div class="lab" data-i18n="optSe">効果音（SE）</div><div class="hint" data-i18n="optSeHint">抜刀・合図・勝利の音</div></div>
             <div class="seg" id="segSe"></div></div>
           <div class="srow"><div><div class="lab" data-i18n="optBgm">BGM</div><div class="hint" data-i18n="optBgmHint">和風の環境音楽</div></div>
@@ -822,8 +911,8 @@
           <div class="group-t" data-i18n="gDisplay">表示</div>
           <div class="srow"><div><div class="lab" data-i18n="optFont">文字サイズ</div><div class="hint" data-i18n="optFontHint">画面全体に反映</div></div>
             <div class="seg" id="segFont"></div></div>
-          <div class="srow"><div><div class="lab" data-i18n="optLang">言語</div><div class="hint" data-i18n="optLangHint">Language</div></div>
-            <div class="seg" id="segLang"></div></div>
+          <div class="srow"><div><div class="lab" id="languageLabel" data-i18n="optLang">言語</div><div class="hint" data-i18n="optLangHint">Language</div></div>
+            <div id="segLang"><select id="languageSelect" aria-labelledby="languageLabel"></select></div></div>
         </div>
         <div>
           <div class="group-t" data-i18n="gOp">オープニング</div>
@@ -884,13 +973,35 @@
             <ul id="proProList"></ul>
           </div>
         </div>
+        <div class="note" id="proStatus" role="status" aria-live="polite"></div>
+        <button class="btn gold" id="proPurchaseBtn" data-i18n="proPurchase">PROを購入</button>
+        <button class="btn ghost" id="proRestoreBtn" data-i18n="proRestore">購入を復元</button>
         <div class="note" data-i18n="proNote">この試作デモではPro機能（4人一斉早抜き）も無料で体験できます。製品版では買い切りで提供予定です。</div>
+        <button class="btn ghost" id="wardrobeProBtn" data-i18n="wardrobeTitle">👑 PRO キャラクター・名前設定</button>
         <button class="btn gold" id="proTryBtn" data-i18n="proTry">👑 4人一斉早抜きを体験する</button>
         <button class="btn ghost" data-close="proModal" data-i18n="close">閉じる</button>
       </div>
     </div>
   </div>
 
+  <div class="modal" id="wardrobeModal">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="wardrobeHeading">
+      <div class="sheet-head"><button class="back-arrow" data-close="wardrobeModal" data-i18n="back">戻る</button><h2 id="wardrobeHeading" data-i18n="wardrobeTitle">PRO キャラクター・名前設定</h2><button class="x" data-close="wardrobeModal">✕</button></div>
+      <div class="sheet-body">
+        <div class="note" data-i18n="wardrobeExplain"></div>
+        <div class="wardrobe-preview"><img id="wardrobeImage" src="assets/samurai-blue.webp" alt=""><div id="wardrobeName"></div></div>
+        <div class="wardrobe-fields">
+          <label><span data-i18n="wardrobeCharacter">キャラクター</span><select id="wardrobeCharacter"></select></label>
+          <label><span data-i18n="wardrobeColor">鎧・衣装の色</span><select id="wardrobeColor"></select></label>
+          <label><span data-i18n="wardrobeUser">ユーザー名（任意）</span><input id="wardrobeUser" type="text" maxlength="16" autocomplete="off" data-i18n-ph="wardrobePlaceholder" placeholder="空欄でキャラクター名"></label>
+        </div>
+        <div id="wardrobeStatus" class="wardrobe-status" role="status" aria-live="polite"></div>
+        <button class="btn ghost" id="voiceTestBtn" data-i18n="voiceTest">🔊 ボイス試聴</button><div id="wardrobeVoiceStatus" class="wardrobe-status" role="status"></div><button class="btn gold" id="wardrobeSave" data-i18n="wardrobeSave">保存して使う</button>
+        <button class="btn ghost" id="wardrobeBuy" data-i18n="proPurchase">PROを購入</button>
+        <button class="btn ghost" data-close="wardrobeModal" data-i18n="close">閉じる</button>
+      </div>
+    </div>
+  </div>
   <!-- ===================== 対戦中スタンプ ===================== -->
   <div class="modal" id="stampModal">
     <div class="sheet" role="dialog" aria-modal="true">
@@ -1146,7 +1257,8 @@
   /* ============================================================
      1) 設定（localStorage）
   ============================================================ */
-  const LS_KEY = 'setsuna_iaido_v1';
+  const SAFARI_TRIAL = false && !window.Capacitor?.isNativePlatform?.();
+  const LS_KEY = SAFARI_TRIAL ? 'setsuna_iaido_v1_trial' : 'setsuna_iaido_v1';
 
   const EXTRA_LANGS = [
     { v: 'ja', label: '日本語' },
@@ -1258,8 +1370,57 @@
     I18N[k] = Object.assign({}, I18N.en, ov);
   }
 
-  const DEFAULTS = { se: true, bgm: true, vib: true, fs: 'md', lang: 'ja', skipOp: false };
-  const FS_VAL = { sm: 1, md: 1.14, lg: 1.3 };
+  // Updated rules and accessibility text in all supported locales.
+  const policyText = {
+    ja:['見合い中はBGM・効果音が止まります。1.5〜15秒後の合図で抜刀してください。','無料：CPU初級・1台2人戦・オンライン2人戦。PRO：CPU中級・達人、3〜8人戦・トーナメント・フレンド部屋。','CPU戦（初級のみ）','CPU中級・達人','初級無料・中級／達人はPRO · 3本先取','PROを購入','購入を復元','PRO購入済み','CPU中級・達人にはPROが必要です。','WebではCPU初級のみ。PRO購入・復元はiOSアプリで。','購入状況を確認できませんでした。'],
+    en:['BGM and effects are silent during the 1.5–15 s stand-off. Draw at the cue.','Free: CPU easy, local and online 2P. PRO: CPU normal/master, 3–8 players, tournaments and friend rooms.','CPU duels (easy only)','CPU normal / master','Easy free · normal/master PRO · first to 3','Buy PRO','Restore purchases','PRO owned','PRO required for normal/master CPU.','Web: CPU easy only. Buy or restore PRO in the iOS app.','Could not verify purchase.'],
+    'zh-Hans':['对峙时背景音乐和音效停止。1.5–15秒后听到信号拔刀。','免费：CPU初级、本地及在线双人。PRO：CPU中级/大师、3–8人、锦标赛及好友房。','CPU对战（仅初级）','CPU中级/大师','初级免费 · 中级/大师PRO · 三局先胜','购买PRO','恢复购买','已拥有PRO','CPU中级/大师需要PRO。','网页版仅初级；请在iOS应用购买或恢复。','无法确认购买。'],
+    'zh-Hant':['對峙時背景音樂和音效停止。1.5–15秒後聽到信號拔刀。','免費：CPU初級、本機及線上雙人。PRO：CPU中級/達人、3–8人、錦標賽及好友房。','CPU對戰（僅初級）','CPU中級/達人','初級免費 · 中級/達人PRO · 三本先取','購買PRO','回復購買','已擁有PRO','CPU中級/達人需要PRO。','網頁版僅初級；請在iOS應用程式購買或回復。','無法確認購買。'],
+    ko:['대치 중 1.5–15초 동안 음악과 효과음이 멈춥니다. 신호에 발도하세요.','무료: CPU 초급, 로컬/온라인 2인. PRO: CPU 중급/달인, 3–8인, 토너먼트, 친구 방.','CPU 대전(초급만)','CPU 중급/달인','초급 무료 · 중급/달인 PRO · 3선승','PRO 구매','구매 복원','PRO 보유','CPU 중급/달인은 PRO 필요.','웹은 초급만. iOS 앱에서 구매/복원하세요.','구매 확인 실패.'],
+    es:['Durante la espera de 1,5–15 s no hay música ni efectos. Desenvaina al aviso.','Gratis: CPU fácil, 2 jugadores local/en línea. PRO: CPU normal/maestro, 3–8 jugadores, torneos y salas de amigos.','CPU (solo fácil)','CPU normal/maestro','Fácil gratis · normal/maestro PRO · primero a 3','Comprar PRO','Restaurar compras','PRO adquirido','PRO necesario para CPU normal/maestro.','Web: solo fácil. Compra o restaura en iOS.','No se pudo verificar la compra.'],
+    fr:['Pendant les 1,5–15 s de face-à-face, musique et effets sont coupés. Dégainez au signal.','Gratuit : CPU facile, duel local/en ligne. PRO : CPU normal/maître, 3–8 joueurs, tournois et salons amis.','CPU (facile seulement)','CPU normal/maître','Facile gratuit · normal/maître PRO · 3 points','Acheter PRO','Restaurer les achats','PRO acquis','PRO requis pour CPU normal/maître.','Web : facile seulement. Achat/restauration sur iOS.','Achat non vérifié.'],
+    de:['Während der 1,5–15 s Wartezeit sind Musik und Effekte stumm. Beim Signal ziehen.','Gratis: CPU leicht, lokale/Online-Duelle zu zweit. PRO: CPU mittel/Meister, 3–8 Spieler, Turniere und Freundesräume.','CPU (nur leicht)','CPU mittel/Meister','Leicht gratis · mittel/Meister PRO · 3 Punkte','PRO kaufen','Käufe wiederherstellen','PRO vorhanden','PRO für CPU mittel/Meister nötig.','Web: nur leicht. Kauf/Wiederherstellung in iOS.','Kauf nicht verifiziert.'],
+    pt:['Durante a espera de 1,5–15 s, música e efeitos ficam mudos. Saque ao sinal.','Grátis: CPU fácil, duelo local/online. PRO: CPU médio/mestre, 3–8 jogadores, torneios e salas de amigos.','CPU (só fácil)','CPU médio/mestre','Fácil grátis · médio/mestre PRO · 3 pontos','Comprar PRO','Restaurar compras','PRO adquirido','PRO necessário para CPU médio/mestre.','Web: só fácil. Compre/restaure no iOS.','Compra não verificada.'],
+    it:['Durante l’attesa di 1,5–15 s musica ed effetti sono silenziosi. Sfodera al segnale.','Gratis: CPU facile, duello locale/online. PRO: CPU medio/maestro, 3–8 giocatori, tornei e stanze amici.','CPU (solo facile)','CPU medio/maestro','Facile gratis · medio/maestro PRO · 3 punti','Acquista PRO','Ripristina acquisti','PRO acquistato','PRO richiesto per CPU medio/maestro.','Web: solo facile. Acquista/ripristina su iOS.','Acquisto non verificato.'],
+    th:['ช่วงตั้งท่า 1.5–15 วินาที เพลงและเสียงจะหยุด ชักดาบเมื่อมีสัญญาณ','ฟรี: CPU ง่าย และสองคนในเครื่อง/ออนไลน์ PRO: CPU กลาง/เซียน, 3–8 คน, ทัวร์นาเมนต์และห้องเพื่อน','CPU (ง่ายเท่านั้น)','CPU กลาง/เซียน','ง่ายฟรี · กลาง/เซียน PRO · ชนะ 3 ครั้ง','ซื้อ PRO','กู้คืนการซื้อ','มี PRO แล้ว','CPU กลาง/เซียนต้องใช้ PRO','เว็บเล่นได้เฉพาะง่าย ซื้อ/กู้คืนใน iOS','ตรวจสอบการซื้อไม่ได้'],
+    vi:['Nhạc và hiệu ứng tắt khi thủ thế 1,5–15 giây. Rút kiếm khi có tín hiệu.','Miễn phí: CPU dễ, đấu đôi tại chỗ/trực tuyến. PRO: CPU thường/cao thủ, 3–8 người, giải đấu và phòng bạn bè.','CPU (chỉ mức dễ)','CPU thường/cao thủ','Dễ miễn phí · thường/cao thủ PRO · thắng 3','Mua PRO','Khôi phục mua hàng','Đã có PRO','CPU thường/cao thủ cần PRO.','Web chỉ mức dễ. Mua/khôi phục trên iOS.','Không xác minh được giao dịch.']
+  };
+  for(const [lang, v] of Object.entries(policyText)){
+    const d=I18N[lang];
+    [d.h1step,d.h6step,d.proFree1,d.proCpu,d.mCpuDesc,d.proPurchase,d.proRestore,d.proOwned,d.proRequired,d.proWeb,d.proError]=v;
+    d.optBgmHint=v[0]; d.proNote=v[6+3];
+  }
+
+  // Each row: title, explanation, character, color, nickname, placeholder, save, locked preview, saved,
+  // six character names, seven color names. All supported languages.
+  const wardrobeText = {
+    ja:['👑 PRO キャラクター・名前設定','PROでは6種類のキャラクター、7色の鎧・衣装から選べます。色でキャラクター名も変化します。好きなユーザー名を登録できます。強さや勝敗判定は変わりません。','キャラクター','鎧・衣装の色','ユーザー名（任意）','空欄でキャラクター名','保存して使う','無料ではプレビューのみ。使用・保存にはPROが必要です。','保存しました。','侍','忍者','くノ一','武将侍','殿様','おとぼけ殿','蒼','紅','黒','白','翠','金','紫'],
+    en:['👑 PRO Character & name','PRO offers six characters and seven outfit colors. The character name changes with the color. Set an optional username. No gameplay advantage.','Character','Armor / outfit color','Username (optional)','Blank = character name','Save & equip','Free preview only. PRO is required to equip or save.','Saved.','Samurai','Ninja','Kunoichi','Warlord','Lord','Jester lord','Azure','Crimson','Obsidian','Ivory','Jade','Gold','Violet'],
+    'zh-Hans':['👑 PRO角色与名称','PRO可选6种角色、7种衣甲颜色。颜色改变角色名称，可设置昵称。不影响能力。','角色','衣甲颜色','昵称（可选）','留空使用角色名','保存并使用','免费仅预览，使用需PRO。','已保存。','武士','忍者','女忍者','武将','领主','搞笑领主','苍','红','黑','白','翠','金','紫'],
+    'zh-Hant':['👑 PRO角色與名稱','PRO可選6種角色、7種衣甲顏色。顏色改變角色名稱，可設定暱稱。不影響能力。','角色','衣甲顏色','暱稱（選填）','留空使用角色名','儲存並使用','免費僅預覽，使用需PRO。','已儲存。','武士','忍者','女忍者','武將','領主','搞笑領主','蒼','紅','黑','白','翠','金','紫'],
+    ko:['👑 PRO 캐릭터 및 이름','PRO에서 캐릭터 6종과 복장 색상 7종을 선택합니다. 색상에 따라 캐릭터 이름이 바뀌며 닉네임을 설정할 수 있습니다. 능력은 동일합니다.','캐릭터','갑옷/복장 색상','닉네임(선택)','빈칸은 캐릭터 이름','저장 및 장착','무료는 미리보기만 가능합니다.','저장됨.','사무라이','닌자','쿠노이치','무장','영주','익살 영주','청','홍','흑','백','녹','금','자'],
+    es:['👑 PRO Personaje y nombre','PRO: seis personajes, siete colores de atuendo y nombre opcional. El nombre del personaje cambia con el color. Sin ventajas de juego.','Personaje','Color de atuendo','Nombre opcional','Vacío = personaje','Guardar y equipar','Vista previa gratis. Requiere PRO para usar.','Guardado.','Samurái','Ninja','Kunoichi','Guerrero','Señor','Señor cómico','Azul','Carmesí','Negro','Marfil','Jade','Oro','Violeta'],
+    fr:['👑 PRO Personnage et nom','PRO : six personnages, sept couleurs de tenue, pseudo facultatif. Le nom du personnage change selon la couleur. Aucun avantage de jeu.','Personnage','Couleur de tenue','Pseudo facultatif','Vide = personnage','Enregistrer et équiper','Aperçu gratuit. PRO requis pour équiper.','Enregistré.','Samouraï','Ninja','Kunoichi','Guerrier','Seigneur','Seigneur comique','Azur','Pourpre','Noir','Ivoire','Jade','Or','Violet'],
+    de:['👑 PRO Figur & Name','PRO: sechs Figuren, sieben Rüstungsfarben, optionaler Name. Die Farbe ändert den Figurennamen. Kein Spielvorteil.','Figur','Rüstungsfarbe','Optionaler Name','Leer = Figurenname','Speichern & ausrüsten','Gratis-Vorschau. PRO zum Ausrüsten nötig.','Gespeichert.','Samurai','Ninja','Kunoichi','Kriegsherr','Fürst','Spaßfürst','Azur','Rot','Schwarz','Weiß','Jade','Gold','Violett'],
+    pt:['👑 PRO Personagem e nome','PRO: seis personagens, sete cores e nome opcional. A cor muda o nome do personagem. Sem vantagem no jogo.','Personagem','Cor da roupa','Nome opcional','Vazio = personagem','Salvar e equipar','Prévia grátis. PRO para equipar.','Salvo.','Samurai','Ninja','Kunoichi','Guerreiro','Senhor','Senhor cômico','Azul','Carmesim','Preto','Marfim','Jade','Ouro','Violeta'],
+    it:['👑 PRO Personaggio e nome','PRO: sei personaggi, sette colori e nome facoltativo. Il colore cambia il nome del personaggio. Nessun vantaggio di gioco.','Personaggio','Colore abito','Nome facoltativo','Vuoto = personaggio','Salva ed equipaggia','Anteprima gratuita. Serve PRO per usare.','Salvato.','Samurai','Ninja','Kunoichi','Guerriero','Signore','Signore comico','Azzurro','Cremisi','Nero','Avorio','Giada','Oro','Viola'],
+    th:['👑 PRO ตัวละครและชื่อ','PRO เลือกตัวละคร 6 แบบ สีชุด 7 สี และชื่อผู้เล่นได้ สีจะเปลี่ยนชื่อตัวละคร ไม่มีผลต่อความสามารถ','ตัวละคร','สีชุด','ชื่อผู้เล่น (ไม่บังคับ)','ว่าง = ชื่อตัวละคร','บันทึกและใช้','ฟรีดูตัวอย่างเท่านั้น ต้องมี PRO เพื่อใช้','บันทึกแล้ว','ซามูไร','นินจา','คุโนะอิจิ','แม่ทัพ','เจ้าเมือง','เจ้าเมืองตลก','ฟ้า','แดง','ดำ','ขาว','เขียว','ทอง','ม่วง'],
+    vi:['👑 PRO Nhân vật và tên','PRO có sáu nhân vật, bảy màu trang phục và tên tùy chọn. Màu đổi tên nhân vật. Không tăng sức mạnh.','Nhân vật','Màu trang phục','Tên tùy chọn','Trống = tên nhân vật','Lưu và sử dụng','Xem thử miễn phí. Cần PRO để dùng.','Đã lưu.','Samurai','Ninja','Kunoichi','Võ tướng','Lãnh chúa','Lãnh chúa hài','Lam','Đỏ','Đen','Trắng','Lục','Vàng','Tím']
+  };
+  const wardrobeKeys=['wardrobeTitle','wardrobeExplain','wardrobeCharacter','wardrobeColor','wardrobeUser','wardrobePlaceholder','wardrobeSave','wardrobeLocked','wardrobeSaved'];
+  const fighterIds=['samurai','ninja','kunoichi','warlord','lord','jester'];
+  const colorIds=['blue','red','black','white','green','gold','purple'];
+  for(const [lang,row] of Object.entries(wardrobeText)){
+    wardrobeKeys.forEach((k,i)=>I18N[lang][k]=row[i]);
+    fighterIds.forEach((id,i)=>I18N[lang]['fighter_'+id]=row[9+i]);
+    colorIds.forEach((id,i)=>I18N[lang]['color_'+id]=row[15+i]);
+  }
+  const danceTitles={ja:'勝利の演舞',en:'Victory dance','zh-Hans':'胜利剑舞','zh-Hant':'勝利劍舞',ko:'승리의 검무',es:'Danza de victoria',fr:'Danse de victoire',de:'Siegestanz',pt:'Dança da vitória',it:'Danza della vittoria',th:'ระบำแห่งชัยชนะ',vi:'Kiếm vũ chiến thắng'};
+  for(const [lang,title] of Object.entries(danceTitles))I18N[lang].danceTitle=title;
+  const trialLabels={ja:'試遊版：PRO無料開放中（購入なし）',en:'Preview: PRO unlocked (no purchase)', 'zh-Hans':'试玩版：PRO免费开放（无需购买）','zh-Hant':'試玩版：PRO免費開放（無需購買）',ko:'체험판: PRO 무료 개방 (구매 없음)',es:'Prueba: PRO desbloqueado (sin compra)',fr:'Essai : PRO débloqué (sans achat)',de:'Testversion: PRO freigeschaltet (ohne Kauf)',pt:'Teste: PRO liberado (sem compra)',it:'Prova: PRO sbloccato (senza acquisto)',th:'รุ่นทดลอง: ปลดล็อก PRO (ไม่ต้องซื้อ)',vi:'Bản thử: mở khóa PRO (không mua)'};
+  for(const [lang,label] of Object.entries(trialLabels)) I18N[lang].trialLabel=label;
+  const DEFAULTS = { se: true, bgm: true, vib: true, fs: 'sm', lang: 'ja', skipOp: false, fighter:'samurai', armor:'blue', username:'' };
+  const FS_VAL = { sm: 1.3, md: 1.45, lg: 1.6 };
 
   function loadSettings() {
     try {
@@ -1283,12 +1444,19 @@
      2) 音（WebAudio）・BGM・バイブ
   ============================================================ */
   const Audio1 = {
-    ctx: null, master: null, noise: null, bgmTimer: null, started: false,
+    ctx: null, master: null, bgmBus: null, noise: null, bgmTimer: null, started: false, nativeAt: -Infinity,
     unlock() {
+      try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (_) {}
+      const now = performance.now();
+      if (now - this.nativeAt > 400) {
+        this.nativeAt = now;
+        try { window.Capacitor?.Plugins?.JankenAudio?.activate()?.catch(() => {}); } catch (_) {}
+      }
       const ctx = this.ensure();
       if (!ctx) return;
       try {
-        if (ctx.state === 'suspended') ctx.resume();
+        if (ctx.state !== 'running') Promise.resolve(ctx.resume()).then(() => this.syncBgm()).catch(() => {});
+        else this.syncBgm();
         if (!this.started) {
           const b = ctx.createBuffer(1, 1, 22050);
           const src = ctx.createBufferSource();
@@ -1298,13 +1466,17 @@
       } catch (e) {}
     },
     ensure() {
-      if (this.ctx) { if (this.ctx.state === 'suspended') { try { this.ctx.resume(); } catch (e) {} } return this.ctx; }
+      if (this.ctx && this.ctx.state !== 'closed') return this.ctx;
+      this.stopBgm(); this.ctx = null; this.noise = null; this.started = false;
       try {
         const AC = window.AudioContext || window.webkitAudioContext;
         if (!AC) return null;
         this.ctx = new AC();
+        this.ctx.addEventListener('statechange', () => {
+          if (this.ctx?.state !== 'running') Voice1.stop();
+        });
         this.master = this.ctx.createGain();
-        this.master.gain.value = 0.9;
+        this.master.gain.value = G.phase === 'waiting' ? 0 : 0.9;
         this.master.connect(this.ctx.destination);
       } catch (e) { this.ctx = null; }
       return this.ctx;
@@ -1319,8 +1491,8 @@
       return buf;
     },
     tone(freq, dur, type, vol, when) {
-      if (!S.se) return;
-      const ctx = this.ensure(); if (!ctx) return;
+      if (!S.se || G.phase === 'waiting' || document.hidden) return;
+      const ctx = this.ctx; if (!ctx || ctx.state !== 'running') return;
       const t0 = (when || ctx.currentTime);
       try {
         const o = ctx.createOscillator(), g = ctx.createGain();
@@ -1334,8 +1506,8 @@
       } catch (e) {}
     },
     sweep(f1, f2, dur, vol) {
-      if (!S.se) return;
-      const ctx = this.ensure(); if (!ctx) return;
+      if (!S.se || G.phase === 'waiting' || document.hidden) return;
+      const ctx = this.ctx; if (!ctx || ctx.state !== 'running') return;
       try {
         const o = ctx.createOscillator(), g = ctx.createGain();
         o.type = 'sawtooth';
@@ -1348,8 +1520,8 @@
       } catch (e) {}
     },
     swish() {
-      if (!S.se) return;
-      const ctx = this.ensure(); if (!ctx) return;
+      if (!S.se || G.phase === 'waiting' || document.hidden) return;
+      const ctx = this.ctx; if (!ctx || ctx.state !== 'running') return;
       try {
         const src = ctx.createBufferSource(); src.buffer = this.noiseBuf();
         const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 1.1;
@@ -1370,7 +1542,7 @@
     tap() { this.tone(520, 0.05, 'square', 0.05); },
     slash() { this.swish(); this.sweep(720, 120, 0.22, 0.14); },
     foul() { this.sweep(220, 80, 0.32, 0.16); this.tone(150, 0.3, 'sawtooth', 0.08); },
-    win() { [523, 659, 784, 1047].forEach((f, i) => this.tone(f, 0.3, 'triangle', 0.16, this.ctx ? this.ctx.currentTime + i * 0.11 : undefined)); },
+    win(volume = 0.16) { [523, 659, 784, 1047].forEach((f, i) => this.tone(f, 0.3, 'triangle', volume, this.ctx ? this.ctx.currentTime + i * 0.11 : undefined)); },
     shing() {
       this.swish();
       this.tone(2450, 0.42, 'triangle', 0.11);
@@ -1380,52 +1552,43 @@
     },
     pop() { this.tone(900, 0.06, 'sine', 0.09); },
     startBgm() {
-      if (this.bgmTimer || !S.bgm) return;
-      const ctx = this.ensure(); if (!ctx) return;
+      if (this.bgmTimer || !S.bgm || document.hidden || (G.celebrating || !['idle','finished'].includes(G.phase))) return;
+      const ctx = this.ctx; if (!ctx || ctx.state !== 'running') return;
+      const bus = ctx.createGain(); bus.gain.value = 1; bus.connect(this.master); this.bgmBus = bus;
       const self = this;
-      const miyako = [329.63, 349.23, 440.0, 493.88, 523.25, 659.25];
-      const phrase = [0, 2, 3, 2, 1, 0, 3, 4];
-      let step = 0;
-      function koto(f, at, dur, vol) {
-        try {
-          const o = ctx.createOscillator(), g = ctx.createGain(), lp = ctx.createBiquadFilter();
-          o.type = 'triangle'; o.frequency.setValueAtTime(f, at);
-          lp.type = 'lowpass'; lp.frequency.value = 1850; lp.Q.value = 1.2;
-          g.gain.setValueAtTime(0.0001, at);
-          g.gain.exponentialRampToValueAtTime(vol, at + 0.015);
-          g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
-          o.connect(lp); lp.connect(g); g.connect(self.master);
-          o.start(at); o.stop(at + dur + 0.06);
-        } catch (e) {}
+      // Original Japanese-inspired instrumental; synthesized koto, bamboo flute and low drum.
+      const scale=[146.83,155.56,196,220,233.08,293.66,311.13,392,440,466.16,587.33];
+      const phrases=[[[5,0],[7,.75],[6,1.5],[5,2.5]],[[3,0],[4,1],[7,1.75],[8,2.5]],[[9,0],[8,.75],[7,1.5],[6,2.5]],[[5,0],[3,1],[4,1.75],[5,2.5]]];
+      let step=0;
+      function note(f,at,dur,vol,flute=false){
+        try{
+          const g=ctx.createGain();g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(vol,at+(flute?.18:.008));
+          g.gain.exponentialRampToValueAtTime(.0001,at+dur);g.connect(bus);
+          const weights=flute?[1,.13,.06]:[1,.53,.29,.17,.09];
+          weights.forEach((weight,i)=>{const o=ctx.createOscillator(),h=ctx.createGain();o.type='sine';h.gain.value=weight;
+            o.frequency.setValueAtTime(f*(i+1)*(flute?1:1+i*.0006),at);o.connect(h);h.connect(g);
+            if(flute){const l=ctx.createOscillator(),v=ctx.createGain();l.frequency.value=4.5;v.gain.value=7;l.connect(v);v.connect(o.detune);l.start(at);l.stop(at+dur);}
+            o.start(at);o.stop(at+dur+.02);
+          });
+        }catch(_){}
       }
-      function taiko(at, vol) {
-        try {
-          const o = ctx.createOscillator(), g = ctx.createGain();
-          o.type = 'sine'; o.frequency.setValueAtTime(84, at);
-          o.frequency.exponentialRampToValueAtTime(42, at + 0.34);
-          g.gain.setValueAtTime(vol, at);
-          g.gain.exponentialRampToValueAtTime(0.0001, at + 0.38);
-          o.connect(g); g.connect(self.master);
-          o.start(at); o.stop(at + 0.42);
-        } catch (e) {}
+      function drum(at,vol){try{const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(94,at);o.frequency.exponentialRampToValueAtTime(43,at+.22);g.gain.setValueAtTime(vol,at);g.gain.exponentialRampToValueAtTime(.0001,at+.42);o.connect(g);g.connect(bus);o.start(at);o.stop(at+.44);}catch(_){}}
+      function bar(){
+        if(!S.bgm||document.hidden||G.celebrating||!['idle','finished'].includes(G.phase)||self.ctx!==ctx||ctx.state!=='running')return;
+        const at=ctx.currentTime+.06, p=phrases[step];
+        note(scale[step===1?3:0],at,2.5,.055);drum(at,.08);
+        p.forEach(([i,t],j)=>{note(scale[i],at+t,1.15,.046);if(j===0||j===2)note(scale[i]*2,at+t+.13,1.45,.022,true);});
+        if(step%2===1)drum(at+2.25,.035);step=(step+1)%phrases.length;
       }
-      function bar() {
-        if (!S.bgm || !self.ctx) return;
-        const now = self.ctx.currentTime + 0.06;
-        for (let i = 0; i < 4; i++) {
-          const idx = phrase[(step + i) % phrase.length];
-          koto(miyako[idx], now + i * 0.55, 0.85, 0.042);
-          if (i === 0) taiko(now, 0.095);
-          if (i === 2 && Math.random() < 0.7) taiko(now + 1.1, 0.055);
-        }
-        koto(164.81, now, 1.9, 0.032);
-        step = (step + 4) % phrase.length;
-      }
-      bar();
-      this.bgmTimer = setInterval(bar, 2200);
+      bar();this.bgmTimer=setInterval(bar,3200);
     },
-    stopBgm() { if (this.bgmTimer) { clearInterval(this.bgmTimer); this.bgmTimer = null; } },
-    syncBgm() { if (S.bgm) this.startBgm(); else this.stopBgm(); }
+    stopBgm() {
+      if (this.bgmTimer) { clearInterval(this.bgmTimer); this.bgmTimer = null; }
+      if (this.bgmBus) { try { this.bgmBus.gain.value = 0; this.bgmBus.disconnect(); } catch (_) {} this.bgmBus = null; }
+    },
+    syncBgm() {
+      if (S.bgm && !document.hidden && !G.celebrating && ['idle','finished'].includes(G.phase)) this.startBgm(); else this.stopBgm();
+    }
   };
 
   const Vib = {
@@ -1517,7 +1680,7 @@
     const D = {
       ja: [
         ['取得する情報', '本試作は、氏名・メールアドレス・電話番号・連絡先などの個人情報を一切取得しません。アカウント登録もありません。'],
-        ['端末内の保存', '設定（効果音・BGM・バイブ・文字サイズ・言語・オープニング）のみを、お使いの端末のブラウザ内（localStorage）に保存します。外部への送信は行いません。'],
+        ['端末内の保存', '設定（効果音・BGM・バイブ・文字サイズ・言語・オープニング・キャラクター・衣装色・任意のユーザー名）および戦績を、お使いの端末のブラウザ内（localStorage）に保存します。外部への送信は行いません。'],
         ['通信対戦について', '製品版のオンライン対戦では、対戦の成立に必要なルームID・反応タイム・スタンプ／定型文のみを対戦用サーバーへ送信します。氏名・連絡先・位置情報は送信しません。本試作では通信を行わず、相手はすべて模擬プレイヤーです。'],
         ['解析・広告', 'アクセス解析SDK・広告SDK・トラッキングは使用していません。'],
         ['端末の機能', 'バイブレーションは対応端末の振動のみに使用します。カメラ・マイク・位置情報・写真へのアクセスは行いません。'],
@@ -1527,7 +1690,7 @@
       ],
       en: [
         ['Information we collect', 'This prototype collects no personal information — no name, email, phone number, contacts, or account registration.'],
-        ['Storage on your device', 'Only your settings (sound, BGM, vibration, text size, language, opening) are stored in this browser via localStorage. Nothing is sent anywhere.'],
+        ['Storage on your device', 'Your settings (sound, BGM, vibration, text size, language, opening, character, outfit color and optional username) and match records are stored in this browser via localStorage. Nothing is sent anywhere.'],
         ['Online play', 'In the released version, online duels send only the room ID, reaction times, and stamps/preset messages needed to run the match. Names, contacts, and location are never sent. This prototype performs no networking — every opponent is simulated.'],
         ['Analytics and ads', 'No analytics SDKs, ad SDKs, or tracking are used.'],
         ['Device features', 'Vibration is used only to buzz supported devices. No access to camera, microphone, location, or photos.'],
@@ -1544,17 +1707,20 @@
     const f = $('proFreeList'), p = $('proProList');
     if (!f || !p) return;
     f.innerHTML = [1, 2, 3, 4].map(i => '<li>' + t('proFree' + i) + '</li>').join('');
-    p.innerHTML = [1, 2, 3, 4].map(i => '<li>' + t('proPro' + i) + '</li>').join('');
+    p.innerHTML = '<li>'+t('proCpu')+'</li><li>'+t('wardrobeTitle')+'</li>'+[1, 2, 3, 4].map(i => '<li>' + t('proPro' + i) + '</li>').join('');
   }
 
   /* ============================================================
      5) 汎用UI（モーダル・セグメント）
   ============================================================ */
   function openModal(id) { const m = $(id); if (m) m.classList.add('show'); }
-  function closeModal(id) { const m = $(id); if (m) m.classList.remove('show'); }
+  function closeModal(id) {
+    if (id === 'wardrobeModal') Voice1.stop();
+    $(id)?.classList.remove('show');
+  }
   document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => closeModal(b.getAttribute('data-close'))));
   document.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => openModal(b.getAttribute('data-open'))));
-  document.querySelectorAll('.modal').forEach(m => m.addEventListener('click', e => { if (e.target === m) m.classList.remove('show'); }));
+  document.querySelectorAll('.modal').forEach(m => m.addEventListener('click', e => { if (e.target === m) closeModal(m.id); }));
   $('settingsBtn').addEventListener('click', () => openModal('settingsModal'));
   $('howtoBtn').addEventListener('click', () => openModal('howtoModal'));
   $('privacyBtn').addEventListener('click', () => openModal('privacyModal'));
@@ -1569,12 +1735,16 @@
     }).join('');
   }
   function renderSegs() {
+    const select = $('languageSelect');
+    if (select) {
+      if (!select.options.length) EXTRA_LANGS.forEach(x => select.add(new Option(x.label, x.v)));
+      select.value = S.lang;
+    }
     const map = {
       segSe: ['se', [{ v: true, k: 'on' }, { v: false, k: 'off' }]],
       segBgm: ['bgm', [{ v: true, k: 'on' }, { v: false, k: 'off' }]],
       segVib: ['vib', [{ v: true, k: 'on' }, { v: false, k: 'off' }]],
       segFont: ['fs', [{ v: 'sm', k: 'fSm' }, { v: 'md', k: 'fMd' }, { v: 'lg', k: 'fLg' }]],
-      segLang: ['lang', EXTRA_LANGS.map(x => ({ v: x.v, label: x.label }))],
       segOp: ['skipOp', [{ v: false, k: 'opShow' }, { v: true, k: 'opSkip2' }]]
     };
     Object.keys(map).forEach(idBox => {
@@ -1587,10 +1757,10 @@
       }).join('');
     });
   }
-  ['pointerdown', 'touchstart'].forEach(ev => document.addEventListener(ev, () => {
-    Audio1.unlock();
-    if (S.bgm && !Audio1.bgmTimer && G.phase !== 'waiting') Audio1.syncBgm();
-  }, { passive: true }));
+  $('languageSelect').addEventListener('change', e => {
+    if (!EXTRA_LANGS.some(x => x.v === e.target.value)) return;
+    S.lang = e.target.value; saveSettings(); applyI18n(); renderSegs(); renderCpuAccess();
+  });
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-seg]');
     if (!b) return;
@@ -1601,13 +1771,14 @@
     saveSettings();
     if (key === 'fs') applyFontScale();
     if (key === 'se' || key === 'bgm') Audio1.syncBgm();
+    if (key === 'se' && !val) Voice1.stop();
     if (key === 'se' && val) { Audio1.ensure(); Audio1.pop(); }
     if (key === 'vib') Vib.tap();
     if (key === 'lang') applyI18n();
     renderSegs();
   });
   function applyFontScale() {
-    $('app').style.setProperty('--fs', FS_VAL[S.fs] || 1);
+    $('app').style.setProperty('--fs', FS_VAL[S.fs] || FS_VAL.sm);
   }
   $('resetBtn').addEventListener('click', () => {
     S = Object.assign({}, DEFAULTS);
@@ -1704,7 +1875,7 @@
   /* ============================================================
      7) ゲーム本体
   ============================================================ */
-  const CPU_RANGE = { easy: [360, 520], normal: [230, 340], master: [155, 225] };
+  const CPU_RANGE = { easy: [480, 750], normal: [400, 600], master: [270, 450] }; // future event bosses use a separate configuration
   const rnd = (a, b) => a + Math.floor(Math.random() * (b - a));
   const T = {
     ids: [],
@@ -1713,18 +1884,27 @@
   };
 
   const G = {
-    mode: 'cpu', diff: 'normal',
+    mode: 'cpu', diff: 'easy',
     p1: 0, p2: 0, round: 1,
     phase: 'idle', signalAt: 0,
     p1Rt: null, p2Rt: null,
     p1Times: [], p2Times: [],
     targets: { r1: 0, r2: 0, r3: 0 },
-    lastRival: null, last: null, onlineName: null, winnerName: null
+    lastRival: null, last: null, onlineName: null, winnerName: null, profile:null, celebrating:false, resultRecorded:false
   };
 
   function names() { return nz(); }
-  function p1Name() { return names().p1; }
+  function p1Name() { return G.profile ? profileName(G.profile) : names().p1; }
+  let lastCpuFighter = null;
+  function chooseCpuProfile(){
+    const choices=fighterIds.filter(id=>id!==lastCpuFighter);
+    const fighter=choices[Math.floor(Math.random()*choices.length)];
+    lastCpuFighter=fighter;
+    const colors=colorIds.filter(id=>id!==(G.profile?.armor||"blue"));
+    return {fighter,armor:colors[Math.floor(Math.random()*colors.length)],username:""};
+  }
   function p2Name() {
+    if(G.mode==="cpu" && G.cpuProfile)return profileName(G.cpuProfile);
     if (G.mode === 'online' && G.onlineName) return G.onlineName;
     if (G.mode === 'pro4p') return t('rivalAll');
     return names().p2;
@@ -1737,14 +1917,14 @@
     if (G.mode === '2p') p2 = '🔴 ' + names().p2 + t('p2P2');
     else if (G.mode === 'online') p2 = '🌐 ' + (G.onlineName || names().rivals[0]);
     else if (G.mode === 'pro4p') p2 = '🔴 ' + t('rivalAll');
-    else p2 = '🔴 ' + names().p2 + t('cpuSuffix', { d: t('d' + G.diff.charAt(0).toUpperCase() + G.diff.slice(1)) });
+    else p2 = '🔴 ' + p2Name() + t('cpuSuffix', { d: t('d' + G.diff.charAt(0).toUpperCase() + G.diff.slice(1)) });
     $('p2Label').textContent = p2;
     $('roundLabel').textContent = t('roundN', { n: G.round });
     $('p1SpeedWho').textContent = p1Name();
     $('p2SpeedWho').textContent = p2Name();
     $('singleSlashSub').textContent = t('slashSub');
     if (G.phase === 'waiting') $('signalText').textContent = t('waiting');
-    if (G.phase === 'ready') $('signalText').textContent = t('ready');
+    if (G.phase === 'ready' || G.phase === 'grace') $('signalText').textContent = t('ready');
     if (G.phase === 'resolved' || G.phase === 'finished') renderSignalResult();
   }
 
@@ -1770,21 +1950,21 @@
       let win = false;
       if (L && L.proTimes) {
         const v = L.proTimes[i];
-        timeTxt = (typeof v === 'number') ? (v / 1000).toFixed(3) + t('sec') : (i === 0 ? t('noResp') : '-');
+        timeTxt = i === 0 ? fmtTime(v) : (validReaction(v) ? fmtTime(v) : '—');
         win = (L.proWinner === i);
       }
-      return '<div class="roster-pill' + (win ? ' win' : '') + '"><div class="roster-name">' + icons[i] + ' ' + n + (win ? ' 🥇' : '') + '</div>' +
+      return '<div class="roster-pill' + (win ? ' win' : '') + '"><div class="roster-name">' + icons[i] + ' ' + safeHtml(n) + (win ? ' 🥇' : '') + '</div>' +
         '<div class="roster-time">' + timeTxt + '</div></div>';
     }).join('');
   }
 
+  function validReaction(ms) { return Number.isFinite(ms) && ms > 0; }
   function fmtTime(ms) {
-    if (ms === null || ms === undefined) return t('noResp');
     if (ms === 'FOUL') return t('foul');
-    if (typeof ms !== 'number') return String(ms);
+    if (!validReaction(ms)) return t('noResp');
     return (ms / 1000).toFixed(3) + t('sec');
   }
-  function fmtMs(ms) { return (typeof ms === 'number') ? ms + ' ms' : '-'; }
+  function fmtMs(ms) { return validReaction(ms) ? ms + ' ms' : '-'; }
 
   function renderSpeedBoard() {
     const L = G.last;
@@ -1819,9 +1999,23 @@
     st.textContent = t('waiting');
   }
 
+  const matchScenes = ['assets/scenes/bamboo-dawn.webp', 'assets/scenes/castle-sunset.webp',
+    'assets/scenes/lake-moonlight.webp', 'assets/bg-shrine.webp'];
+  let lastScene;
+  function chooseMatchScene() {
+    const choices = matchScenes.filter(scene => scene !== lastScene);
+    lastScene = choices[Math.floor(Math.random() * choices.length)];
+    $('app').style.setProperty('--match-scene', 'url("' + lastScene + '")');
+  }
+
   function startMatch(mode, opts) {
     if (openingTimer) { /* noop */ }
+    if ((mode === 'cpu' && !cpuAllowed(G.diff)) || (mode === 'pro4p' && !proEntitled)) { openModal('proModal'); return; }
+    chooseMatchScene();
+    Voice1.preload();
     G.mode = mode;
+    G.profile = equippedProfile(); G.cpuProfile=mode==="cpu"?chooseCpuProfile():null; G.celebrating=false; G.resultRecorded=false; clearVictoryFx();
+    renderPlayerSprite();
     if (opts && opts.onlineName !== undefined) G.onlineName = opts.onlineName;
     if (mode !== 'online') G.onlineName = null;
     G.p1 = 0; G.p2 = 0; G.round = 1;
@@ -1835,7 +2029,7 @@
     const is2p = mode === '2p';
     $('singleSlashBtn').style.display = is2p ? 'none' : 'flex';
     $('dualControls').classList.toggle('show', is2p);
-    $('p1SlashBtn').innerHTML = '<span>🔵 ' + p1Name() + ' 斬！</span><span class="slash-sub">P1</span>';
+    $('p1SlashBtn').innerHTML = '<span>🔵 ' + safeHtml(p1Name()) + ' ⚔</span><span class="slash-sub">P1</span>';
     $('p2SlashBtn').innerHTML = '<span>🔴 ' + names().p2 + ' 斬！</span><span class="slash-sub">P2</span>';
     updateBattleLabels(); renderDots(); renderRoster();
     startRound();
@@ -1843,9 +2037,11 @@
 
   function startRound() {
     T.clear();
+    clearVictoryFx(); G.celebrating=false;
     G.phase = 'waiting';
     G.p1Rt = null; G.p2Rt = null; G.lastRival = null; G.targets = { r1: 0, r2: 0, r3: 0 }; G.signalAt = 0;
     Audio1.stopBgm();
+    if (Audio1.master) Audio1.master.gain.value = 0;
     $('shobuBanner').classList.remove('show');
     ['singleSlashBtn', 'p1SlashBtn', 'p2SlashBtn'].forEach(id => $(id).classList.remove('locked-out'));
     $('samuraiLeft').className = 'samurai-wrap left';
@@ -1873,6 +2069,7 @@
     $('p1SlashBtn').classList.add('armed');
     $('p2SlashBtn').classList.add('armed');
     $('arena').classList.add('armed');
+    if (Audio1.master) Audio1.master.gain.value = 0.9;
     Audio1.cue(); Vib.cue();
 
     const [mn, mx] = CPU_RANGE[G.diff] || CPU_RANGE.normal;
@@ -1883,7 +2080,7 @@
         if (G.phase === 'ready') { G.p2Rt = ms; resolveRound('p2'); }
       }, ms);
     } else if (G.mode === 'pro4p') {
-      const r1 = rnd(mn, mx), r2 = rnd(200, 320), r3 = rnd(240, 370);
+      const r1 = rnd(mn, mx), r2 = rnd(mn+30, mx+50), r3 = rnd(mn+65, mx+95);
       G.targets = { r1: r1, r2: r2, r3: r3 };
       const all = [r1, r2, r3];
       const fastest = Math.min(r1, r2, r3);
@@ -1898,6 +2095,7 @@
   }
 
   function handleSlash(who) {
+    if ($('victoryDance').classList.contains('show') || $('victoryOverlay').classList.contains('show')) return;
     if (G.phase === 'waiting') { foulSlash(who); return; }
     if ((G.phase === 'resolved' || G.phase === 'finished') && who === 'p1' && G.mode !== '2p' && G.p1Rt === null && G.last && !G.last.foul && G.signalAt > 0) {
       const rt = Math.max(1, Math.round(performance.now() - G.signalAt));
@@ -1907,13 +2105,13 @@
       if (G.mode === 'pro4p' && Array.isArray(G.last.proTimes)) G.last.proTimes[0] = rt;
       Audio1.tap(); Vib.tap();
       $('singleSlashBtn').classList.add('locked-out');
-      renderSpeedBoard();
+      renderSpeedBoard(); renderRoster();
       if ($('victoryOverlay').classList.contains('show')) {
         const best = G.p1Times.length ? (Math.min.apply(null, G.p1Times) / 1000).toFixed(3) + t('sec') : '-';
         const avg = G.p1Times.length ? (G.p1Times.reduce((a, b) => a + b, 0) / G.p1Times.length / 1000).toFixed(3) + t('sec') : '-';
         $('vicStats').innerHTML =
           t('vicScore', { a: G.p1, b: G.p2 }) + '<br>' +
-          t('vicTimes', { p1: p1Name(), best: best, avg: avg });
+          t('vicTimes', { p1: safeHtml(p1Name()), best: best, avg: avg });
       }
       return;
     }
@@ -1927,8 +2125,10 @@
       Audio1.tap(); Vib.tap();
       if (G.phase === 'ready') {
         G.phase = 'grace';
-        T.set(resolve2p, 240);
+        T.set(resolve2p, 2000);
       }
+      $(who === 'p1' ? 'p1SlashBtn' : 'p2SlashBtn').classList.add('locked-out');
+      if (G.p1Rt !== null && G.p2Rt !== null) resolve2p();
       return;
     }
 
@@ -1959,6 +2159,7 @@
     G.phase = 'resolved';
     G.p1Rt = who === 'p1' ? 'FOUL' : null;
     G.p2Rt = who === 'p2' ? 'FOUL' : null;
+    if (Audio1.master) Audio1.master.gain.value = 0.9;
     Audio1.foul(); Vib.foul();
     const st = $('signalText');
     st.className = 'signal-text foul';
@@ -1994,12 +2195,12 @@
     let rivalName = null, proWinner = null, proTimes = null;
     if (G.mode === 'pro4p') {
       const fastestRivalIdx = (G.lastRival || 1) - 1;
-      const rTimes = [G.targets.r1, G.targets.r2, G.targets.r3];
-      let p1v = (typeof p1t === 'number') ? p1t : Infinity;
-      let bestIdx = 0, bestVal = p1v;
-      rTimes.forEach((v, i) => { if (v < bestVal) { bestVal = v; bestIdx = i + 1; } });
+      const rTimes = [G.targets.r1, G.targets.r2, G.targets.r3].map(v=>validReaction(v)?v:null);
+      // Infinity is only a local comparison sentinel, never a stored/displayed reaction.
+      let bestIdx = 1, bestVal = Infinity;
+      rTimes.forEach((v,i)=>{if(validReaction(v)&&v<bestVal){bestVal=v;bestIdx=i+1;}});
       proWinner = winner === 'p1' ? 0 : bestIdx;
-      proTimes = [p1v, rTimes[0], rTimes[1], rTimes[2]];
+      proTimes = [p1t==='FOUL'?'FOUL':validReaction(p1t)?p1t:null,...rTimes];
       if (winner !== 'p1') rivalName = names().rivals[bestIdx - 1];
     } else if (winner !== 'p1') {
       rivalName = p2Name();
@@ -2042,7 +2243,9 @@
       Audio1.win(); Vib.win();
       $('shobuBanner').textContent = (S.lang === 'en') ? 'MATCH POINT!' : '勝負あり！！';
       $('shobuBanner').classList.add('show');
-      T.set(() => { Audio1.syncBgm(); showVictory(); }, 1850);
+      G.celebrating=true;
+      // Briefly retain the last round's reaction display (including a late tap), then cut to the separate scene.
+      T.set(() => startVictoryDance(winner), 1100);
     } else {
       G.round++;
       T.set(startRound, 2250);
@@ -2050,6 +2253,8 @@
   }
 
   function showVictory() {
+    if(G.resultRecorded)return;
+    G.resultRecorded=true;
     const p1w = G.p1 >= 3;
     recordMatch(G.p1Times, p1w);
     const nm = G.winnerName || (p1w ? p1Name() : p2Name());
@@ -2059,7 +2264,7 @@
     const avg = G.p1Times.length ? (G.p1Times.reduce((a, b) => a + b, 0) / G.p1Times.length / 1000).toFixed(3) + t('sec') : '-';
     $('vicStats').innerHTML =
       t('vicScore', { a: G.p1, b: G.p2 }) + '<br>' +
-      t('vicTimes', { p1: p1Name(), best: best, avg: avg });
+      t('vicTimes', { p1: safeHtml(p1Name()), best: best, avg: avg });
     $('victoryOverlay').classList.add('show');
     if (G.p2 >= 3) mockReply(true);
   }
@@ -2067,7 +2272,7 @@
   /* 入力 */
   const bind = (id, who) => {
     const el = $(id);
-    const slash = e => { e.preventDefault(); Audio1.ensure(); handleSlash(who); };
+    const slash = e => { if(e.type==='pointerdown' && e.button!==0) return; e.preventDefault(); Audio1.unlock(); handleSlash(who); };
     if (window.PointerEvent) {
       el.addEventListener('pointerdown', slash);
       el.addEventListener('click', e => { if (e.detail === 0) slash(e); });
@@ -2082,13 +2287,16 @@
 
   $('backTitleBtn').addEventListener('click', () => { T.clear(); goTitle(); });
   function goTitle() {
+    $('app').style.removeProperty('--match-scene');
     T.clear();
-    G.phase = 'idle';
+    G.phase = 'idle'; G.celebrating=false; clearVictoryFx(); G.profile=null;
     $('victoryOverlay').classList.remove('show');
     $('battleScreen').classList.remove('active');
     $('lobbyScreen').classList.remove('active');
     $('titleScreen').classList.add('active');
     $('speedBoard').classList.remove('show');
+    if (Audio1.master) Audio1.master.gain.value = 0.9;
+    Audio1.syncBgm();
   }
   $('vicHomeBtn').addEventListener('click', () => { T.clear(); G.phase = 'idle'; $('victoryOverlay').classList.remove('show'); goTitle(); });
   $('vicRetryBtn').addEventListener('click', () => {
@@ -2098,12 +2306,268 @@
     startMatch(m, { onlineName: nm });
   });
 
-  /* 難易度 */
+  /* CPU entitlement: never grant from browser storage or mock purchase. */
+  const IAI_PRODUCT = 'jp.signlink.Iai.pro';
+  let proEntitled = SAFARI_TRIAL, proBusy = false;
+  function storeKit() { return window.Capacitor?.isNativePlatform?.() ? window.Capacitor.Plugins?.StoreKit : null; }
+  function cpuAllowed(diff) { return diff === 'easy' || (proEntitled && ['normal','master'].includes(diff)); }
+  function renderCpuAccess() {
+    if (!cpuAllowed(G.diff)) G.diff = 'easy';
+    document.querySelectorAll('.diff-pill').forEach(b => {
+      const diff=b.dataset.diff, locked=!cpuAllowed(diff);
+      b.dataset.locked=String(locked);
+      b.classList.toggle('active',diff===G.diff);
+      b.textContent=t('diff'+diff.charAt(0).toUpperCase()+diff.slice(1))+(diff==='easy'?'':' · PRO'+(locked?' 🔒':''));
+    });
+    $('trialNotice').hidden=!SAFARI_TRIAL;
+    $('proStatus').textContent=t(SAFARI_TRIAL?'trialLabel':proEntitled?'proOwned':storeKit()?'proRequired':'proWeb');
+    $('proPurchaseBtn').disabled=proBusy||proEntitled||!storeKit();
+    $('proRestoreBtn').disabled=proBusy||!storeKit();
+    refreshWardrobeAccess();
+  }
+  async function refreshPro() {
+    const sk=storeKit(); if(!sk){proEntitled=SAFARI_TRIAL;renderCpuAccess();return;}
+    try { proEntitled=(await sk.entitlement({id:IAI_PRODUCT})).entitled===true; } catch (_) {proEntitled=false;}
+    renderCpuAccess();
+  }
+  async function proAction(method) {
+    const sk=storeKit(); if(!sk||proBusy)return;
+    proBusy=true;renderCpuAccess();
+    try { await sk[method]({id:IAI_PRODUCT}); await refreshPro(); }
+    catch (_) { await refreshPro(); $('proStatus').textContent=t('proError'); }
+    finally { proBusy=false; const msg=$('proStatus').textContent; renderCpuAccess(); if(msg===t('proError')) $('proStatus').textContent=msg; }
+  }
+  const safeHtml=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  function normalizeProfile(p={}){
+    return {fighter:fighterIds.includes(p.fighter)?p.fighter:'samurai',armor:colorIds.includes(p.armor)?p.armor:'blue',
+      username:Array.from(String(p.username??'').replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g,'').trim()).slice(0,16).join('')};
+  }
+  function equippedProfile(){return proEntitled?normalizeProfile(S):null;}
+  function characterName(p){
+    const q=normalizeProfile(p);return t('color_'+q.armor)+( ['ja','zh-Hans','zh-Hant'].includes(S.lang)?'':' ')+t('fighter_'+q.fighter);
+  }
+  function profileName(p){return p.username ? p.username+' · '+characterName(p) : characterName(p);}
+  function fighterFrame(profile, pose=0) {
+    return 'assets/fighters/'+profile.fighter+'/'+profile.armor+'-'+pose+'.webp';
+  }
+  function profileSprite(profile) { return Promise.resolve(fighterFrame(profile)); }
+  // Pose and direction of the approved art, before mirroring.
+  const battleStances = {
+    samurai: { pose: 1, faces: 'right' }, ninja: { pose: 1, faces: 'left' },
+    kunoichi: { pose: 1, faces: 'right' }, warlord: { pose: 3, faces: 'left' },
+    lord: { pose: 3, faces: 'left' }, jester: { pose: 1, faces: 'left' }
+  };
+  function renderBattleFighter(id, profile, toward, label) {
+    const wrap = $(id), img = wrap.querySelector('img'), stance = battleStances[profile.fighter];
+    wrap.style.setProperty('--battle-facing', stance.faces === toward ? '1' : '-1');
+    img.src = fighterFrame(profile, stance.pose);
+    img.alt = label;
+  }
+  function renderPlayerSprite() {
+    renderBattleFighter('samuraiLeft', G.profile || {fighter:'samurai', armor:'blue'}, 'right', p1Name());
+    renderBattleFighter('samuraiRight', G.cpuProfile || {fighter:'samurai', armor:'red'}, 'left', p2Name());
+  }
+  let previewSeq=0;
+  function readWardrobe(){return normalizeProfile({fighter:$('wardrobeCharacter').value,armor:$('wardrobeColor').value,username:$('wardrobeUser').value});}
+  function previewWardrobe(){
+    const p=readWardrobe(),seq=++previewSeq;
+    $('wardrobeName').textContent=p.username?p.username+' · '+characterName(p):characterName(p);
+    $('wardrobeImage').alt=characterName(p);
+    profileSprite(p).then(src=>{if(seq===previewSeq)$('wardrobeImage').src=src;});
+  }
+  function fillWardrobe(p){
+    const x=$('wardrobeCharacter'),y=$('wardrobeColor');
+    x.replaceChildren(...fighterIds.map(id=>new Option(t('fighter_'+id),id)));
+    y.replaceChildren(...colorIds.map(id=>new Option(t('color_'+id),id)));
+    x.value=p.fighter;y.value=p.armor;$('wardrobeUser').value=p.username;previewWardrobe();
+  }
+  function refreshWardrobeAccess(){
+    const open=$('wardrobeModal').classList.contains('show');
+    $('wardrobeSave').disabled=!proEntitled;
+    $('wardrobeBuy').hidden=proEntitled;
+    $('wardrobeStatus').textContent=t(SAFARI_TRIAL?'trialLabel':proEntitled?'proOwned':'wardrobeLocked');
+    if(open)fillWardrobe(readWardrobe());
+  }
+  function openWardrobe(){
+    closeModal('proModal');fillWardrobe(normalizeProfile(S));refreshWardrobeAccess();openModal('wardrobeModal');
+  }
+  $('wardrobeBtn').addEventListener('click',openWardrobe);
+  $('wardrobeProBtn').addEventListener('click',openWardrobe);
+  ['wardrobeCharacter','wardrobeColor','wardrobeUser'].forEach(id=>$(id).addEventListener(id==='wardrobeUser'?'input':'change',previewWardrobe));
+  $('wardrobeSave').addEventListener('click',()=>{
+    if(!proEntitled){$('wardrobeStatus').textContent=t('wardrobeLocked');return;}
+    Object.assign(S,readWardrobe());saveSettings();$('wardrobeStatus').textContent=t('wardrobeSaved');toast(t('wardrobeSaved'));
+  });
+  $('wardrobeBuy').addEventListener('click',()=>{closeModal('wardrobeModal');openModal('proModal');});
+  const victoryLines = {
+    samurai: ['勝負あり。', '我が剣、見切った。'],
+    ninja: ['任務完了。', '影の勝ちだ。'],
+    kunoichi: ['華麗に、決まりました。', 'お見事でしたね。'],
+    warlord: ['我が勝利だ！', 'この一太刀、見たか！'],
+    lord: ['見事じゃ。', '余の勝ちじゃ。'],
+    jester: ['わっはっは！ わしの勝ちじゃ！', 'どうじゃ～！ まいったか～！']
+  };
+
+  // The six bundled clips are decoded during the opening, before the first duel.
+  // A direct file:// opening cannot fetch sibling WAVs in some browsers.
+  // The file-only bundle contains the same six WAVs, base64-encoded.
+  const localVoiceBank = location.protocol === 'file:' ? new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = 'assets/voices/ja/local-files.js';
+    script.onload = () => resolve(window.iaiLocalVoices);
+    script.onerror = () => reject(new Error('Local voice files unavailable'));
+    document.head.appendChild(script);
+  }) : null;
+
+  const Voice1 = {
+    clips: new Map(), active: null, generation: 0, lastVariant: {},
+    pickVariant(fighter) {
+      const prev = this.lastVariant[fighter];
+      const idx = prev === 0 ? 1 : prev === 1 ? 0 : (Math.random() < 0.5 ? 0 : 1);
+      this.lastVariant[fighter] = idx;
+      return idx;
+    },
+    load(key) {
+      if (!this.clips.has(key)) {
+        const ctx = Audio1.ensure();
+        if (!ctx) return Promise.reject(new Error('Audio unavailable'));
+        const path = 'assets/voices/ja/' + key + '.mp3';
+        const read = localVoiceBank
+          ? localVoiceBank.then(bank => Uint8Array.from(atob(bank[key]), c => c.charCodeAt(0)).buffer)
+          : fetch(path).then(response => {
+              if (!response.ok) throw new Error('Missing voice ' + key);
+              return response.arrayBuffer();
+            });
+        const ready = read.then(bytes => ctx.decodeAudioData(bytes)).catch(error => {
+          this.clips.delete(key);
+          throw error;
+        });
+        this.clips.set(key, ready);
+      }
+      return this.clips.get(key);
+    },
+    preload() {
+      for (const fighter of fighterIds) {
+        this.load(fighter + '-1').catch(() => {});
+        this.load(fighter + '-2').catch(() => {});
+      }
+    },
+    stop() {
+      this.generation++;
+      const source = this.active;
+      if (!source) return;
+      this.active = null;
+      source.onended = null;
+      source.stop();
+      source.disconnect();
+    },
+    async play(fighter, preview = false) {
+      this.stop();
+      const ticket = this.generation;
+      const status = $(preview && $('wardrobeModal').classList.contains('show') ? 'wardrobeVoiceStatus' : 'voiceCheckStatus');
+      if (!S.se || document.hidden || (!preview && !G.celebrating)) return;
+      const ctx = Audio1.ensure();
+      const idx = this.pickVariant(fighter);
+      const key = fighter + '-' + (idx + 1);
+      const line = (victoryLines[fighter] && victoryLines[fighter][idx]) || '';
+      const start = performance.now();
+      try {
+        if (!ctx) throw new Error('Audio unavailable');
+        const [clip] = await Promise.all([this.load(key), ctx.state === 'running' ? null : ctx.resume()]);
+        if (ticket !== this.generation || document.hidden || !S.se) return;
+        if (performance.now() - start > (preview ? 1000 : 350) || ctx.state !== 'running') throw new Error('Voice not ready');
+        const source = ctx.createBufferSource();
+        source.buffer = clip;
+        source.connect(Audio1.master);
+        this.active = source;
+        source.onended = () => {
+          source.disconnect();
+          if (this.active === source) this.active = null;
+        };
+        source.start();
+        status.textContent = '🔊 ' + line;
+      } catch (_) {
+        if (ticket === this.generation) status.textContent = t('voiceRetry');
+      }
+    },
+    preview(fighter) { this.play(fighter, true); }
+  };
+  const voiceUI={
+ ja:['🔊 ボイス試聴','🔊 勝利ボイスを再生','音声が聞こえない場合は再生ボタンを押してください。'],
+ en:['🔊 Voice test','🔊 Replay victory voice','If silent, tap replay.'],
+ 'zh-Hans':['🔊 试听','🔊 重播胜利语音','无声时请点击重播。'],'zh-Hant':['🔊 試聽','🔊 重播勝利語音','無聲時請點擊重播。'],
+ ko:['🔊 음성 듣기','🔊 승리 음성 재생','소리가 없으면 다시 재생하세요.'],es:['🔊 Probar voz','🔊 Repetir voz de victoria','Si no suena, pulsa repetir.'],fr:['🔊 Tester la voix','🔊 Rejouer la voix de victoire','Sans son, appuyez sur rejouer.'],de:['🔊 Stimme testen','🔊 Siegesstimme wiederholen','Bei Stille erneut abspielen.'],pt:['🔊 Testar voz','🔊 Repetir voz de vitória','Sem som, toque em repetir.'],it:['🔊 Prova voce','🔊 Ripeti voce di vittoria','Se muta, premi ripeti.'],th:['🔊 ทดลองเสียง','🔊 เล่นเสียงชัยชนะซ้ำ','ถ้าไม่มีเสียงให้กดเล่นซ้ำ'],vi:['🔊 Thử giọng','🔊 Phát lại giọng chiến thắng','Nếu không có tiếng, hãy phát lại.']};
+ for(const [lang,values] of Object.entries(voiceUI)){[I18N[lang].voiceTest,I18N[lang].voiceReplay,I18N[lang].voiceRetry]=values;}
+  const DANCE_MS=5400;
+  let danceSerial=0;
+  function clearVictoryFx(){
+    Voice1.stop(); danceSerial++;
+    $('arena').classList.remove('celebrate');$('victoryFx').replaceChildren();
+    const d=$('victoryDance');d.classList.remove('show');d.setAttribute('aria-hidden','true');
+    $('dancePetals').replaceChildren();
+  }
+  const poseTimes={
+    samurai:[0,750,1420,1630,2710,4000],
+    ninja:[0,650,1020,1290,2100,3100],
+    kunoichi:[0,650,1250,1880,2580,3570],
+    warlord:[0,830,1690,1960,2800,3900],
+    lord:[0,880,1580,2370,3270,4190],
+    jester:[0,550,1070,1720,2310,3400]
+  };
+  function stageDance(winner,seq,img) {
+    const rival=G.mode==='pro4p' ? G.last?.proWinner : 1;
+    const profile=winner==='p1' ? (G.profile || {fighter:'samurai',armor:'blue'})
+      : (G.mode==='cpu' && G.cpuProfile ? G.cpuProfile : {fighter:'samurai',armor:rival===2?'green':rival===3?'gold':'red'});
+    $('victoryDance').dataset.fighter=profile.fighter;
+    poseTimes[profile.fighter].forEach((time,pose)=>{
+      const src=fighterFrame(profile,pose);
+      const preload=new Image(); preload.src=src;
+      if(!time) img.src=src;
+      else T.set(()=>{ if(seq===danceSerial && G.celebrating) img.src=src; },time);
+    });
+  }
+  function startVictoryDance(winner){
+    if(G.phase!=='finished'||!G.celebrating||$('victoryDance').classList.contains('show'))return;
+    // Stop accepting late taps before leaving the match screen.
+    ['singleSlashBtn','p1SlashBtn','p2SlashBtn'].forEach(id=>$(id).classList.add('locked-out'));
+    document.querySelectorAll('.modal.show').forEach(m=>m.classList.remove('show'));
+    clearVictoryFx();const seq=danceSerial,d=$('victoryDance'),img=$('danceSprite');
+    $('battleScreen').classList.remove('active');
+    $('danceWinner').textContent=t('vicWin',{name:G.winnerName|| (winner==='p1'?p1Name():p2Name())});
+    img.alt=G.winnerName||'';
+    d.style.setProperty('--dance-facing','1');
+    stageDance(winner,seq,img);
+    for(let i=0;i<32;i++){const el=document.createElement('i');el.style.setProperty('--x',(i*37%100)+'%');el.style.setProperty('--delay',(.1+(i%12)*.15)+'s');el.style.setProperty('--dur',(3+(i%6)*.3)+'s');el.style.setProperty('--drift',((i%2?1:-1)*(30+i%7*9))+'px');$('dancePetals').appendChild(el);}
+    d.classList.add('show');d.setAttribute('aria-hidden','false');
+    Audio1.stopBgm(); Audio1.win(0.055);
+    const fighter = d.dataset.fighter;
+    const effect=(fn,ms)=>T.set(()=>{if(seq===danceSerial&&G.celebrating&&!document.hidden)fn();},ms);
+    $('voiceCheckStatus').textContent='';
+    Voice1.play(fighter);
+    if(fighter==='ninja'){effect(()=>Audio1.swish(),650);effect(()=>Audio1.slash(),1290);}
+    else if(fighter==='kunoichi'){effect(()=>Audio1.swish(),1250);effect(()=>Audio1.shing(),2580);}
+    else if(fighter==='warlord'){effect(()=>{Audio1.tone(72,.38,'sine',.24);Audio1.slash();},1690);effect(()=>Audio1.shing(),2800);}
+    else if(fighter==='lord'){effect(()=>Audio1.tone(784,.4,'triangle',.12),1580);effect(()=>Audio1.shing(),3270);}
+    else if(fighter==='jester'){effect(()=>Audio1.sweep(480,800,.18,.10),550);effect(()=>Audio1.pop(),1720);effect(()=>Audio1.tone(880,.24,'triangle',.13),3400);}
+    else {effect(()=>Audio1.slash(),1420);effect(()=>Audio1.shing(),2710);}
+    T.set(finishVictoryDance,DANCE_MS);
+  }
+  function finishVictoryDance(){
+    if(!G.celebrating||!$('victoryDance').classList.contains('show'))return;
+    G.celebrating=false;T.clear();clearVictoryFx();
+    $('battleScreen').classList.add('active');Audio1.syncBgm();showVictory();
+  }
+  $('danceSkip').addEventListener('click',finishVictoryDance);
+  $('voiceTestBtn').addEventListener('click',()=>{Audio1.unlock();Voice1.preview(readWardrobe().fighter);});
+  $('vicVoiceBtn').addEventListener('click',()=>{Audio1.unlock();Voice1.preview($('victoryDance').dataset.fighter||'samurai');});
+  for(const id of ['vicHomeBtn','vicRetryBtn'])$(id).addEventListener('click',()=>Voice1.stop(),true);
+  $('proPurchaseBtn').addEventListener('click',()=>proAction('purchase'));
+  $('proRestoreBtn').addEventListener('click',()=>proAction('restore'));
   document.querySelectorAll('.diff-pill').forEach(btn => {
     btn.addEventListener('click', () => {
-      document.querySelectorAll('.diff-pill').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      G.diff = btn.getAttribute('data-diff');
+      const diff=btn.dataset.diff;
+      if(!cpuAllowed(diff)){openModal('proModal');return;}
+      G.diff=diff;renderCpuAccess();
     });
   });
 
@@ -2307,7 +2771,7 @@
   /* ============================================================
      8.5) 戦績・段位・ランキング・シェア
   ============================================================ */
-  const ST_KEY = 'setsuna_stats_v1';
+  const ST_KEY = SAFARI_TRIAL ? 'setsuna_stats_v1_trial' : 'setsuna_stats_v1';
   const DEF_ST = { matches: 0, wins: 0, streak: 0, bestStreak: 0, bestMs: null, sumMs: 0, nTimes: 0 };
   function loadStats() {
     try {
@@ -2494,7 +2958,7 @@
   $('statsShareBtn2').addEventListener('click', doShare);
   $('titleShareBtn').addEventListener('click', doShare);
   $('vicShareBtn').addEventListener('click', doShare);
-  $('vicStatsBtn').addEventListener('click', () => { $('victoryOverlay').classList.remove('show'); openStats(); });
+  $('vicStatsBtn').addEventListener('click', () => { Voice1.stop(); $('victoryOverlay').classList.remove('show'); openStats(); });
   $('rankTabs').addEventListener('click', e => {
     const b = e.target.closest('[data-rtab]');
     if (!b) return;
@@ -2526,6 +2990,7 @@
      9) 動的再描画（言語切替時）
   ============================================================ */
   function refreshDynamic() {
+    renderCpuAccess();
     if ($('lobbyScreen').classList.contains('active')) renderLobby();
     if ($('battleScreen').classList.contains('active')) {
       updateBattleLabels(); renderDots(); renderRoster();
@@ -2536,7 +3001,7 @@
       $('vicTitle').textContent = t('vicWin', { name: G.winnerName || (p1w ? p1Name() : p2Name()) });
       const best = G.p1Times.length ? (Math.min.apply(null, G.p1Times) / 1000).toFixed(3) + t('sec') : '-';
       const avg = G.p1Times.length ? (G.p1Times.reduce((a, b) => a + b, 0) / G.p1Times.length / 1000).toFixed(3) + t('sec') : '-';
-      $('vicStats').innerHTML = t('vicScore', { a: G.p1, b: G.p2 }) + '<br>' + t('vicTimes', { p1: p1Name(), best: best, avg: avg });
+      $('vicStats').innerHTML = t('vicScore', { a: G.p1, b: G.p2 }) + '<br>' + t('vicTimes', { p1: safeHtml(p1Name()), best: best, avg: avg });
     }
     buildStamps($('lobbyStamps'));
     buildStamps($('battleStamps'));
@@ -2552,18 +3017,20 @@
   applyI18n();
   renderStats();
   renderLobby();
+  renderCpuAccess(); refreshPro();
   document.documentElement.dataset.gameReady = "1";
   try { playOpening(false); } catch (e) { endOpening(); }
 
-  // 初回のユーザー操作でオーディオ解錠 → BGM開始
-  const unlock = () => {
-    Audio1.ensure();
-    if (S.bgm) Audio1.startBgm();
-    document.removeEventListener('pointerdown', unlock);
-    document.removeEventListener('keydown', unlock);
-  };
-  document.addEventListener('pointerdown', unlock);
-  document.addEventListener('keydown', unlock);
+  // Safari/WKWebView: touchend/pointerup are activation gestures; retry after interruptions.
+  Voice1.preload();
+  const unlock = () => Audio1.unlock();
+  window.addEventListener('pagehide', () => Voice1.stop());
+  ['pointerdown','pointerup','touchend','click','keydown'].forEach(ev => document.addEventListener(ev, unlock, {capture:true, passive:true}));
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { Voice1.stop(); Audio1.stopBgm(); if(Audio1.master) Audio1.master.gain.value=0; }
+    else { if(Audio1.master) Audio1.master.gain.value=G.phase==='waiting'?0:0.9; Audio1.syncBgm(); refreshPro(); }
+  });
+  window.addEventListener('pageshow', () => { Audio1.syncBgm(); refreshPro(); });
 
   // デバッグ用（検証スクリプトが未定義キーを確認）
   window.__iaido = { S: S, G: G, L: L, missing: missingKeys, t: t };
