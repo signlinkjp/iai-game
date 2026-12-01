@@ -723,6 +723,29 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
   #netChip.show{display:block;}
   #netChip.live{color:#bdf6c4;border-color:rgba(117,228,134,.55);}
   #qrStatus{font-size:13px;font-weight:800;line-height:1.5;text-align:center;color:#ffe2a0;margin:0 0 10px;min-height:20px;}
+
+  /* ===== 2026-12-02 実機フィードバック：見合いの可読性・キャラ位置・折り返し ===== */
+  /* 対戦画面が position:relative で内容の高さ（約417px）に潰れ、キャラが画面中ほどに
+     取り残されて「見合い…」の真下に寄っていた。全画面（.screen と同じ inset:0）に戻す。 */
+  #battleScreen{position:absolute;inset:0;}
+  /* キャラを下げる：足元とタップボタンの間隔だけ残す */
+  #battleScreen .samurai-stage{padding:0 2px clamp(16px,3.5vh,32px);}
+  /* 見合い…＜斬‼️＜一本‼️ の段階差を保ったまま、見合いを読める大きさへ */
+  .signal-banner[data-brush="miai"] #signalBrush{height:clamp(38px,8.2vh,52px);}
+  .signal-banner[data-brush="kiru"] #signalBrush{height:clamp(64px,14vh,92px);}
+  .signal-banner[data-brush="ippon"] #signalBrush{height:clamp(76px,17vh,108px);}
+  /* 対戦HUDの名前は「蒼侍（あなた）」の途中で折り返さない */
+  .fighter-name .hud-main,.fighter-name .hud-sub{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  /* 難易度チップは2段組み（CPU 中級／PRO 🔒）で揃える */
+  .diff-pill{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;}
+  .diff-pill .dp-main,.diff-pill .dp-pro{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .diff-pill .dp-pro{font-size:.84em;font-weight:900;letter-spacing:.04em;margin-top:1px;opacity:.95;}
+  /* 説明文の行末に1〜2文字だけ残る折り返しを避ける */
+  .mode-desc,.subtitle,.title-sub{text-wrap:balance;}
+  /* タイトルの幅広ボタンは「…対戦」と「（相手はWebで参加）」で分ける */
+  .online-btn .ob-text{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;line-height:1.28;}
+  .online-btn .ob-l1,.online-btn .ob-l2{display:block;max-width:100%;}
+  .online-btn .ob-l2{font-size:.9em;font-weight:700;opacity:.92;}
 </style>
 </head>
 <body>
@@ -816,7 +839,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
         </button>
       </div>
 
-      <button class="online-btn" id="qrInviteBtn" style="border-style:solid;border-color:rgba(255,204,77,.45);background:linear-gradient(135deg,rgba(255,154,60,.16),rgba(56,189,248,.12));margin-bottom:8px;"><span>📱</span><span data-i18n="bQrInvite">QRコード招待対戦（相手はWebで参加）</span></button>
+      <button class="online-btn" id="qrInviteBtn" style="border-style:solid;border-color:rgba(255,204,77,.45);background:linear-gradient(135deg,rgba(255,154,60,.16),rgba(56,189,248,.12));margin-bottom:8px;"><span aria-hidden="true">📱</span><span class="ob-text" data-i18n="bQrInvite" data-i18n-break="（(">QRコード招待対戦（相手はWebで参加）</span></button>
       <button class="online-btn" id="onlineBtn"><span>🌐</span><span data-i18n="bOnline">オンライン対戦（試作ロビー）</span></button>
 
       <button class="btn ghost" id="wardrobeBtn" data-i18n="wardrobeTitle">👑 PRO キャラクター・名前設定</button>
@@ -1844,10 +1867,25 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
   /* ============================================================
      4) i18n 適用
   ============================================================ */
+  function escHtml(value) {
+    return String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+  // data-i18n-break="（(" を持つ要素は、その文字の直前で読みやすい2段に分ける（例：QRコード招待対戦／（相手はWebで参加））
+  function i18nLines(value, breakChars) {
+    if (!breakChars) return null;
+    const idx = Array.from(breakChars).map(c => value.indexOf(c)).filter(i => i > 0).sort((a, b) => a - b)[0];
+    if (idx === undefined) return null;
+    return [value.slice(0, idx).trim(), value.slice(idx).trim()];
+  }
   function applyI18n() {
     document.documentElement.lang = S.lang;
     document.title = t('appTitle');
-    document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.getAttribute('data-i18n')); });
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const value = t(el.getAttribute('data-i18n'));
+      const lines = i18nLines(value, el.getAttribute('data-i18n-break'));
+      if (lines) el.innerHTML = '<span class="ob-l1">' + escHtml(lines[0]) + '</span><span class="ob-l2">' + escHtml(lines[1]) + '</span>';
+      else el.textContent = value;
+    });
     document.querySelectorAll('[data-i18n-html]').forEach(el => { el.innerHTML = t(el.getAttribute('data-i18n-html')); });
     document.querySelectorAll('[data-i18n-ph]').forEach(el => { el.placeholder = t(el.getAttribute('data-i18n-ph')); });
     document.querySelectorAll('[data-i18n-aria]').forEach(el => { el.setAttribute('aria-label', t(el.getAttribute('data-i18n-aria'))); });
@@ -1855,6 +1893,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     renderPolicy();
     renderProLists();
     refreshDynamic();
+    if (typeof renderCpuAccess === 'function') renderCpuAccess();
     if (typeof updateSignalBrush === 'function') updateSignalBrush();
   }
 
@@ -2588,7 +2627,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
       const diff=b.dataset.diff, locked=!cpuAllowed(diff);
       b.dataset.locked=String(locked);
       b.classList.toggle('active',diff===G.diff);
-      b.textContent=t('diff'+diff.charAt(0).toUpperCase()+diff.slice(1))+(diff==='easy'?'':' · PRO'+(locked?' 🔒':''));
+      b.innerHTML='<span class="dp-main">'+escHtml(t('diff'+diff.charAt(0).toUpperCase()+diff.slice(1)))+'</span>'+(diff==='easy'?'':'<span class="dp-pro">PRO'+(locked?' 🔒':'')+'</span>');
     });
     $('trialNotice').hidden=!SAFARI_TRIAL;
     $('proStatus').textContent=t(SAFARI_TRIAL?'trialLabel':proEntitled?'proOwned':storeKit()?'proRequired':'proWeb');
