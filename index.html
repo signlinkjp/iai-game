@@ -596,38 +596,91 @@
 .topbar .brand{display:flex;align-items:center;}
 .topbar .brand img{width:min(100%,110px);height:auto;object-fit:contain;}
 #battleScreen .signal-text.strike{font-size:min(calc(50px * var(--fs)),64px,15vw);}
-html[lang="ja"] #battleScreen .signal-text:not(.strike):not(.point):not(.foul),html[lang="ja"] #battleScreen .signal-text.strike,html[lang="ja"] #battleScreen .signal-text.point{font-size:0;color:transparent;text-shadow:none;letter-spacing:0;padding:0;line-height:0;box-sizing:border-box;transition:none!important;max-width:100%;background-position:center;background-repeat:no-repeat;background-size:contain;}
-html[lang="ja"] #battleScreen .signal-text:not(.strike):not(.point):not(.foul){width:min(66vw,260px);height:min(18vw,68px);background-color:#101b30e8;border:1px solid #d7af6b;box-shadow:0 5px 16px #0007;border-radius:9px;}
-html[lang="ja"] #battleScreen .signal-text.strike{width:min(52vw,214px);height:min(23vw,91px);background-color:#be3118e6;border:1px solid #ffcf78;box-shadow:0 0 20px #fb8500aa;transform:none;border-radius:12px;}
 html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
-html[lang="ja"] #battleScreen .signal-text.point{width:min(77vw,320px);height:min(35vw,139px);transform:rotate(-13deg);background-color:transparent;border:0;box-shadow:none;filter:drop-shadow(0 3px 2px #180900) drop-shadow(0 0 8px #ff8d2c);}
-@media(max-height:570px){html[lang="ja"] #battleScreen .signal-text.point{width:min(65vw,260px);height:min(26vw,94px);}}
-html[lang="ja"] #battleScreen .signal-text:not(.strike):not(.point):not(.foul){background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20367%20114%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23fff9e9%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23e7b75b%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cg%20stroke%3D%22%2321160d%22%20stroke-width%3D%223%22%20stroke-linejoin%3D%22round%22%20fill%3D%22url%28%23g%29%22%20paint-order%3D%22stroke%20fill%22%3E%3Cg%20transform%3D%22translate%284%2C7%29%20scale%281.0%2C1%29%20rotate%28-3%2050%2050%29%22%3E%3Cpath%20d%3D%22M17%209%20Q25%205%2029%2011%20L27%2050%20Q24%2058%2018%2056%20L16%2023Z%22%2F%3E%3Cpath%20d%3D%22M23%2011%20Q43%207%2073%207%20L79%2014%20Q72%2035%2074%2053%20L67%2056%20L63%2016%20Q44%2017%2025%2019Z%22%2F%3E%3Cpath%20d%3D%22M26%2026%20Q45%2023%2069%2023%20L68%2029%20L27%2033Z%22%2F%3E%3Cpath%20d%3D%22M26%2039%20Q48%2036%2069%2036%20L68%2042%20L27%2045Z%22%2F%3E%3Cpath%20d%3D%22M23%2052%20Q44%2047%2070%2048%20L69%2054%20L26%2059Z%22%2F%3E%3Cpath%20d%3D%22M40%2053%20Q48%2058%2039%2073%20Q25%2091%205%2096%20Q26%2079%2033%2066Z%22%2F%3E%3Cpath%20d%3D%22M56%2053%20Q65%2049%2065%2058%20Q61%2073%2065%2080%20Q72%2085%2085%2079%20L93%2067%20Q98%2085%2088%2091%20Q65%20100%2056%2087%20Q50%2075%2056%2053Z%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%28104%2C7%29%20scale%281.0%2C1%29%20rotate%282%2050%2050%29%22%3E%3Cpath%20d%3D%22M47%205%20Q56%203%2057%2011%20Q44%2036%208%2053%20L2%2051%20Q30%2031%2047%205Z%22%2F%3E%3Cpath%20d%3D%22M52%2011%20Q66%2030%2096%2042%20L98%2049%20Q72%2047%2050%2025Z%22%2F%3E%3Cpath%20d%3D%22M29%2040%20Q49%2036%2070%2037%20L72%2044%20Q48%2044%2026%2049Z%22%2F%3E%3Cpath%20d%3D%22M22%2058%20Q26%2051%2032%2056%20L35%2086%20L27%2091%20Q20%2074%2022%2058Z%22%2F%3E%3Cpath%20d%3D%22M29%2056%20Q53%2049%2078%2051%20L84%2057%20Q77%2071%2077%2088%20L69%2089%20L67%2061%20Q47%2062%2031%2065Z%22%2F%3E%3Cpath%20d%3D%22M31%2079%20Q50%2075%2074%2076%20L76%2084%20Q52%2083%2032%2090Z%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%28204%2C7%29%20scale%280.85%2C1%29%20rotate%28-2%2050%2050%29%22%3E%3Cpath%20d%3D%22M14%2017%20Q25%2012%2025%2022%20Q16%2051%2027%2072%20Q36%2070%2048%2049%20Q42%2070%2034%2082%20Q27%2090%2020%2082%20Q3%2058%2014%2017Z%22%2F%3E%3Cpath%20d%3D%22M63%2023%20Q78%2021%2091%2043%20Q100%2064%2087%2072%20L83%2065%20Q83%2044%2063%2023Z%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%28289%2C7%29%20scale%280.73%2C1%29%20rotate%282%2050%2050%29%22%3E%3Cpath%20d%3D%22M12%2079%20Q21%2075%2024%2084%20Q24%2091%2015%2092%20Q8%2089%2012%2079Z%22%2F%3E%3Cpath%20d%3D%22M40%2076%20Q49%2073%2052%2082%20Q51%2090%2043%2090%20Q36%2087%2040%2076Z%22%2F%3E%3Cpath%20d%3D%22M69%2072%20Q80%2070%2081%2080%20Q79%2088%2072%2086%20Q65%2084%2069%2072Z%22%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3C%2Fsvg%3E");}
-html[lang="ja"] #battleScreen .signal-text.strike{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20218%20114%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23fff8c7%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23e7b75b%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cg%20stroke%3D%22%23391309%22%20stroke-width%3D%223%22%20stroke-linejoin%3D%22round%22%20fill%3D%22url%28%23g%29%22%20paint-order%3D%22stroke%20fill%22%3E%3Cg%20transform%3D%22translate%284%2C7%29%20scale%281.07%2C1%29%20rotate%28-3%2050%2050%29%22%3E%3Cpath%20d%3D%22M8%2014%20Q29%209%2048%2011%20L51%2016%20Q29%2018%207%2022Z%22%2F%3E%3Cpath%20d%3D%22M23%204%20Q30%200%2031%2010%20L29%2090%20Q24%2099%2020%2094%20L21%2029Z%22%2F%3E%3Cpath%20d%3D%22M8%2027%20L14%2023%20Q17%2037%2016%2060%20L9%2064%20Q6%2045%208%2027Z%22%2F%3E%3Cpath%20d%3D%22M15%2026%20Q31%2021%2046%2023%20L51%2029%20L47%2060%20L40%2061%20L39%2031%20L15%2034Z%22%2F%3E%3Cpath%20d%3D%22M14%2039%20L44%2035%20L45%2042%20L15%2046Z%22%2F%3E%3Cpath%20d%3D%22M13%2054%20L47%2049%20L46%2057%20L13%2062Z%22%2F%3E%3Cpath%20d%3D%22M4%2069%20Q27%2063%2053%2064%20L55%2070%20Q25%2076%204%2079Z%22%2F%3E%3Cpath%20d%3D%22M83%206%20Q94%201%2093%209%20Q79%2021%2060%2024%20L57%2019%20Q74%2012%2083%206Z%22%2F%3E%3Cpath%20d%3D%22M56%2017%20Q65%2012%2065%2024%20L62%2057%20Q58%2084%2043%2098%20Q52%2076%2054%2050Z%22%2F%3E%3Cpath%20d%3D%22M64%2038%20Q80%2034%2099%2033%20L98%2042%20L64%2047Z%22%2F%3E%3Cpath%20d%3D%22M80%2039%20Q87%2035%2087%2045%20L85%2090%20Q81%2099%2077%2093%20L77%2059Z%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%28111%2C7%29%20scale%280.35%2C1%29%20rotate%282%2050%2050%29%22%3E%3Cpath%20d%3D%22M43%208%20Q56%202%2061%2012%20L49%2065%20Q46%2074%2042%2064%20L42%2023Z%22%2F%3E%3Cpath%20d%3D%22M39%2082%20Q45%2073%2053%2080%20Q59%2090%2049%2094%20Q37%2096%2039%2082Z%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%28146%2C7%29%20scale%280.34%2C1%29%20rotate%28-2%2050%2050%29%22%3E%3Cpath%20d%3D%22M43%208%20Q56%202%2061%2012%20L49%2065%20Q46%2074%2042%2064%20L42%2023Z%22%2F%3E%3Cpath%20d%3D%22M39%2082%20Q45%2073%2053%2080%20Q59%2090%2049%2094%20Q37%2096%2039%2082Z%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%28180%2C7%29%20scale%280.33%2C1%29%20rotate%282%2050%2050%29%22%3E%3Cpath%20d%3D%22M43%208%20Q56%202%2061%2012%20L49%2065%20Q46%2074%2042%2064%20L42%2023Z%22%2F%3E%3Cpath%20d%3D%22M39%2082%20Q45%2073%2053%2080%20Q59%2090%2049%2094%20Q37%2096%2039%2082Z%22%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3C%2Fsvg%3E");}
-html[lang="ja"] #battleScreen .signal-text.point{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20252%20114%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23fff5c4%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23e7b75b%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cg%20stroke%3D%22%2331160b%22%20stroke-width%3D%223%22%20stroke-linejoin%3D%22round%22%20fill%3D%22url%28%23g%29%22%20paint-order%3D%22stroke%20fill%22%3E%3Cg%20transform%3D%22translate%284%2C7%29%20scale%281.0%2C1%29%20rotate%28-3%2050%2050%29%22%3E%3Cpath%20d%3D%22M5%2048%20Q30%2038%2054%2040%20Q74%2038%2096%2035%20L92%2044%20Q59%2054%2012%2057%20Q5%2055%205%2048Z%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%28104%2C7%29%20scale%281.0%2C1%29%20rotate%282%2050%2050%29%22%3E%3Cpath%20d%3D%22M7%2024%20Q39%2018%2088%2016%20L95%2022%20Q61%2028%209%2033Z%22%2F%3E%3Cpath%20d%3D%22M47%203%20Q57%200%2057%2012%20L53%2092%20Q47%20100%2042%2094%20L44%2037Z%22%2F%3E%3Cpath%20d%3D%22M43%2030%20Q49%2034%2041%2047%20Q22%2078%201%2086%20Q22%2062%2043%2030Z%22%2F%3E%3Cpath%20d%3D%22M55%2030%20Q71%2057%2098%2073%20L94%2083%20Q70%2079%2052%2045Z%22%2F%3E%3Cpath%20d%3D%22M27%2068%20Q50%2061%2075%2063%20L77%2070%20Q50%2073%2027%2077Z%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%28204%2C7%29%20scale%280.43%2C1%29%20rotate%28-2%2050%2050%29%22%3E%3Cpath%20d%3D%22M43%208%20Q56%202%2061%2012%20L49%2065%20Q46%2074%2042%2064%20L42%2023Z%22%2F%3E%3Cpath%20d%3D%22M39%2082%20Q45%2073%2053%2080%20Q59%2090%2049%2094%20Q37%2096%2039%2082Z%22%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3C%2Fsvg%3E");}
+@media(max-height:570px){
 
-
-  /* Unified brush countdown & layout polish */
+  
+  @font-face {
+    font-family: 'YujiMai';
+    src: url('assets/fonts/YujiMai.ttf') format('truetype');
+    font-weight: 400 900;
+    font-style: normal;
+    font-display: swap;
+  }
+  /* Build 7: Unified YujiMai Gyosho brush typography & raised fighter stage */
   .hud-name{line-height:1.22;display:flex;flex-direction:column;gap:2px}
   .hud-right .hud-name{align-items:flex-end}
   .hud-main{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;font-size:13px;font-weight:800}
   .hud-sub{display:block;white-space:nowrap;font-size:10.5px;font-weight:600;opacity:.82;letter-spacing:.02em}
-  .samurai-stage{padding:0 2px;align-items:flex-end;margin-bottom:4px}
+  .samurai-stage{padding:0 2px clamp(44px,8.2vh,74px);align-items:flex-end;margin-bottom:0}
   .samurai-wrap{width:48%;position:relative}
   .samurai-wrap::after{content:'';position:absolute;bottom:2px;left:50%;transform:translateX(-50%);width:74%;height:18px;background:radial-gradient(ellipse at center,rgba(12,8,6,.56) 0%,rgba(12,8,6,.22) 55%,rgba(12,8,6,0) 78%);pointer-events:none;z-index:0}
   .samurai-wrap .figure{width:min(54vw,252px);position:relative;z-index:1}
   .samurai-wrap .figure img{max-height:290px;filter:drop-shadow(0 8px 14px rgba(18,10,6,.48)) saturate(0.95) contrast(0.98) brightness(0.97)}
-  #battleScreen .signal-text.cd-3,#battleScreen .signal-text.cd-2,#battleScreen .signal-text.cd-1,#battleScreen .signal-text.cd-kessen{font-family:'Hiragino Mincho ProN','YuMincho','Klee',serif;font-weight:900;background-color:transparent;border:0;box-shadow:none;filter:drop-shadow(0 3px 2px #180900) drop-shadow(0 0 10px rgba(255,180,60,.65));animation:cdPop .26s cubic-bezier(.2,1.3,.4,1) both}
-  @keyframes cdPop{0%{transform:scale(.62);opacity:.2}100%{transform:scale(1);opacity:1}}
-  html[lang="ja"] #battleScreen .signal-text.cd-3,html[lang="ja"] #battleScreen .signal-text.cd-2,html[lang="ja"] #battleScreen .signal-text.cd-1,html[lang="ja"] #battleScreen .signal-text.cd-kessen{font-size:0;color:transparent;text-shadow:none;padding:0;background-position:center;background-repeat:no-repeat;background-size:contain}
-  html[lang="ja"] #battleScreen .signal-text.cd-3,html[lang="ja"] #battleScreen .signal-text.cd-2,html[lang="ja"] #battleScreen .signal-text.cd-1{width:min(36vw,140px);height:min(32vw,120px)}
-  html[lang="ja"] #battleScreen .signal-text.cd-kessen{width:min(78vw,320px);height:min(28vw,112px)}
-  html[lang="ja"] #battleScreen .signal-text.cd-3{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20120%20114%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23fff9e9%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23e7b75b%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cg%20stroke%3D%22%2321160d%22%20stroke-width%3D%224%22%20stroke-linejoin%3D%22round%22%20fill%3D%22url%28%23g%29%22%20paint-order%3D%22stroke%20fill%22%3E%3Ctext%20x%3D%2260%22%20y%3D%2292%22%20text-anchor%3D%22middle%22%20font-family%3D%22Hiragino%20Mincho%20ProN%2C%20YuMincho%2C%20Klee%2C%20serif%22%20font-weight%3D%22900%22%20font-size%3D%2294%22%3E3%3C%2Ftext%3E%3C%2Fg%3E%3C%2Fsvg%3E")}
-  html[lang="ja"] #battleScreen .signal-text.cd-2{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20120%20114%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23fff9e9%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23e7b75b%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cg%20stroke%3D%22%2321160d%22%20stroke-width%3D%224%22%20stroke-linejoin%3D%22round%22%20fill%3D%22url%28%23g%29%22%20paint-order%3D%22stroke%20fill%22%3E%3Ctext%20x%3D%2260%22%20y%3D%2292%22%20text-anchor%3D%22middle%22%20font-family%3D%22Hiragino%20Mincho%20ProN%2C%20YuMincho%2C%20Klee%2C%20serif%22%20font-weight%3D%22900%22%20font-size%3D%2294%22%3E2%3C%2Ftext%3E%3C%2Fg%3E%3C%2Fsvg%3E")}
-  html[lang="ja"] #battleScreen .signal-text.cd-1{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20120%20114%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23fff9e9%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23e7b75b%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cg%20stroke%3D%22%2321160d%22%20stroke-width%3D%224%22%20stroke-linejoin%3D%22round%22%20fill%3D%22url%28%23g%29%22%20paint-order%3D%22stroke%20fill%22%3E%3Ctext%20x%3D%2260%22%20y%3D%2292%22%20text-anchor%3D%22middle%22%20font-family%3D%22Hiragino%20Mincho%20ProN%2C%20YuMincho%2C%20Klee%2C%20serif%22%20font-weight%3D%22900%22%20font-size%3D%2294%22%3E1%3C%2Ftext%3E%3C%2Fg%3E%3C%2Fsvg%3E")}
-  html[lang="ja"] #battleScreen .signal-text.cd-kessen{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20340%20114%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23fff9e9%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23e7b75b%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cg%20stroke%3D%22%2321160d%22%20stroke-width%3D%224%22%20stroke-linejoin%3D%22round%22%20fill%3D%22url%28%23g%29%22%20paint-order%3D%22stroke%20fill%22%3E%3Ctext%20x%3D%22170%22%20y%3D%2290%22%20text-anchor%3D%22middle%22%20font-family%3D%22Hiragino%20Mincho%20ProN%2C%20YuMincho%2C%20Klee%2C%20serif%22%20font-weight%3D%22900%22%20font-size%3D%2284%22%20letter-spacing%3D%224%22%3E%E6%B1%BA%E6%88%A6%E2%80%BC%3C%2Ftext%3E%3C%2Fg%3E%3C%2Fsvg%3E")}
-  html:not([lang="ja"]) #battleScreen .signal-text.cd-3,html:not([lang="ja"]) #battleScreen .signal-text.cd-2,html:not([lang="ja"]) #battleScreen .signal-text.cd-1{font-size:clamp(54px,15vw,76px);color:#ffe9a8}
-  html:not([lang="ja"]) #battleScreen .signal-text.cd-kessen{font-size:clamp(38px,11vw,56px);color:#ffe9a8}
+
+  #battleScreen .signal-text{
+    font-family:'YujiMai','Hiragino Mincho ProN','YuMincho',serif !important;
+    font-weight:900;
+    line-height:1.15;
+    letter-spacing:.08em;
+    border-radius:12px;
+    transition:transform .16s ease;
+  }
+  #battleScreen .signal-text:not(.strike):not(.point):not(.foul):not(.cd-3):not(.cd-2):not(.cd-1):not(.cd-kessen){
+    font-size:clamp(24px,6.4vw,34px) !important;
+    padding:8px 24px;
+    background:#101b30e8;
+    border:1.5px solid #d7af6b;
+    color:#fff5d6;
+    text-shadow:0 2px 6px rgba(0,0,0,.85);
+    box-shadow:0 6px 18px rgba(0,0,0,.5);
+  }
+  #battleScreen .signal-text.strike{
+    font-size:clamp(42px,11.5vw,58px) !important;
+    padding:10px 28px;
+    background:linear-gradient(135deg,#c83218e8,#8a1808e8);
+    border:2px solid #ffd478;
+    color:#fff6cc;
+    text-shadow:0 3px 8px rgba(40,8,0,.9),0 0 14px rgba(255,190,70,.65);
+    box-shadow:0 0 24px rgba(251,133,0,.68);
+  }
+  #battleScreen .signal-text.point{
+    font-size:clamp(54px,14.5vw,74px) !important;
+    padding:8px 18px;
+    background:transparent !important;
+    border:0 !important;
+    box-shadow:none !important;
+    color:#ffe89e !important;
+    transform:rotate(-8deg) scale(1.04);
+    text-shadow:0 3px 0 #2b1406, 0 5px 14px rgba(0,0,0,.9), 0 0 18px rgba(255,155,40,.85);
+  }
+  #battleScreen .signal-text.foul{
+    font-family:'YujiMai','Hiragino Mincho ProN','YuMincho',serif !important;
+    font-size:clamp(20px,5.2vw,26px) !important;
+  }
+  #battleScreen .signal-text.cd-3,
+  #battleScreen .signal-text.cd-2,
+  #battleScreen .signal-text.cd-1,
+  #battleScreen .signal-text.cd-kessen{
+    background:transparent !important;
+    border:0 !important;
+    box-shadow:none !important;
+    color:#ffe89e !important;
+    text-shadow:0 3px 0 #2b1406, 0 6px 16px rgba(0,0,0,.9), 0 0 18px rgba(255,175,55,.8);
+    animation:cdPop .28s cubic-bezier(.2,1.3,.4,1) both;
+  }
+  #battleScreen .signal-text.cd-3,
+  #battleScreen .signal-text.cd-2,
+  #battleScreen .signal-text.cd-1{
+    font-size:clamp(68px,19vw,94px) !important;
+    padding:4px 18px;
+  }
+  #battleScreen .signal-text.cd-kessen{
+    font-size:clamp(48px,13.5vw,70px) !important;
+    padding:6px 16px;
+    letter-spacing:.1em;
+  }
+  @keyframes cdPop{0%{transform:scale(.58);opacity:.15}100%{transform:scale(1);opacity:1}}
 </style>
 </head>
 <body>
@@ -1139,7 +1192,7 @@ html[lang="ja"] #battleScreen .signal-text.point{background-image:url("data:imag
       footer: 'IAI!! v1.0 · データは端末内のみで完結',
       back: '戻る', roundN: '第{n}本', slash: '⚔️ 居合斬り！', slashSub: '合図が鳴った瞬間にタップ！',
       p1Slash: '蒼侍 斬！', p2Slash: '紅侍 斬！',
-      waiting: '見合い…', ready: '斬！！！', point: '一本！',
+      waiting: '見合い…', ready: '斬‼️', point: '一本‼️',
       foulP1: '蒼侍 お手付き！', foulP2: '紅侍 お手付き！',
       verdict: '{name}の一本！', verdictFoul: '{name}の一本（相手お手付き）',
       sec: '秒', noResp: '未反応', foul: 'お手付き',
