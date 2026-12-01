@@ -43,3 +43,20 @@ python3 -m http.server   # ローカルサーバー経由で確認する場合
 - オンライン対戦は試作ロビーのUI確認用で、実際の通信対戦は未実装です。
 
 CPU range tuning: easy 480–750 ms, normal 400–600 ms, master 270–450 ms. See READ-ME-FIRST.md.
+
+## RC4 battle layout adjustment (2026-12-01)
+- Enlarged waiting / strike / point signals and battle figures only; adaptive screen caps.
+- Chromium layout checked at 320x568, 390x844, 430x932; all 3 Japanese cues fit arena and figures clear controls.
+- 390px standard font: waiting 31.2→44.2px, strike 58→74.1px, point 24.7→31.2px, fighter width 183.3→210.6px.
+- Source JS and assets unchanged; VOICEVOX audio generation still pending. Safari real-device and TestFlight not tested.
+
+## RC4 audio recovery (2026-12-01)
+- Restored opening sound initialization and added a localized tap-to-start fallback only if the browser blocks audio.
+- Foreground / pageshow / focus / session-state recovery resumes AudioContext and restores eligible BGM; disconnects stale audio graph on background.
+- Ambient audio session (web where supported and native iOS) respects silent mode; existing separate SE/BGM switches and silent reaction waiting phase retained.
+- Chromium test: opening clang invocation, simulated context suspend/foreground resume, BGM/SE OFF, zero page JS errors. npm test and www generation passed. Physical iPhone speaker, silent switch, interruptions and native build are not yet verified. VOICEVOX clips still pending.
+- No main, Apple build, or TestFlight operations.
+
+RC4 brush typography: shared approved logo, offline Japanese cue art, smaller strike and diagonal point.
+
+RC4 brush typography: shared approved logo, offline Japanese cue art, smaller strike and diagonal point.

@@ -575,8 +575,39 @@
 
   .home-logo{display:flex;width:100%;justify-content:center;margin:0 auto 3px;min-width:0;}
   .home-brush-logo{display:block;width:min(100%,300px);height:auto;object-fit:contain;filter:drop-shadow(0 3px 5px #0008);}
+  /* RC4 battle readability: two type steps and larger fighters. */
+  #battleScreen .signal-text:not(.strike):not(.point):not(.foul){font-size:min(calc(34px * var(--fs)),52px,11.5vw);}
+  #battleScreen .signal-text.strike{font-size:min(calc(70px * var(--fs)),86px,19vw);padding:8px 12px;letter-spacing:.025em;line-height:1.12;}
+  #battleScreen .signal-text.point{font-size:min(calc(24px * var(--fs)),42px,12vw);}
+  #battleScreen .signal-text{line-height:1.18;max-width:100%;overflow-wrap:anywhere;}
+  #battleScreen .samurai-stage{padding-inline:4px;}
+  #battleScreen .samurai-wrap{width:50%;min-width:0;}
+  #battleScreen .samurai-wrap .figure{width:min(54vw,242px,36dvh);}
+  #battleScreen .samurai-wrap .figure img{max-height:min(276px,36dvh);}
+  @media(max-height:570px){#battleScreen .samurai-wrap .figure{width:min(54vw,242px,30dvh);}#battleScreen .samurai-wrap .figure img{max-height:30dvh;}}
 
-  /* Build 5 visual polish */
+/* RC4 typography: restore approved brush logo everywhere; keep original sword clash animation. */
+.op-logo{display:inline-block;position:relative;width:min(100%,320px);font-size:46px;}
+.op-word{display:block;width:100%;line-height:0;}
+.op-brush-logo{display:block;width:100%;height:auto;filter:drop-shadow(0 4px 6px #000b);}
+.op-bangs{position:absolute;right:11%;top:52%;width:1em;height:1em;transform:translate(50%,-50%);z-index:5;}
+.op-bangs .bang{visibility:hidden;}
+.op-logo:has(.op-bangs.morph) .op-brush-logo{clip-path:inset(0 22% 0 0);}
+.topbar .brand{display:flex;align-items:center;}
+.topbar .brand img{width:min(100%,110px);height:auto;object-fit:contain;}
+#battleScreen .signal-text.strike{font-size:min(calc(50px * var(--fs)),64px,15vw);}
+html[lang="ja"] #battleScreen .signal-text:not(.strike):not(.point):not(.foul),html[lang="ja"] #battleScreen .signal-text.strike,html[lang="ja"] #battleScreen .signal-text.point{font-size:0;color:transparent;text-shadow:none;letter-spacing:0;padding:0;line-height:0;box-sizing:border-box;transition:none!important;max-width:100%;background-position:center;background-repeat:no-repeat;background-size:contain;}
+html[lang="ja"] #battleScreen .signal-text:not(.strike):not(.point):not(.foul){width:min(66vw,260px);height:min(18vw,68px);background-color:#101b30e8;border:1px solid #d7af6b;box-shadow:0 5px 16px #0007;border-radius:9px;}
+html[lang="ja"] #battleScreen .signal-text.strike{width:min(52vw,214px);height:min(23vw,91px);background-color:#be3118e6;border:1px solid #ffcf78;box-shadow:0 0 20px #fb8500aa;transform:none;border-radius:12px;}
+html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
+html[lang="ja"] #battleScreen .signal-text.point{width:min(77vw,320px);height:min(35vw,139px);transform:rotate(-13deg);background-color:transparent;border:0;box-shadow:none;filter:drop-shadow(0 3px 2px #180900) drop-shadow(0 0 8px #ff8d2c);}
+@media(max-height:570px){html[lang="ja"] #battleScreen .signal-text.point{width:min(65vw,260px);height:min(26vw,94px);}}
+html[lang="ja"] #battleScreen .signal-text:not(.strike):not(.point):not(.foul){background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20367%20114%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23fff9e9%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23e7b75b%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cg%20stroke%3D%22%2321160d%22%20stroke-width%3D%223%22%20stroke-linejoin%3D%22round%22%20fill%3D%22url%28%23g%29%22%20paint-order%3D%22stroke%20fill%22%3E%3Cg%20transform%3D%22translate%284%2C7%29%20scale%281.0%2C1%29%20rotate%28-3%2050%2050%29%22%3E%3Cpath%20d%3D%22M17%209%20Q25%205%2029%2011%20L27%2050%20Q24%2058%2018%2056%20L16%2023Z%22%2F%3E%3Cpath%20d%3D%22M23%2011%20Q43%207%2073%207%20L79%2014%20Q72%2035%2074%2053%20L67%2056%20L63%2016%20Q44%2017%2025%2019Z%22%2F%3E%3Cpath%20d%3D%22M26%2026%20Q45%2023%2069%2023%20L68%2029%20L27%2033Z%22%2F%3E%3Cpath%20d%3D%22M26%2039%20Q48%2036%2069%2036%20L68%2042%20L27%2045Z%22%2F%3E%3Cpath%20d%3D%22M23%2052%20Q44%2047%2070%2048%20L69%2054%20L26%2059Z%22%2F%3E%3Cpath%20d%3D%22M40%2053%20Q48%2058%2039%2073%20Q25%2091%205%2096%20Q26%2079%2033%2066Z%22%2F%3E%3Cpath%20d%3D%22M56%2053%20Q65%2049%2065%2058%20Q61%2073%2065%2080%20Q72%2085%2085%2079%20L93%2067%20Q98%2085%2088%2091%20Q65%20100%2056%2087%20Q50%2075%2056%2053Z%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%28104%2C7%29%20scale%281.0%2C1%29%20rotate%282%2050%2050%29%22%3E%3Cpath%20d%3D%22M47%205%20Q56%203%2057%2011%20Q44%2036%208%2053%20L2%2051%20Q30%2031%2047%205Z%22%2F%3E%3Cpath%20d%3D%22M52%2011%20Q66%2030%2096%2042%20L98%2049%20Q72%2047%2050%2025Z%22%2F%3E%3Cpath%20d%3D%22M29%2040%20Q49%2036%2070%2037%20L72%2044%20Q48%2044%2026%2049Z%22%2F%3E%3Cpath%20d%3D%22M22%2058%20Q26%2051%2032%2056%20L35%2086%20L27%2091%20Q20%2074%2022%2058Z%22%2F%3E%3Cpath%20d%3D%22M29%2056%20Q53%2049%2078%2051%20L84%2057%20Q77%2071%2077%2088%20L69%2089%20L67%2061%20Q47%2062%2031%2065Z%22%2F%3E%3Cpath%20d%3D%22M31%2079%20Q50%2075%2074%2076%20L76%2084%20Q52%2083%2032%2090Z%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%28204%2C7%29%20scale%280.85%2C1%29%20rotate%28-2%2050%2050%29%22%3E%3Cpath%20d%3D%22M14%2017%20Q25%2012%2025%2022%20Q16%2051%2027%2072%20Q36%2070%2048%2049%20Q42%2070%2034%2082%20Q27%2090%2020%2082%20Q3%2058%2014%2017Z%22%2F%3E%3Cpath%20d%3D%22M63%2023%20Q78%2021%2091%2043%20Q100%2064%2087%2072%20L83%2065%20Q83%2044%2063%2023Z%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%28289%2C7%29%20scale%280.73%2C1%29%20rotate%282%2050%2050%29%22%3E%3Cpath%20d%3D%22M12%2079%20Q21%2075%2024%2084%20Q24%2091%2015%2092%20Q8%2089%2012%2079Z%22%2F%3E%3Cpath%20d%3D%22M40%2076%20Q49%2073%2052%2082%20Q51%2090%2043%2090%20Q36%2087%2040%2076Z%22%2F%3E%3Cpath%20d%3D%22M69%2072%20Q80%2070%2081%2080%20Q79%2088%2072%2086%20Q65%2084%2069%2072Z%22%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3C%2Fsvg%3E");}
+html[lang="ja"] #battleScreen .signal-text.strike{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20218%20114%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23fff8c7%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23e7b75b%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cg%20stroke%3D%22%23391309%22%20stroke-width%3D%223%22%20stroke-linejoin%3D%22round%22%20fill%3D%22url%28%23g%29%22%20paint-order%3D%22stroke%20fill%22%3E%3Cg%20transform%3D%22translate%284%2C7%29%20scale%281.07%2C1%29%20rotate%28-3%2050%2050%29%22%3E%3Cpath%20d%3D%22M8%2014%20Q29%209%2048%2011%20L51%2016%20Q29%2018%207%2022Z%22%2F%3E%3Cpath%20d%3D%22M23%204%20Q30%200%2031%2010%20L29%2090%20Q24%2099%2020%2094%20L21%2029Z%22%2F%3E%3Cpath%20d%3D%22M8%2027%20L14%2023%20Q17%2037%2016%2060%20L9%2064%20Q6%2045%208%2027Z%22%2F%3E%3Cpath%20d%3D%22M15%2026%20Q31%2021%2046%2023%20L51%2029%20L47%2060%20L40%2061%20L39%2031%20L15%2034Z%22%2F%3E%3Cpath%20d%3D%22M14%2039%20L44%2035%20L45%2042%20L15%2046Z%22%2F%3E%3Cpath%20d%3D%22M13%2054%20L47%2049%20L46%2057%20L13%2062Z%22%2F%3E%3Cpath%20d%3D%22M4%2069%20Q27%2063%2053%2064%20L55%2070%20Q25%2076%204%2079Z%22%2F%3E%3Cpath%20d%3D%22M83%206%20Q94%201%2093%209%20Q79%2021%2060%2024%20L57%2019%20Q74%2012%2083%206Z%22%2F%3E%3Cpath%20d%3D%22M56%2017%20Q65%2012%2065%2024%20L62%2057%20Q58%2084%2043%2098%20Q52%2076%2054%2050Z%22%2F%3E%3Cpath%20d%3D%22M64%2038%20Q80%2034%2099%2033%20L98%2042%20L64%2047Z%22%2F%3E%3Cpath%20d%3D%22M80%2039%20Q87%2035%2087%2045%20L85%2090%20Q81%2099%2077%2093%20L77%2059Z%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%28111%2C7%29%20scale%280.35%2C1%29%20rotate%282%2050%2050%29%22%3E%3Cpath%20d%3D%22M43%208%20Q56%202%2061%2012%20L49%2065%20Q46%2074%2042%2064%20L42%2023Z%22%2F%3E%3Cpath%20d%3D%22M39%2082%20Q45%2073%2053%2080%20Q59%2090%2049%2094%20Q37%2096%2039%2082Z%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%28146%2C7%29%20scale%280.34%2C1%29%20rotate%28-2%2050%2050%29%22%3E%3Cpath%20d%3D%22M43%208%20Q56%202%2061%2012%20L49%2065%20Q46%2074%2042%2064%20L42%2023Z%22%2F%3E%3Cpath%20d%3D%22M39%2082%20Q45%2073%2053%2080%20Q59%2090%2049%2094%20Q37%2096%2039%2082Z%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%28180%2C7%29%20scale%280.33%2C1%29%20rotate%282%2050%2050%29%22%3E%3Cpath%20d%3D%22M43%208%20Q56%202%2061%2012%20L49%2065%20Q46%2074%2042%2064%20L42%2023Z%22%2F%3E%3Cpath%20d%3D%22M39%2082%20Q45%2073%2053%2080%20Q59%2090%2049%2094%20Q37%2096%2039%2082Z%22%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3C%2Fsvg%3E");}
+html[lang="ja"] #battleScreen .signal-text.point{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20252%20114%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23fff5c4%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23e7b75b%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cg%20stroke%3D%22%2331160b%22%20stroke-width%3D%223%22%20stroke-linejoin%3D%22round%22%20fill%3D%22url%28%23g%29%22%20paint-order%3D%22stroke%20fill%22%3E%3Cg%20transform%3D%22translate%284%2C7%29%20scale%281.0%2C1%29%20rotate%28-3%2050%2050%29%22%3E%3Cpath%20d%3D%22M5%2048%20Q30%2038%2054%2040%20Q74%2038%2096%2035%20L92%2044%20Q59%2054%2012%2057%20Q5%2055%205%2048Z%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%28104%2C7%29%20scale%281.0%2C1%29%20rotate%282%2050%2050%29%22%3E%3Cpath%20d%3D%22M7%2024%20Q39%2018%2088%2016%20L95%2022%20Q61%2028%209%2033Z%22%2F%3E%3Cpath%20d%3D%22M47%203%20Q57%200%2057%2012%20L53%2092%20Q47%20100%2042%2094%20L44%2037Z%22%2F%3E%3Cpath%20d%3D%22M43%2030%20Q49%2034%2041%2047%20Q22%2078%201%2086%20Q22%2062%2043%2030Z%22%2F%3E%3Cpath%20d%3D%22M55%2030%20Q71%2057%2098%2073%20L94%2083%20Q70%2079%2052%2045Z%22%2F%3E%3Cpath%20d%3D%22M27%2068%20Q50%2061%2075%2063%20L77%2070%20Q50%2073%2027%2077Z%22%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%22translate%28204%2C7%29%20scale%280.43%2C1%29%20rotate%28-2%2050%2050%29%22%3E%3Cpath%20d%3D%22M43%208%20Q56%202%2061%2012%20L49%2065%20Q46%2074%2042%2064%20L42%2023Z%22%2F%3E%3Cpath%20d%3D%22M39%2082%20Q45%2073%2053%2080%20Q59%2090%2049%2094%20Q37%2096%2039%2082Z%22%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3C%2Fsvg%3E");}
+
+
+  /* Unified brush countdown & layout polish */
   .hud-name{line-height:1.22;display:flex;flex-direction:column;gap:2px}
   .hud-right .hud-name{align-items:flex-end}
   .hud-main{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;font-size:13px;font-weight:800}
@@ -586,9 +617,17 @@
   .samurai-wrap::after{content:'';position:absolute;bottom:2px;left:50%;transform:translateX(-50%);width:74%;height:18px;background:radial-gradient(ellipse at center,rgba(12,8,6,.56) 0%,rgba(12,8,6,.22) 55%,rgba(12,8,6,0) 78%);pointer-events:none;z-index:0}
   .samurai-wrap .figure{width:min(54vw,252px);position:relative;z-index:1}
   .samurai-wrap .figure img{max-height:290px;filter:drop-shadow(0 8px 14px rgba(18,10,6,.48)) saturate(0.95) contrast(0.98) brightness(0.97)}
-  .signal-text{font-family:'Hiragino Mincho ProN','YuMincho','Klee','Shippori Mincho',serif;font-weight:900;letter-spacing:.08em;font-size:clamp(22px,5.6vw,28px);padding:6px 20px;text-shadow:0 2px 6px rgba(0,0,0,.75);transition:transform .16s ease,font-size .16s ease}
-  .signal-text.strike{font-size:clamp(36px,9.6vw,50px);padding:8px 26px;letter-spacing:.1em;text-shadow:0 3px 10px rgba(120,30,0,.55)}
-  .signal-text.point{font-size:clamp(46px,12.2vw,64px);padding:10px 30px;letter-spacing:.12em;text-shadow:0 4px 14px rgba(90,20,0,.65);transform:scale(1.04)}
+  #battleScreen .signal-text.cd-3,#battleScreen .signal-text.cd-2,#battleScreen .signal-text.cd-1,#battleScreen .signal-text.cd-kessen{font-family:'Hiragino Mincho ProN','YuMincho','Klee',serif;font-weight:900;background-color:transparent;border:0;box-shadow:none;filter:drop-shadow(0 3px 2px #180900) drop-shadow(0 0 10px rgba(255,180,60,.65));animation:cdPop .26s cubic-bezier(.2,1.3,.4,1) both}
+  @keyframes cdPop{0%{transform:scale(.62);opacity:.2}100%{transform:scale(1);opacity:1}}
+  html[lang="ja"] #battleScreen .signal-text.cd-3,html[lang="ja"] #battleScreen .signal-text.cd-2,html[lang="ja"] #battleScreen .signal-text.cd-1,html[lang="ja"] #battleScreen .signal-text.cd-kessen{font-size:0;color:transparent;text-shadow:none;padding:0;background-position:center;background-repeat:no-repeat;background-size:contain}
+  html[lang="ja"] #battleScreen .signal-text.cd-3,html[lang="ja"] #battleScreen .signal-text.cd-2,html[lang="ja"] #battleScreen .signal-text.cd-1{width:min(36vw,140px);height:min(32vw,120px)}
+  html[lang="ja"] #battleScreen .signal-text.cd-kessen{width:min(78vw,320px);height:min(28vw,112px)}
+  html[lang="ja"] #battleScreen .signal-text.cd-3{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20120%20114%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23fff9e9%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23e7b75b%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cg%20stroke%3D%22%2321160d%22%20stroke-width%3D%224%22%20stroke-linejoin%3D%22round%22%20fill%3D%22url%28%23g%29%22%20paint-order%3D%22stroke%20fill%22%3E%3Ctext%20x%3D%2260%22%20y%3D%2292%22%20text-anchor%3D%22middle%22%20font-family%3D%22Hiragino%20Mincho%20ProN%2C%20YuMincho%2C%20Klee%2C%20serif%22%20font-weight%3D%22900%22%20font-size%3D%2294%22%3E3%3C%2Ftext%3E%3C%2Fg%3E%3C%2Fsvg%3E")}
+  html[lang="ja"] #battleScreen .signal-text.cd-2{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20120%20114%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23fff9e9%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23e7b75b%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cg%20stroke%3D%22%2321160d%22%20stroke-width%3D%224%22%20stroke-linejoin%3D%22round%22%20fill%3D%22url%28%23g%29%22%20paint-order%3D%22stroke%20fill%22%3E%3Ctext%20x%3D%2260%22%20y%3D%2292%22%20text-anchor%3D%22middle%22%20font-family%3D%22Hiragino%20Mincho%20ProN%2C%20YuMincho%2C%20Klee%2C%20serif%22%20font-weight%3D%22900%22%20font-size%3D%2294%22%3E2%3C%2Ftext%3E%3C%2Fg%3E%3C%2Fsvg%3E")}
+  html[lang="ja"] #battleScreen .signal-text.cd-1{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20120%20114%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23fff9e9%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23e7b75b%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cg%20stroke%3D%22%2321160d%22%20stroke-width%3D%224%22%20stroke-linejoin%3D%22round%22%20fill%3D%22url%28%23g%29%22%20paint-order%3D%22stroke%20fill%22%3E%3Ctext%20x%3D%2260%22%20y%3D%2292%22%20text-anchor%3D%22middle%22%20font-family%3D%22Hiragino%20Mincho%20ProN%2C%20YuMincho%2C%20Klee%2C%20serif%22%20font-weight%3D%22900%22%20font-size%3D%2294%22%3E1%3C%2Ftext%3E%3C%2Fg%3E%3C%2Fsvg%3E")}
+  html[lang="ja"] #battleScreen .signal-text.cd-kessen{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20340%20114%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23fff9e9%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23e7b75b%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cg%20stroke%3D%22%2321160d%22%20stroke-width%3D%224%22%20stroke-linejoin%3D%22round%22%20fill%3D%22url%28%23g%29%22%20paint-order%3D%22stroke%20fill%22%3E%3Ctext%20x%3D%22170%22%20y%3D%2290%22%20text-anchor%3D%22middle%22%20font-family%3D%22Hiragino%20Mincho%20ProN%2C%20YuMincho%2C%20Klee%2C%20serif%22%20font-weight%3D%22900%22%20font-size%3D%2284%22%20letter-spacing%3D%224%22%3E%E6%B1%BA%E6%88%A6%E2%80%BC%3C%2Ftext%3E%3C%2Fg%3E%3C%2Fsvg%3E")}
+  html:not([lang="ja"]) #battleScreen .signal-text.cd-3,html:not([lang="ja"]) #battleScreen .signal-text.cd-2,html:not([lang="ja"]) #battleScreen .signal-text.cd-1{font-size:clamp(54px,15vw,76px);color:#ffe9a8}
+  html:not([lang="ja"]) #battleScreen .signal-text.cd-kessen{font-size:clamp(38px,11vw,56px);color:#ffe9a8}
 </style>
 </head>
 <body>
@@ -605,7 +644,7 @@
     <img class="op-samurai right" src="assets/samurai-red.webp" alt="">
     <div class="op-center">
       <div class="op-logo" id="opLogo">
-        <span class="op-word">IAI</span>
+        <span class="op-word"><img class="op-brush-logo" src="assets/title-brush.webp" alt="IAI!!" width="1086" height="362"></span>
         <span class="op-bangs" id="opBangs">
           <span class="bang">!</span><span class="bang">!</span>
           <span class="op-cross" id="opCross">
@@ -638,7 +677,7 @@
   <!-- ===================== タイトル ===================== -->
   <section id="titleScreen" class="screen active"><div id="trialNotice" data-i18n="trialLabel" hidden style="font-weight:800;text-align:center;color:#ffe2a0;background:#172238;border:1px solid #c9a66b;border-radius:9px;padding:8px;flex:none;overflow-wrap:anywhere"></div>
     <div class="topbar">
-      <div class="brand">⚔️ IAI!!</div>
+      <div class="brand"><img src="assets/title-brush.webp" alt="IAI!!" width="1086" height="362"></div>
       <button class="icon-btn" id="settingsBtn" aria-label="設定">⚙️</button>
       <button class="icon-btn" id="howtoBtn" aria-label="遊び方">❓</button>
       <button class="icon-btn" id="privacyBtn" aria-label="プライバシー">🛡️</button>
@@ -1100,7 +1139,7 @@
       footer: 'IAI!! v1.0 · データは端末内のみで完結',
       back: '戻る', roundN: '第{n}本', slash: '⚔️ 居合斬り！', slashSub: '合図が鳴った瞬間にタップ！',
       p1Slash: '蒼侍 斬！', p2Slash: '紅侍 斬！',
-      waiting: '見合い…', ready: '斬‼️', point: '一本‼️',
+      waiting: '見合い…', ready: '斬！！！', point: '一本！',
       foulP1: '蒼侍 お手付き！', foulP2: '紅侍 お手付き！',
       verdict: '{name}の一本！', verdictFoul: '{name}の一本（相手お手付き）',
       sec: '秒', noResp: '未反応', foul: 'お手付き',
@@ -1461,7 +1500,8 @@
   const Audio1 = {
     ctx: null, master: null, bgmBus: null, noise: null, bgmTimer: null, started: false, nativeAt: -Infinity,
     unlock() {
-      try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (_) {}
+      if (document.hidden || (!S.se && !S.bgm)) return;
+      try { if (navigator.audioSession && navigator.audioSession.type !== 'ambient') navigator.audioSession.type = 'ambient'; } catch (_) {}
       const now = performance.now();
       if (now - this.nativeAt > 400) {
         this.nativeAt = now;
@@ -1470,7 +1510,8 @@
       const ctx = this.ensure();
       if (!ctx) return;
       try {
-        if (ctx.state !== 'running') Promise.resolve(ctx.resume()).then(() => this.syncBgm()).catch(() => {});
+        if (this.master) this.master.gain.value = G.phase === 'waiting' ? 0 : 0.9;
+        if (ctx.state !== 'running') Promise.resolve(ctx.resume()).then(() => { if(this.ctx===ctx && !document.hidden) this.syncBgm(); }).catch(() => {});
         else this.syncBgm();
         if (!this.started) {
           const b = ctx.createBuffer(1, 1, 22050);
@@ -1480,6 +1521,20 @@
         }
       } catch (e) {}
     },
+    recover() {
+      if(document.hidden || (!S.se && !S.bgm)) return;
+      this.unlock();
+    },
+    pauseForBackground() {
+      Voice1.stop(); this.stopBgm();
+      if(this.master){
+        try { this.master.gain.value=0; this.master.disconnect(); } catch(_) {}
+        // Disconnect already scheduled effects, so they cannot play late on return.
+        if(this.ctx && this.ctx.state!=='closed'){
+          try { this.master=this.ctx.createGain(); this.master.gain.value=0; this.master.connect(this.ctx.destination); } catch(_) {}
+        }
+      }
+    },
     ensure() {
       if (this.ctx && this.ctx.state !== 'closed') return this.ctx;
       this.stopBgm(); this.ctx = null; this.noise = null; this.started = false;
@@ -1488,7 +1543,8 @@
         if (!AC) return null;
         this.ctx = new AC();
         this.ctx.addEventListener('statechange', () => {
-          if (this.ctx?.state !== 'running') Voice1.stop();
+          if (this.ctx?.state !== 'running') { Voice1.stop(); this.stopBgm(); }
+          else if(!document.hidden) { if(this.master)this.master.gain.value=G.phase==='waiting'?0:0.9; this.syncBgm(); if(!openingDone&&!opStart.hidden)playOpening(true,true); }
         });
         this.master = this.ctx.createGain();
         this.master.gain.value = G.phase === 'waiting' ? 0 : 0.9;
@@ -1563,7 +1619,7 @@
       this.tone(2450, 0.42, 'triangle', 0.11);
       this.tone(3260, 0.34, 'sine', 0.07);
       this.tone(1830, 0.5, 'sine', 0.05);
-      setTimeout(() => this.tone(2940, 0.3, 'sine', 0.04), 90);
+      if(this.ctx) this.tone(2940, 0.3, 'sine', 0.04, this.ctx.currentTime + .09);
     },
     pop() { this.tone(900, 0.06, 'sine', 0.09); },
     startBgm() {
@@ -1785,9 +1841,9 @@
     S[key] = val;
     saveSettings();
     if (key === 'fs') applyFontScale();
-    if (key === 'se' || key === 'bgm') Audio1.syncBgm();
+    if (key === 'se' || key === 'bgm') { Audio1.syncBgm(); if(val) Audio1.recover(); }
     if (key === 'se' && !val) Voice1.stop();
-    if (key === 'se' && val) { Audio1.ensure(); Audio1.pop(); }
+    if (key === 'se' && val) { Audio1.unlock(); Audio1.pop(); }
     if (key === 'vib') Vib.tap();
     if (key === 'lang') applyI18n();
     renderSegs();
@@ -1829,7 +1885,13 @@
     try { if (Audio1.ctx && Audio1.ctx.state === 'running') fn(); } catch (e) {}
   }
 
-  function playOpening(force) {
+  const opStart = document.createElement('button');
+  opStart.type='button'; opStart.id='opAudioStart'; opStart.className='op-skip';
+  opStart.style.cssText='right:auto;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 65px);white-space:nowrap';
+  opStart.hidden=true; openingEl.appendChild(opStart);
+  const opStartLabels={ja:'タップして開始',en:'Tap to start','zh-Hans':'点击开始','zh-Hant':'點擊開始',ko:'탭하여 시작',es:'Toca para empezar',fr:'Touchez pour commencer',de:'Zum Starten tippen',pt:'Toque para iniciar',it:'Tocca per iniziare',th:'แตะเพื่อเริ่ม',vi:'Chạm để bắt đầu'};
+  opStart.addEventListener('click',()=>{Audio1.unlock();playOpening(true,true);});
+  function playOpening(force, gesture=false) {
     if (!force && S.skipOp) { openingEl.classList.add('gone'); openingEl.style.display = 'none'; openingDone = true; return; }
     openingDone = false;
     openingEl.className = '';
@@ -1852,6 +1914,15 @@
     opTimers.forEach(clearTimeout); opTimers.length = 0;
     clearTimeout(openingTimer);
 
+    opStart.hidden=true;
+    if(S.se){
+      Audio1.recover();
+      if(!gesture && Audio1.ctx && Audio1.ctx.state!=='running'){
+        // Safari can require a trusted tap. Do not let the sword clash happen silently before it.
+        opStart.textContent=opStartLabels[S.lang]||opStartLabels.en; opStart.hidden=false;
+        return;
+      }
+    }
     // IAI!! が現れる
     opTimers.push(setTimeout(() => { openingEl.classList.add('clash'); Audio1.shing(); }, 180));
     opTimers.push(setTimeout(() => { logo.classList.add('show'); Audio1.shing(); }, 470));
@@ -1875,6 +1946,7 @@
   function endOpening() {
     if (openingDone) return;
     openingDone = true;
+    opStart.hidden=true;
     clearTimeout(openingTimer);
     opTimers.forEach(clearTimeout); opTimers.length = 0;
     openingEl.classList.add('done');
@@ -1884,7 +1956,7 @@
   // オープニング中のタップでオーディオを解禁しておくと、刃が交差する瞬間に「シャキーン」が鳴る
   openingEl.addEventListener('pointerdown', ev => {
     if (ev.target && ev.target.id === 'opSkip') return;
-    Audio1.ensure();
+    Audio1.unlock();
   }, { passive: true });
 
   /* ============================================================
@@ -2047,7 +2119,39 @@
     $('p1SlashBtn').innerHTML = '<span>🔵 ' + safeHtml(p1Name()) + ' ⚔</span><span class="slash-sub">P1</span>';
     $('p2SlashBtn').innerHTML = '<span>🔴 ' + names().p2 + ' 斬！</span><span class="slash-sub">P2</span>';
     updateBattleLabels(); renderDots(); renderRoster();
-    startRound();
+    runPreDuelCountdown();
+  }
+
+  function runPreDuelCountdown() {
+    T.clear();
+    clearVictoryFx(); G.celebrating = false;
+    G.phase = 'countdown';
+    Audio1.stopBgm();
+    if (Audio1.master) Audio1.master.gain.value = 0.9;
+    ['singleSlashBtn', 'p1SlashBtn', 'p2SlashBtn'].forEach(id => $(id).classList.add('locked-out'));
+    $('samuraiLeft').className = 'samurai-wrap left';
+    $('samuraiRight').className = 'samurai-wrap right';
+    $('speedBoard').classList.remove('show');
+    $('shobuBanner').classList.remove('show');
+    const st = $('signalText');
+    const steps = [
+      { cls: 'cd-3', txt: '3', delay: 0, sfx: () => Audio1.tap() },
+      { cls: 'cd-2', txt: '2', delay: 720, sfx: () => Audio1.tap() },
+      { cls: 'cd-1', txt: '1', delay: 1440, sfx: () => Audio1.tap() },
+      { cls: 'cd-kessen', txt: '決戦‼️', delay: 2160, sfx: () => { Audio1.shing(); Vib.tap(); } }
+    ];
+    steps.forEach(step => {
+      T.set(() => {
+        if (G.phase !== 'countdown') return;
+        st.className = 'signal-text ' + step.cls;
+        st.textContent = step.txt;
+        step.sfx();
+      }, step.delay);
+    });
+    T.set(() => {
+      if (G.phase !== 'countdown') return;
+      startRound();
+    }, 3000);
   }
 
   function startRound() {
@@ -3011,13 +3115,16 @@
   // Safari/WKWebView: touchend/pointerup are activation gestures; retry after interruptions.
   Voice1.preload();
   const unlock = () => Audio1.unlock();
-  window.addEventListener('pagehide', () => Voice1.stop());
+  window.addEventListener('pagehide', () => Audio1.pauseForBackground());
   ['pointerdown','pointerup','touchend','click','keydown'].forEach(ev => document.addEventListener(ev, unlock, {capture:true, passive:true}));
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) { Voice1.stop(); Audio1.stopBgm(); if(Audio1.master) Audio1.master.gain.value=0; }
-    else { if(Audio1.master) Audio1.master.gain.value=G.phase==='waiting'?0:0.9; Audio1.syncBgm(); refreshPro(); }
+    if (document.hidden) Audio1.pauseForBackground();
+    else { Audio1.recover(); refreshPro(); }
   });
-  window.addEventListener('pageshow', () => { Audio1.syncBgm(); refreshPro(); });
+  window.addEventListener('pageshow', () => { Audio1.recover(); refreshPro(); });
+  window.addEventListener('focus', () => Audio1.recover());
+  window.addEventListener('iai-native-active', () => Audio1.recover());
+  try { navigator.audioSession?.addEventListener('statechange',()=>{if(navigator.audioSession.state!=='interrupted')Audio1.recover();}); } catch(_) {}
 
   // デバッグ用（検証スクリプトが未定義キーを確認）
   window.__iaido = { S: S, G: G, L: L, missing: missingKeys, t: t };
