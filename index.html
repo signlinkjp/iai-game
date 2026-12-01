@@ -683,6 +683,13 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     letter-spacing:.08em;
     filter:drop-shadow(0 3px 0 #1a0602) drop-shadow(0 0 20px rgba(220,55,20,.88)) drop-shadow(0 8px 16px rgba(0,0,0,.95));
   }
+  .vic-round-logs{margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.14);display:flex;flex-direction:column;gap:4px;max-height:152px;overflow-y:auto;text-align:left}
+  .vic-round-row{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;font-size:12px;line-height:1.35;padding:4px 8px;border-radius:8px;background:rgba(255,255,255,.05)}
+  .vic-round-row .rn{font-weight:700;color:#f3cb78;white-space:nowrap}
+  .vic-round-row .rt{font-variant-numeric:tabular-nums;color:#f7f2e8;text-align:center;white-space:nowrap}
+  .vic-round-row .rw{font-weight:700;font-size:11px;white-space:nowrap}
+  .vic-round-row .rw.win{color:#8be28b}
+  .vic-round-row .rw.lose{color:#ff9482}
   @keyframes cdPop{0%{transform:skewX(-7deg) rotate(-3deg) scale(.58);opacity:.15}100%{transform:skewX(-7deg) rotate(-3deg) scale(1);opacity:1}}
 </style>
 </head>
@@ -2031,7 +2038,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     p1: 0, p2: 0, round: 1,
     phase: 'idle', signalAt: 0,
     p1Rt: null, p2Rt: null,
-    p1Times: [], p2Times: [],
+    p1Times: [], p2Times: [], roundLogs: [],
     targets: { r1: 0, r2: 0, r3: 0 },
     lastRival: null, last: null, onlineName: null, winnerName: null, profile:null, celebrating:false, resultRecorded:false
   };
@@ -2282,11 +2289,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
       $('singleSlashBtn').classList.add('locked-out');
       renderSpeedBoard(); renderRoster();
       if ($('victoryOverlay').classList.contains('show')) {
-        const best = G.p1Times.length ? (Math.min.apply(null, G.p1Times) / 1000).toFixed(3) + t('sec') : '-';
-        const avg = G.p1Times.length ? (G.p1Times.reduce((a, b) => a + b, 0) / G.p1Times.length / 1000).toFixed(3) + t('sec') : '-';
-        $('vicStats').innerHTML =
-          t('vicScore', { a: G.p1, b: G.p2 }) + '<br>' +
-          t('vicTimes', { p1: safeHtml(p1Name()), best: best, avg: avg });
+        $('vicStats').innerHTML = renderVicStatsHtml();
       }
       return;
     }
@@ -2382,6 +2385,8 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     }
 
     G.last = { winner: winner, p1Rt: p1t, p2Rt: p2t, foul: !!opts.foul, foulBy: opts.foulBy || null, rivalName: rivalName, round: G.round, proWinner: proWinner, proTimes: proTimes };
+    if (!Array.isArray(G.roundLogs)) G.roundLogs = [];
+    G.roundLogs.push(G.last);
 
     // 演出
     if (!opts.foul) Audio1.slash();
@@ -2427,6 +2432,37 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     }
   }
 
+  function fmtVicTime(v, isFoul) {
+    if (isFoul || v === 'FOUL') return (S.lang === 'en') ? 'Foul' : 'お手付き';
+    if (typeof v === 'number' && isFinite(v) && v > 0) return (v / 1000).toFixed(3) + t('sec');
+    return '—';
+  }
+  function renderVicStatsHtml() {
+    const best = G.p1Times.length ? (Math.min.apply(null, G.p1Times) / 1000).toFixed(3) + t('sec') : '-';
+    const avg = G.p1Times.length ? (G.p1Times.reduce((a, b) => a + b, 0) / G.p1Times.length / 1000).toFixed(3) + t('sec') : '-';
+    let html = t('vicScore', { a: G.p1, b: G.p2 }) + '<br>' + t('vicTimes', { p1: safeHtml(p1Name()), best: best, avg: avg });
+    const logs = Array.isArray(G.roundLogs) ? G.roundLogs : [];
+    if (logs.length) {
+      const p1Label = safeHtml(p1Name());
+      const p2Default = safeHtml(p2Name());
+      const winTxt = (S.lang === 'en') ? 'WIN' : '勝';
+      const loseTxt = (S.lang === 'en') ? 'LOSE' : '負';
+      html += '<div class="vic-round-logs">' + logs.map((lg, idx) => {
+        const rn = t('roundN', { n: lg.round || (idx + 1) });
+        const t1 = fmtVicTime(lg.p1Rt, lg.foul && lg.foulBy === 'p1');
+        const t2 = fmtVicTime(lg.p2Rt, lg.foul && lg.foulBy === 'p2');
+        const isWin = lg.winner === 'p1';
+        const rName = lg.rivalName ? safeHtml(lg.rivalName) : p2Default;
+        return '<div class="vic-round-row">' +
+          '<span class="rn">' + safeHtml(rn) + '</span>' +
+          '<span class="rt">' + p1Label + ' ' + safeHtml(t1) + ' vs ' + safeHtml(t2) + ' ' + rName + '</span>' +
+          '<span class="rw ' + (isWin ? 'win' : 'lose') + '">' + (isWin ? winTxt : loseTxt) + '</span>' +
+        '</div>';
+      }).join('') + '</div>';
+    }
+    return html;
+  }
+
   function showVictory() {
     if(G.resultRecorded)return;
     G.resultRecorded=true;
@@ -2435,11 +2471,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     const nm = G.winnerName || (p1w ? p1Name() : p2Name());
     $('vicTitle').textContent = t('vicWin', { name: nm });
     $('vicComment').textContent = roundComment(G.last);
-    const best = G.p1Times.length ? (Math.min.apply(null, G.p1Times) / 1000).toFixed(3) + t('sec') : '-';
-    const avg = G.p1Times.length ? (G.p1Times.reduce((a, b) => a + b, 0) / G.p1Times.length / 1000).toFixed(3) + t('sec') : '-';
-    $('vicStats').innerHTML =
-      t('vicScore', { a: G.p1, b: G.p2 }) + '<br>' +
-      t('vicTimes', { p1: safeHtml(p1Name()), best: best, avg: avg });
+    $('vicStats').innerHTML = renderVicStatsHtml();
     $('victoryOverlay').classList.add('show');
     if (G.p2 >= 3) mockReply(true);
   }
@@ -3146,9 +3178,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     if ($('victoryOverlay').classList.contains('show')) {
       const p1w = G.p1 >= 3;
       $('vicTitle').textContent = t('vicWin', { name: G.winnerName || (p1w ? p1Name() : p2Name()) });
-      const best = G.p1Times.length ? (Math.min.apply(null, G.p1Times) / 1000).toFixed(3) + t('sec') : '-';
-      const avg = G.p1Times.length ? (G.p1Times.reduce((a, b) => a + b, 0) / G.p1Times.length / 1000).toFixed(3) + t('sec') : '-';
-      $('vicStats').innerHTML = t('vicScore', { a: G.p1, b: G.p2 }) + '<br>' + t('vicTimes', { p1: safeHtml(p1Name()), best: best, avg: avg });
+      $('vicStats').innerHTML = renderVicStatsHtml();
     }
     buildStamps($('lobbyStamps'));
     buildStamps($('battleStamps'));
