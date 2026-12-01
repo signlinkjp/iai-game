@@ -1,0 +1,38 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>IAI!! RC4 preview</title><body style="background:#16110e;color:#ffe0a0;font-family:system-ui;text-align:center;padding:24px"><h1>IAI!!</h1><p id="status">RC4試遊版を読み込み中…</p><script>function patch(s){
+ const rep=(a,b)=>{if(s.split(a).length!==2)throw Error('Mismatch: '+a.slice(0,80));s=s.replace(a,b);};
+ rep('  function p2Name() {','  let lastCpuFighter = null;\n  function chooseCpuProfile(){\n    const choices=fighterIds.filter(id=>id!==lastCpuFighter);\n    const fighter=choices[Math.floor(Math.random()*choices.length)];\n    lastCpuFighter=fighter;\n    const colors=colorIds.filter(id=>id!==(G.profile?.armor||"blue"));\n    return {fighter,armor:colors[Math.floor(Math.random()*colors.length)],username:""};\n  }\n  function p2Name() {\n    if(G.mode==="cpu" && G.cpuProfile)return profileName(G.cpuProfile);');
+ rep("else p2 = '🔴 ' + names().p2 + t('cpuSuffix'", "else p2 = '🔴 ' + p2Name() + t('cpuSuffix'");
+ rep('G.profile = equippedProfile(); G.celebrating=false;', 'G.profile = equippedProfile(); G.cpuProfile=mode==="cpu"?chooseCpuProfile():null; G.celebrating=false;');
+ rep("renderBattleFighter('samuraiRight', {fighter:'samurai', armor:'red'}, 'left', p2Name());", "renderBattleFighter('samuraiRight', G.cpuProfile || {fighter:'samurai', armor:'red'}, 'left', p2Name());");
+ rep(": {fighter:'samurai',armor:rival===2?'green':rival===3?'gold':'red'};", ": (G.mode==='cpu' && G.cpuProfile ? G.cpuProfile : {fighter:'samurai',armor:rival===2?'green':rival===3?'gold':'red'});");
+ const start=s.indexOf('      const miyako =',s.indexOf('    startBgm() {')), end=s.indexOf('\n    },\n    stopBgm()',start);
+ if(start<0||end<0)throw Error('BGM anchor');
+ s=s.slice(0,start)+`      // Original Japanese-inspired instrumental; synthesized koto, bamboo flute and low drum.
+      const scale=[146.83,155.56,196,220,233.08,293.66,311.13,392,440,466.16,587.33];
+      const phrases=[[[5,0],[7,.75],[6,1.5],[5,2.5]],[[3,0],[4,1],[7,1.75],[8,2.5]],[[9,0],[8,.75],[7,1.5],[6,2.5]],[[5,0],[3,1],[4,1.75],[5,2.5]]];
+      let step=0;
+      function note(f,at,dur,vol,flute=false){
+        try{
+          const g=ctx.createGain();g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(vol,at+(flute?.18:.008));
+          g.gain.exponentialRampToValueAtTime(.0001,at+dur);g.connect(bus);
+          const weights=flute?[1,.13,.06]:[1,.53,.29,.17,.09];
+          weights.forEach((weight,i)=>{const o=ctx.createOscillator(),h=ctx.createGain();o.type='sine';h.gain.value=weight;
+            o.frequency.setValueAtTime(f*(i+1)*(flute?1:1+i*.0006),at);o.connect(h);h.connect(g);
+            if(flute){const l=ctx.createOscillator(),v=ctx.createGain();l.frequency.value=4.5;v.gain.value=7;l.connect(v);v.connect(o.detune);l.start(at);l.stop(at+dur);}
+            o.start(at);o.stop(at+dur+.02);
+          });
+        }catch(_){}
+      }
+      function drum(at,vol){try{const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(94,at);o.frequency.exponentialRampToValueAtTime(43,at+.22);g.gain.setValueAtTime(vol,at);g.gain.exponentialRampToValueAtTime(.0001,at+.42);o.connect(g);g.connect(bus);o.start(at);o.stop(at+.44);}catch(_){}}
+      function bar(){
+        if(!S.bgm||document.hidden||G.celebrating||!['idle','finished'].includes(G.phase)||self.ctx!==ctx||ctx.state!=='running')return;
+        const at=ctx.currentTime+.06, p=phrases[step];
+        note(scale[step===1?3:0],at,2.5,.055);drum(at,.08);
+        p.forEach(([i,t],j)=>{note(scale[i],at+t,1.15,.046);if(j===0||j===2)note(scale[i]*2,at+t+.13,1.45,.022,true);});
+        if(step%2===1)drum(at+2.25,.035);step=(step+1)%phrases.length;
+      }
+      bar();this.bgmTimer=setInterval(bar,3200);`+s.slice(end);
+ return s;
+}
+(async()=>{try{let r=await fetch('../rc3-preview/index.html',{cache:'no-cache'});if(!r.ok)throw Error('HTTP '+r.status);let s=await r.text();if(!s.includes('SAFARI_TRIAL = true')||!s.includes('chooseMatchScene')||!s.includes('const DANCE_MS=5400'))throw Error('RC3 not ready');s=patch(s).replace('<head>','<head><base href="../rc3-preview/">');document.open();document.write(s);document.close();}catch(e){document.getElementById('status').textContent='読み込み失敗: '+e.message;}})();
+</script></body></html>
