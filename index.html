@@ -1952,8 +1952,8 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
   const liveCopy = {
     ja:['オンライン対戦','オンライン対戦（人間同士）','実際のプレイヤーと通信対戦します。','無料QRは招待1回につき1試合（3本先取）。クイック・部屋対戦はPRO。','QRコード招待対戦（無料・1試合）','クイックマッチ（2人）','フレンド部屋（最大4人）','対戦開始','CPU戦（初級）','QRコード招待（無料・1試合）','クイックマッチとフレンド部屋はPROです。'],
     en:['Online matches','Online matches','Play against real people online.','Free QR: one first-to-three match per invite. Quick and rooms require PRO.','QR Invite Duel (free, one match)','Quick match (2 players)','Friend rooms (up to 4)','Start match','CPU (easy)','Free QR invite (one match)','Quick matches and friend rooms require PRO.'],
-    'zh-CN':['联机对战','联机对战','与真人联机对战。','免费QR每次邀请限一场（三胜）。快速与房间需PRO。','QR邀请对战（免费一场）','快速匹配（2人）','好友房间（最多4人）','开始对战','CPU初级','免费QR邀请（1场）','快速匹配与好友房间需PRO。'],
-    'zh-TW':['連線對戰','連線對戰','與真人連線對戰。','免費QR每次邀請限一場（三勝）。快速與房間需PRO。','QR邀請對戰（免費一場）','快速配對（2人）','好友房間（最多4人）','開始對戰','CPU初級','免費QR邀請（1場）','快速配對與好友房間需PRO。'],
+    'zh-Hans':['联机对战','联机对战','与真人联机对战。','免费QR每次邀请限一场（三胜）。快速与房间需PRO。','QR邀请对战（免费一场）','快速匹配（2人）','好友房间（最多4人）','开始对战','CPU初级','免费QR邀请（1场）','快速匹配与好友房间需PRO。'],
+    'zh-Hant':['連線對戰','連線對戰','與真人連線對戰。','免費QR每次邀請限一場（三勝）。快速與房間需PRO。','QR邀請對戰（免費一場）','快速配對（2人）','好友房間（最多4人）','開始對戰','CPU初級','免費QR邀請（1場）','快速配對與好友房間需PRO。'],
     ko:['온라인 대전','온라인 대전','실제 플레이어와 대전합니다.','무료 QR은 초대당 1경기(3선승). 빠른 대전과 방은 PRO.','QR 초대 대전 (무료 1경기)','빠른 대전 (2명)','친구 방 (최대 4명)','대전 시작','CPU 초급','무료 QR 초대 (1경기)','빠른 대전과 친구 방은 PRO입니다.'],
     es:['Duelo online','Duelo online','Juega contra personas reales.','QR gratis: una partida a 3 victorias por invitación. Rápida y salas: PRO.','Invitación QR (gratis, una partida)','Partida rápida (2)','Sala de amigos (hasta 4)','Empezar','CPU fácil','QR gratis (una partida)','Las partidas rápidas y salas requieren PRO.'],
     fr:['Duel en ligne','Duel en ligne','Affrontez de vrais joueurs.','QR gratuit : un match en 3 points par invitation. Rapide et salons : PRO.','Invitation QR (gratuite, un match)','Match rapide (2)','Salon amis (jusqu’à 4)','Démarrer','CPU facile','Invitation QR gratuite (un match)','Match rapide et salons : PRO.'],
@@ -2317,7 +2317,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
   function renderProLists() {
     const f = $('proFreeList'), p = $('proProList');
     if (!f || !p) return;
-    f.innerHTML = [1, 2, 3, 4].map(i => '<li>' + t('proFree' + i) + '</li>').join('');
+    f.innerHTML = [1, 2, 3].map(i => '<li>' + t('proFree' + i) + '</li>').join('');
     p.innerHTML = '<li>'+t('proCpu')+'</li><li>'+t('wardrobeTitle')+'</li>'+[1, 2, 3, 4].map(i => '<li>' + t('proPro' + i) + '</li>').join('');
   }
 
@@ -3787,7 +3787,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     Audio1.ensure();startMatch('pro4p',{liveParts:parts});qrChip('🌐 '+a.roster.length+'P',true);
   }
   function livePlan(){
-    const a=P;if(!a?.playing)return;
+    const a=P;if(!a?.playing||a.finished)return;
     if(a.role==='guest'){if(a.pending){const m=a.pending;a.pending=null;liveArmGuest(m,true);}return;}
     clearTimeout(a.judge);a.seq++;a.inputs.clear();G.parts.forEach(p=>p.rt=null);G.phase='waiting';setWaitingSignal();$('singleSlashBtn').classList.remove('locked-out');
     const target=Date.now()+2000+Math.random()*13000;liveSend('plan',{seq:a.seq,target});liveArm(target-Date.now(),a.seq);
@@ -4588,6 +4588,7 @@ function qrPresence(members) {
   const others = (members || []).filter(m => m && m.key && m.key !== QR.net.id);
   if (QR.role === 'host') {
     const guest = others.find(m => m.role === 'guest' && (!QR.peerKey || m.key === QR.peerKey));
+    if(guest&&QR.leaveTimer){clearTimeout(QR.leaveTimer);QR.leaveTimer=null;}
     if (guest) {
       if (!QR.matchStarted && !QR.peerKey) {
         QR.peerKey = guest.key;
@@ -4599,6 +4600,7 @@ function qrPresence(members) {
     }
   } else if (QR.role === 'guest') {
     const host = others.find(m => m.role === 'host' && (!QR.peerKey || m.key === QR.peerKey));
+    if(host&&QR.leaveTimer){clearTimeout(QR.leaveTimer);QR.leaveTimer=null;}
     if (host) {
       if (!QR.peerKey) {
         QR.peerKey = host.key;
@@ -4622,8 +4624,9 @@ function qrHostGuestArrived() {
   if (QR.leaveTimer) { clearTimeout(QR.leaveTimer); QR.leaveTimer = null; }
   qrSetStatus('ゲストが参加しました！ まもなく対戦開始…');
   qrSend('welcome', { name: QR.name, to: QR.peerKey });
+  const invitedNet=QR.net, invitedPeer=QR.peerKey;
   setTimeout(() => {
-    if (!QR.matchStarted || QR.ended) return;
+    if (QR.net!==invitedNet||QR.peerKey!==invitedPeer||!QR.matchStarted || QR.ended) return;
     const modal = $('qrInviteModal');
     if (modal && !modal.classList.contains('show')) {
       // The host closed the invite in this short window: do not start behind their back.
@@ -4809,7 +4812,8 @@ function qrResolve(winner, foulBy) {
   if (end) {
     QR.ended = true;
     qrChip('');
-    setTimeout(() => { if (QR.net) { QR.net.close(); QR.net = null; } }, 4000);
+    const finishedNet=QR.net;
+    setTimeout(() => { if (QR.net && QR.net===finishedNet) { QR.net.close(); QR.net = null; } }, 4000);
   }
 }
 
