@@ -727,6 +727,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     color:#ffe9c0 !important;box-shadow:none !important;}
   #netChip.show{display:block;}
   #netChip.live{color:#bdf6c4;border-color:rgba(117,228,134,.55);}
+  #netChip.multi{top:10px;bottom:auto;left:50%;transform:translateX(-50%);max-width:82vw;}
   #qrStatus{font-size:13px;font-weight:800;line-height:1.5;text-align:center;color:#ffe2a0;margin:0 0 10px;min-height:20px;}
 
   /* ===== 2026-12-02 実機フィードバック：見合いの可読性・キャラ位置・折り返し ===== */
@@ -752,6 +753,30 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
   .online-btn .ob-l1,.online-btn .ob-l2{display:block;max-width:100%;}
   .online-btn .ob-l2{font-size:.9em;font-weight:700;opacity:.92;}
 
+  /* ===== オンライン対戦（クイック1vs1 / 2〜4人） ===== */
+  .onl-modes{display:grid;gap:8px;margin:0 0 10px;}
+  .onl-mode{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border-radius:12px;padding:11px 12px;
+    border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;font-family:inherit;cursor:pointer;}
+  .onl-mode:active{transform:scale(.99);}
+  .onl-mode.active{border-color:var(--gold);background:rgba(255,183,3,.18);}
+  .onl-mode:disabled{opacity:.55;cursor:default;}
+  .onl-mode .oi{font-size:var(--t19);flex:none;}
+  .onl-mode .ot{flex:1;min-width:0;}
+  .onl-mode .ot b{display:block;font-size:var(--t13);font-weight:900;overflow-wrap:anywhere;}
+  .onl-mode .ot span{display:block;font-size:var(--t10);color:#cfc6ba;font-weight:700;margin-top:1px;overflow-wrap:anywhere;}
+  .onl-mode .oa{flex:none;font-size:var(--t13);opacity:.8;}
+  .onl-seats{display:grid;gap:6px;margin:8px 0 4px;}
+  .onl-seat{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);
+    border-radius:10px;padding:7px 9px;font-size:var(--t11);font-weight:800;min-width:0;}
+  .onl-seat .os-ico{flex:none;}
+  .onl-seat .os-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .onl-seat .os-tag{flex:none;font-size:var(--t9);color:#ffd894;font-weight:900;}
+  .onl-actions{display:flex;gap:8px;margin-top:6px;}
+  .onl-actions .btn{flex:1 1 0;}
+  .onl-actions .btn.ghost{flex:0 0 36%;}
+  .onl-timer{font-size:var(--t10);color:#cfc6ba;margin-top:3px;font-variant-numeric:tabular-nums;}
+  .online-btn .pro-badge{font-size:var(--t9);font-weight:900;padding:2px 6px;border-radius:999px;background:rgba(255,183,3,.9);color:#231607;flex:none;}
+  .online-btn .pro-badge.locked{background:rgba(255,255,255,.22);color:#fff;}
   /* ===== 一斉早抜きの編成（PRO） ===== */
   .lineup-block{margin:0 0 10px;}
   .lineup-block .group-t{margin-bottom:6px;}
@@ -891,8 +916,9 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
         </button>
       </div>
 
+      <button class="online-btn" id="onlineRealBtn" style="border-style:solid;border-color:rgba(255,204,77,.6);background:linear-gradient(135deg,rgba(255,154,60,.22),rgba(56,189,248,.16));margin-bottom:8px;"><span aria-hidden="true">🌐</span><span class="ob-text" data-i18n="bOnlineReal" data-i18n-break="（(">オンライン対戦（クイック1vs1 / 4人対戦）</span><span class="pro-badge" id="onlineRealPro">PRO</span></button>
       <button class="online-btn" id="qrInviteBtn" style="border-style:solid;border-color:rgba(255,204,77,.45);background:linear-gradient(135deg,rgba(255,154,60,.16),rgba(56,189,248,.12));margin-bottom:8px;"><span aria-hidden="true">📱</span><span class="ob-text" data-i18n="bQrInvite" data-i18n-break="（(">QRコード招待対戦（相手はWebで参加）</span></button>
-      <button class="online-btn" id="onlineBtn"><span>🌐</span><span data-i18n="bOnline">オンライン練習ロビー（AI相手）</span></button>
+      <button class="online-btn" id="onlineBtn"><span>🤖</span><span data-i18n="bOnline">オンライン練習ロビー（AI相手）</span></button>
 
       <button class="btn ghost" id="wardrobeBtn" data-i18n="wardrobeTitle">👑 PRO キャラクター・名前設定</button>
       <div class="link-row">
@@ -1210,6 +1236,33 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
   </div>
 
   <!-- ===================== 一斉早抜き 編成 ===================== -->
+  <div class="modal" id="onlineModal">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="onlineHeading">
+      <div class="sheet-head"><button class="back-arrow" data-close="onlineModal"><span aria-hidden="true">←</span><span data-i18n="back">戻る</span></button><h2 id="onlineHeading" data-i18n="onlTitle">🌐 オンライン対戦</h2><button class="x" data-close="onlineModal">✕</button></div>
+      <div class="sheet-body">
+        <p class="lineup-note" data-i18n="onlLead">いま遊んでいる人とネットで対戦します。合図に合わせて全員が同じ瞬間に抜刀し、3本先取で競います。</p>
+        <div class="onl-modes">
+          <button class="onl-mode" id="onlQuickBtn" data-onl-mode="q1"><span class="oi">⚔️</span><span class="ot"><b data-i18n="onlQuick">クイック対戦</b><span data-i18n="onlQuickSub">1対1・ランダムマッチ</span></span><span class="oa">▶</span></button>
+          <button class="onl-mode" id="onlFourBtn" data-onl-mode="q4"><span class="oi">👥</span><span class="ot"><b data-i18n="onlFour">4人対戦</b><span data-i18n="onlFourSub">2〜4人・ランダムマッチ</span></span><span class="oa">▶</span></button>
+        </div>
+        <div class="status-box" id="onlStatusBox" style="display:none">
+          <div class="spinner" id="onlSpinner"></div>
+          <div style="flex:1;min-width:0;">
+            <div class="status-text" id="onlStatus" role="status" aria-live="polite">—</div>
+            <div class="status-sub" id="onlSub"></div>
+            <div class="onl-timer" id="onlTimer"></div>
+          </div>
+        </div>
+        <div class="onl-seats" id="onlSeats"></div>
+        <div class="onl-actions" id="onlActions" style="display:none">
+          <button class="btn ghost" id="onlCancelBtn" data-i18n="onlCancel">キャンセル</button>
+          <button class="btn gold" id="onlAiBtn" data-i18n="onlAi">AI練習に切り替える</button>
+        </div>
+        <div class="note" id="onlNote" style="margin-top:10px" data-i18n="onlProOnly">オンライン対戦はPRO機能です。</div>
+      </div>
+    </div>
+  </div>
+
   <div class="modal" id="lineupModal">
     <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="lineupHeading">
       <div class="sheet-head"><button class="back-arrow" data-close="lineupModal"><span aria-hidden="true">←</span><span data-i18n="back">戻る</span></button><h2 id="lineupHeading" data-i18n="lineupTitle">⚔️ 編成</h2><button class="x" data-close="lineupModal">✕</button></div>
@@ -1934,6 +1987,188 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
   for(const [lang,title] of Object.entries(danceTitles))I18N[lang].danceTitle=title;
   const trialLabels={ja:'試遊版：PRO無料開放中（購入なし）',en:'Preview: PRO unlocked (no purchase)', 'zh-Hans':'试玩版：PRO免费开放（无需购买）','zh-Hant':'試玩版：PRO免費開放（無需購買）',ko:'체험판: PRO 무료 개방 (구매 없음)',es:'Prueba: PRO desbloqueado (sin compra)',fr:'Essai : PRO débloqué (sans achat)',de:'Testversion: PRO freigeschaltet (ohne Kauf)',pt:'Teste: PRO liberado (sem compra)',it:'Prova: PRO sbloccato (senza acquisto)',th:'รุ่นทดลอง: ปลดล็อก PRO (ไม่ต้องซื้อ)',vi:'Bản thử: mở khóa PRO (không mua)'};
   for(const [lang,label] of Object.entries(trialLabels)) I18N[lang].trialLabel=label;
+  // ===== オンライン対戦（クイック1vs1 / 2〜4人）の文言（全12言語） =====
+  const ONLINE_KEYS = ['bOnlineReal','onlTitle','onlLead','onlQuick','onlQuickSub','onlFour','onlFourSub',
+    'onlIdle','onlIdleSub','onlSearch1','onlSearch1Sub','onlSearch4','onlSearch4Sub','onlPeers','onlHint',
+    'onlMatching','onlMatchingSub','onlRoom','onlRoomSub','onlCancel','onlAi','onlProOnly','onlLive',
+    'onlLeft','onlHostLeft','onlConnLost','onlRetry','onlRetryReq','onlRematch','onlInMatch','onlWaiting',
+    'lobbyNote','h6step','proFree3','proPro3','onlRetrySent'];
+  const onlineText = {
+    ja: ['オンライン対戦（クイック1vs1 / 4人対戦）','🌐 オンライン対戦',
+      'いま遊んでいる人とネットで対戦します。1.5〜15秒の見合いのあと、全員が同じ瞬間に抜刀。3本先取で競います。',
+      'クイック対戦','1対1・ランダムマッチ','4人対戦','2〜4人・ランダムマッチ',
+      'モードを選んで相手を探しましょう','同じ時間に遊んでいる人と自動でマッチします',
+      '対戦相手を探しています…','同じ間合いの相手を待っています','参加者を集めています…','2〜4人が揃うと開始します',
+      '会場に{n}人','時間がかかっています。AI練習に切り替えても遊べます。',
+      'マッチしました！','対戦ルームに接続しています…','対戦相手を待っています…','まもなく対戦が始まります',
+      'キャンセル','AI練習に切り替える',
+      'オンライン対戦はPRO機能です。PROを購入すると、クイック1vs1と2〜4人対戦に参加できます。',
+      'オンライン対戦中（{n}人）','相手が退出しました','ホストとの接続が切れました','接続できませんでした。もう一度お試しください。',
+      '同じ相手ともう一勝負','相手が再戦を希望しています','再戦を開始します！','対戦中です','相手の準備を待っています…',
+      '※ ここはAI相手の練習です。本物の相手とは「🌐 オンライン対戦」で対戦できます',
+      '無料：CPU戦（初級）・1台2人戦・オンライン練習／<b>Pro</b>：CPU中級・達人、4人一斉早抜き、オンライン対戦（クイック1vs1・2〜4人）。',
+      'オンライン練習ロビー（AI相手）','オンライン対戦（クイック1vs1・2〜4人）','再戦を申し込みました。ホストの開始を待っています'],
+    en: ['Online battle (quick 1v1 / 4-player)','🌐 Online battle',
+      'Duel people playing right now. After a 1.5–15 s stand-off everyone draws at the same instant. First to 3.',
+      'Quick match','1v1 · random opponent','4-player battle','2–4 players · random',
+      'Pick a mode to find an opponent','You are matched automatically with people playing now',
+      'Looking for an opponent…','Waiting for a rival of the same reach','Gathering players…','Starts with 2–4 players',
+      '{n} in the hall','This is taking a while. You can switch to AI practice.',
+      'Matched!','Connecting to the match room…','Waiting for players…','The duel starts in a moment',
+      'Cancel','Switch to AI practice',
+      'Online battle is a PRO feature. Buy PRO to join quick 1v1 and 2–4 player matches.',
+      'Online battle ({n} players)','Your opponent left','Lost the connection to the host','Could not connect. Please try again.',
+      'Rematch the same opponent','Your opponent wants a rematch','Rematch starting!','A duel is in progress','Waiting for the opponent to get ready…',
+      '※ This lobby is AI practice. Face real people in “🌐 Online battle”.',
+      'Free: CPU (easy), 2P on one device, online practice / <b>Pro</b>: CPU normal/master, 4-player rush, online battle (quick 1v1, 2–4 players).',
+      'Online practice lobby (vs AI)','Online battle (quick 1v1, 2–4 players)','Rematch requested. Waiting for the host to start'],
+    'zh-Hans': ['在线对战（快速1对1 / 4人对战）','🌐 在线对战',
+      '与正在玩的人在线对战。对峙1.5–15秒后，全体在同一瞬间拔刀，先取3本者胜。',
+      '快速对战','1对1・随机匹配','4人对战','2–4人・随机匹配',
+      '选择模式寻找对手','自动匹配正在游玩的人',
+      '正在寻找对手…','等待水平相近的对手','正在召集参加者…','2–4人到齐后开始',
+      '会场{n}人','等待时间较长，也可以切换到AI练习。',
+      '匹配成功！','正在连接对战房间…','正在等待对手…','即将开始对战',
+      '取消','切换到AI练习',
+      '在线对战为PRO功能。购买PRO后可参加快速1对1和2–4人对战。',
+      '在线对战中（{n}人）','对手已退出','与主机的连接已断开','无法连接，请重试。',
+      '与同一对手再战一场','对手希望再战','开始再战！','正在对战中','正在等待对手准备…',
+      '※ 这里是AI练习。与真人请使用「🌐 在线对战」。',
+      '免费：CPU（初级）、1台2人、在线练习／<b>Pro</b>：CPU中级・达人、4人齐拔、在线对战（快速1对1・2–4人）。',
+      '在线练习大厅（AI对手）','在线对战（快速1对1・2–4人）','已申请再战，等待主机开始'],
+    'zh-Hant': ['線上對戰（快速1對1 / 4人對戰）','🌐 線上對戰',
+      '與正在玩的人線上對戰。對峙1.5–15秒後，全體在同一瞬間拔刀，先取3本者勝。',
+      '快速對戰','1對1・隨機配對','4人對戰','2–4人・隨機配對',
+      '選擇模式尋找對手','自動配對正在遊玩的人',
+      '正在尋找對手…','等待程度相近的對手','正在召集參加者…','2–4人到齊後開始',
+      '會場{n}人','等待時間較長，也可以切換到AI練習。',
+      '配對成功！','正在連線對戰房間…','正在等待對手…','即將開始對戰',
+      '取消','切換到AI練習',
+      '線上對戰為PRO功能。購買PRO後可參加快速1對1和2–4人對戰。',
+      '線上對戰中（{n}人）','對手已退出','與主機的連線已中斷','無法連線，請重試。',
+      '與同一對手再戰一場','對手希望再戰','開始再戰！','正在對戰中','正在等待對手準備…',
+      '※ 這裡是AI練習。與真人請使用「🌐 線上對戰」。',
+      '免費：CPU（初級）、1台2人、線上練習／<b>Pro</b>：CPU中級・達人、4人齊拔、線上對戰（快速1對1・2–4人）。',
+      '線上練習大廳（AI對手）','線上對戰（快速1對1・2–4人）','已申請再戰，等待主機開始'],
+    ko: ['온라인 대전 (빠른 1vs1 / 4인 대전)','🌐 온라인 대전',
+      '지금 플레이 중인 사람과 온라인으로 대전합니다. 1.5~15초 대치 후 모두 같은 순간에 발도하고, 3본 선취로 승부합니다.',
+      '빠른 대전','1대1 · 랜덤 매치','4인 대전','2~4인 · 랜덤 매치',
+      '모드를 골라 상대를 찾으세요','지금 플레이 중인 사람과 자동으로 매칭됩니다',
+      '상대를 찾는 중…','비슷한 실력의 상대를 기다립니다','참가자를 모으는 중…','2~4명이 모이면 시작합니다',
+      '회장에 {n}명','시간이 걸리고 있습니다. AI 연습으로 바꿔도 됩니다.',
+      '매칭되었습니다!','대전 룸에 접속하는 중…','상대를 기다리는 중…','곧 대전이 시작됩니다',
+      '취소','AI 연습으로 전환',
+      '온라인 대전은 PRO 기능입니다. PRO 구매 후 빠른 1vs1과 2~4인 대전에 참가할 수 있습니다.',
+      '온라인 대전 중 ({n}명)','상대가 퇴장했습니다','호스트와의 연결이 끊겼습니다','접속하지 못했습니다. 다시 시도해 주세요.',
+      '같은 상대와 한 판 더','상대가 재대결을 원합니다','재대결을 시작합니다!','대전 중입니다','상대의 준비를 기다리는 중…',
+      '※ 여기는 AI 연습입니다. 진짜 상대와는 「🌐 온라인 대전」에서.',
+      '무료: CPU(초급)·한 기기 2인·온라인 연습 / <b>Pro</b>: CPU 중급·달인, 4인 동시 발도, 온라인 대전(빠른 1vs1·2~4인).',
+      '온라인 연습 로비 (AI 상대)','온라인 대전 (빠른 1vs1·2~4인)','재대결을 신청했습니다. 호스트의 시작을 기다립니다'],
+    es: ['Duelo online (rápido 1v1 / 4 jugadores)','🌐 Duelo online',
+      'Duela contra quienes están jugando ahora. Tras 1,5–15 s de espera, todos desenvainan al mismo instante. Gana el primero en llegar a 3.',
+      'Partida rápida','1v1 · rival aleatorio','Duelo a 4','2–4 jugadores · aleatorio',
+      'Elige un modo y busca rival','Te emparejamos con quienes juegan ahora',
+      'Buscando rival…','Esperando un rival de tu nivel','Reuniendo jugadores…','Empieza con 2–4 jugadores',
+      '{n} en la sala','Está tardando. También puedes cambiar a práctica con IA.',
+      '¡Emparejado!','Conectando a la sala…','Esperando a los jugadores…','El duelo empieza en un momento',
+      'Cancelar','Cambiar a práctica con IA',
+      'El duelo online es una función PRO. Compra PRO para entrar en 1v1 rápido y partidas de 2–4.',
+      'Duelo online ({n} jugadores)','Tu rival se ha ido','Se perdió la conexión con el anfitrión','No se pudo conectar. Inténtalo de nuevo.',
+      'Revancha con el mismo rival','Tu rival quiere la revancha','¡Empieza la revancha!','Hay un duelo en curso','Esperando a que el rival esté listo…',
+      '※ Esto es práctica con IA. Con personas reales usa «🌐 Duelo online».',
+      'Gratis: CPU (fácil), 2 jugadores local, práctica online / <b>Pro</b>: CPU normal/maestro, duelo a 4, duelo online (1v1 rápido, 2–4).',
+      'Sala de práctica online (vs IA)','Duelo online (1v1 rápido, 2–4)','Revancha solicitada. Esperando a que el anfitrión empiece'],
+    fr: ['Duel en ligne (1c1 rapide / 4 joueurs)','🌐 Duel en ligne',
+      'Affrontez ceux qui jouent maintenant. Après 1,5–15 s de face-à-face, tous dégainent au même instant. Premier à 3.',
+      'Partie rapide','1c1 · adversaire aléatoire','Duel à 4','2–4 joueurs · aléatoire',
+      'Choisissez un mode et cherchez un adversaire','Vous êtes mis en relation avec ceux qui jouent maintenant',
+      'Recherche d’un adversaire…','En attente d’un adversaire de même niveau','Rassemblement des joueurs…','Démarre à 2–4 joueurs',
+      '{n} dans la salle','C’est long. Vous pouvez passer à l’entraînement IA.',
+      'Adversaire trouvé !','Connexion à la salle…','En attente des joueurs…','Le duel commence dans un instant',
+      'Annuler','Passer à l’entraînement IA',
+      'Le duel en ligne est une fonction PRO. Achetez PRO pour le 1c1 rapide et les parties à 2–4.',
+      'Duel en ligne ({n} joueurs)','Votre adversaire a quitté','Connexion à l’hôte perdue','Connexion impossible. Réessayez.',
+      'Revanche contre le même adversaire','Votre adversaire veut une revanche','La revanche commence !','Un duel est en cours','En attente que l’adversaire soit prêt…',
+      '※ Ceci est l’entraînement IA. Pour de vrais adversaires : «🌐 Duel en ligne».',
+      'Gratuit : CPU (facile), 2 joueurs local, entraînement en ligne / <b>Pro</b> : CPU normal/maître, duel à 4, duel en ligne (1c1 rapide, 2–4).',
+      'Salon d’entraînement en ligne (vs IA)','Duel en ligne (1c1 rapide, 2–4)','Revanche demandée. En attente du lancement par l’hôte'],
+    de: ['Online-Duell (Schnell-1vs1 / 4 Spieler)','🌐 Online-Duell',
+      'Duelliere dich mit allen, die jetzt spielen. Nach 1,5–15 s Bereitschaft ziehen alle im selben Moment. Wer zuerst 3 hat, gewinnt.',
+      'Schnelles Duell','1vs1 · Zufallsgegner','4-Spieler-Duell','2–4 Spieler · Zufall',
+      'Modus wählen und Gegner suchen','Du wirst automatisch mit Spielern von jetzt verbunden',
+      'Gegner wird gesucht…','Warte auf einen Gegner gleicher Reichweite','Spieler werden gesammelt…','Start mit 2–4 Spielern',
+      '{n} in der Halle','Es dauert. Du kannst zur KI-Übung wechseln.',
+      'Gefunden!','Verbindung zum Duellraum…','Warte auf Spieler…','Das Duell beginnt gleich',
+      'Abbrechen','Zur KI-Übung wechseln',
+      'Online-Duell ist eine PRO-Funktion. Mit PRO nimmst du an Schnell-1vs1 und 2–4-Spieler-Duellen teil.',
+      'Online-Duell ({n} Spieler)','Dein Gegner hat verlassen','Verbindung zum Host verloren','Verbindung fehlgeschlagen. Bitte erneut versuchen.',
+      'Revanche gegen denselben Gegner','Dein Gegner möchte eine Revanche','Revanche startet!','Ein Duell läuft','Warte, bis der Gegner bereit ist…',
+      '※ Dies ist KI-Übung. Echte Gegner: „🌐 Online-Duell“.',
+      'Gratis: CPU (leicht), 2 Spieler lokal, Online-Übung / <b>Pro</b>: CPU mittel/Meister, 4-Spieler-Duell, Online-Duell (Schnell-1vs1, 2–4).',
+      'Online-Übungslobby (vs KI)','Online-Duell (Schnell-1vs1, 2–4)','Revanche angefragt. Warte auf den Start des Hosts'],
+    pt: ['Duelo online (1v1 rápido / 4 jogadores)','🌐 Duelo online',
+      'Duelue com quem está jogando agora. Após 1,5–15 s de espera, todos sacam no mesmo instante. Quem chegar a 3 primeiro vence.',
+      'Partida rápida','1v1 · oponente aleatório','Duelo a 4','2–4 jogadores · aleatório',
+      'Escolha um modo e procure oponente','Você é pareado automaticamente com quem joga agora',
+      'Procurando oponente…','Aguardando um oponente do mesmo nível','Reunindo jogadores…','Começa com 2–4 jogadores',
+      '{n} na sala','Está demorando. Você pode mudar para treino com IA.',
+      'Pareado!','Conectando à sala…','Aguardando jogadores…','O duelo começa em instantes',
+      'Cancelar','Mudar para treino com IA',
+      'O duelo online é um recurso PRO. Compre PRO para entrar no 1v1 rápido e em partidas de 2–4.',
+      'Duelo online ({n} jogadores)','Seu oponente saiu','Conexão com o anfitrião perdida','Não foi possível conectar. Tente de novo.',
+      'Revanche com o mesmo oponente','Seu oponente quer revanche','Revanche começando!','Há um duelo em andamento','Aguardando o oponente ficar pronto…',
+      '※ Isto é treino com IA. Com pessoas reais use «🌐 Duelo online».',
+      'Grátis: CPU (fácil), 2 jogadores local, treino online / <b>Pro</b>: CPU médio/mestre, duelo a 4, duelo online (1v1 rápido, 2–4).',
+      'Sala de treino online (vs IA)','Duelo online (1v1 rápido, 2–4)','Revanche pedida. Aguardando o anfitrião começar'],
+    it: ['Duello online (1v1 rapido / 4 giocatori)','🌐 Duello online',
+      'Sfida chi sta giocando ora. Dopo 1,5–15 s di attesa, tutti sfoderano nello stesso istante. Vince chi arriva a 3.',
+      'Partita rapida','1v1 · avversario casuale','Duello a 4','2–4 giocatori · casuale',
+      'Scegli un modo e cerca un avversario','Vieni abbinato a chi sta giocando ora',
+      'Ricerca di un avversario…','In attesa di un avversario dello stesso livello','Raccolta giocatori…','Inizia con 2–4 giocatori',
+      '{n} nella sala','Sta richiedendo tempo. Puoi passare all’allenamento con IA.',
+      'Abbinato!','Connessione alla sala…','In attesa dei giocatori…','Il duello inizia tra poco',
+      'Annulla','Passa all’allenamento IA',
+      'Il duello online è una funzione PRO. Acquista PRO per 1v1 rapido e partite 2–4.',
+      'Duello online ({n} giocatori)','Il tuo avversario è uscito','Connessione con l’host persa','Connessione non riuscita. Riprova.',
+      'Rivincita con lo stesso avversario','Il tuo avversario vuole la rivincita','Rivincita al via!','Un duello è in corso','In attesa che l’avversario sia pronto…',
+      '※ Qui è allenamento IA. Con persone reali usa «🌐 Duello online».',
+      'Gratis: CPU (facile), 2 giocatori locale, allenamento online / <b>Pro</b>: CPU normale/maestro, duello a 4, duello online (1v1 rapido, 2–4).',
+      'Sala di allenamento online (vs IA)','Duello online (1v1 rapido, 2–4)','Rivincita richiesta. In attesa che l’host inizi'],
+    th: ['ออนไลน์ (ด่วน 1vs1 / 4 คน)','🌐 ออนไลน์',
+      'ดวลกับคนที่กำลังเล่นอยู่ตอนนี้ หลังตั้งท่า 1.5–15 วินาที ทุกคนชักดาบพร้อมกัน ใครครบ 3 ก่อนชนะ',
+      'ดวลด่วน','1vs1 · สุ่มคู่','ดวล 4 คน','2–4 คน · สุ่มคู่',
+      'เลือกโหมดแล้วหาคู่ต่อสู้','ระบบจะจับคู่กับคนที่เล่นอยู่ให้อัตโนมัติ',
+      'กำลังหาคู่ต่อสู้…','รอคู่ต่อสู้ระดับใกล้กัน','กำลังรวมผู้เล่น…','เริ่มเมื่อมี 2–4 คน',
+      'ในห้อง {n} คน','ใช้เวลานาน ลองสลับไปซ้อมกับ AI ได้',
+      'จับคู่แล้ว!','กำลังเชื่อมต่อห้องดวล…','กำลังรอผู้เล่น…','อีกสักครู่จะเริ่มดวล',
+      'ยกเลิก','สลับไปซ้อมกับ AI',
+      'ออนไลน์เป็นฟังก์ชัน PRO ซื้อ PRO เพื่อเล่น 1vs1 ด่วนและ 2–4 คน',
+      'กำลังดวลออนไลน์ ({n} คน)','คู่ต่อสู้ออกไปแล้ว','การเชื่อมต่อกับโฮสต์ขาด','เชื่อมต่อไม่ได้ ลองอีกครั้ง',
+      'ดวลกับคู่เดิมอีกครั้ง','คู่ต่อสู้ขอรีแมตช์','เริ่มรีแมตช์!','กำลังดวลอยู่','รอคู่ต่อสู้เตรียมตัว…',
+      '※ ที่นี่คือซ้อมกับ AI ถ้าเล่นกับคนจริงใช้ «🌐 ออนไลน์»',
+      'ฟรี: CPU (ง่าย), 2 คนในเครื่อง, ซ้อมออนไลน์ / <b>Pro</b>: CPU กลาง/เซียน, ดวล 4 คน, ออนไลน์ (1vs1 ด่วน, 2–4 คน)',
+      'ล็อบบี้ซ้อมออนไลน์ (คู่กับ AI)','ออนไลน์ (1vs1 ด่วน, 2–4 คน)','ขอรีแมตช์แล้ว กำลังรอโฮสต์เริ่ม'],
+    vi: ['Đấu online (1v1 nhanh / 4 người)','🌐 Đấu online',
+      'Đấu với người đang chơi. Sau 1,5–15 giây thủ thế, tất cả rút kiếm cùng một khoảnh khắc. Ai đạt 3 trước sẽ thắng.',
+      'Trận nhanh','1v1 · ghép ngẫu nhiên','Đấu 4 người','2–4 người · ngẫu nhiên',
+      'Chọn chế độ rồi tìm đối thủ','Tự động ghép với người đang chơi',
+      'Đang tìm đối thủ…','Đang chờ đối thủ cùng trình','Đang tập hợp người chơi…','Bắt đầu khi có 2–4 người',
+      '{n} người trong sảnh','Đang mất thời gian. Bạn có thể chuyển sang luyện với AI.',
+      'Đã ghép!','Đang kết nối phòng đấu…','Đang chờ người chơi…','Trận đấu sắp bắt đầu',
+      'Hủy','Chuyển sang luyện với AI',
+      'Đấu online là tính năng PRO. Mua PRO để vào 1v1 nhanh và trận 2–4 người.',
+      'Đang đấu online ({n} người)','Đối thủ đã rời','Mất kết nối với chủ phòng','Không kết nối được. Hãy thử lại.',
+      'Đấu lại với cùng đối thủ','Đối thủ muốn đấu lại','Bắt đầu đấu lại!','Đang trong trận','Đang chờ đối thủ sẵn sàng…',
+      '※ Đây là luyện với AI. Với người thật hãy dùng «🌐 Đấu online».',
+      'Miễn phí: CPU (dễ), 2 người cùng máy, luyện online / <b>Pro</b>: CPU thường/cao thủ, đấu 4 người, đấu online (1v1 nhanh, 2–4).',
+      'Sảnh luyện online (với AI)','Đấu online (1v1 nhanh, 2–4)','Đã xin đấu lại. Đang chờ chủ phòng bắt đầu']
+  };
+  for (const [lang, row] of Object.entries(onlineText)) {
+    const d = I18N[lang];
+    if (!d) continue;
+    ONLINE_KEYS.forEach((k, i) => { if (row[i] != null) d[k] = row[i]; });
+  }
+
   const DEFAULTS = { se: true, bgm: true, vib: true, fs: 'sm', lang: 'ja', skipOp: false, fighter:'samurai', armor:'blue', username:'' };
   const FS_VAL = { sm: 1.3, md: 1.45, lg: 1.6 };
 
@@ -2270,7 +2505,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
       ja: [
         ['取得する情報', '本アプリは、氏名・メールアドレス・電話番号・連絡先などの個人情報を一切取得しません。アカウント登録もありません。'],
         ['端末内の保存', '設定（効果音・BGM・バイブ・文字サイズ・言語・オープニング・キャラクター・衣装色・任意のユーザー名）および戦績を、お使いの端末のブラウザ内（localStorage）に保存します。外部への送信は行いません。'],
-        ['通信対戦について', 'QRコード招待対戦では、試合の進行に必要なルームID・キャラクター名（任意）・反応タイム・勝敗のみを対戦用サーバー（Supabase Realtime）へ送信します。氏名・メール・電話番号・連絡先・位置情報は送信しません。CPU戦・1台2人戦・4人一斉早抜きは通信せず、端末内だけで動作します。'],
+        ['通信対戦について', 'QRコード招待対戦とオンライン対戦（クイック1vs1・2〜4人対戦）では、試合の進行に必要なルームID・キャラクター名（任意）・反応タイム・勝敗のみを対戦用サーバー（Supabase Realtime）へ送信します。氏名・メール・電話番号・連絡先・位置情報は送信しません。CPU戦・1台2人戦・CPU相手の4人一斉早抜きは通信せず、端末内だけで動作します。'],
         ['解析・広告', 'アクセス解析SDK・広告SDK・トラッキングは使用していません。'],
         ['端末の機能', 'バイブレーションは対応端末の振動のみに使用します。カメラ・マイク・位置情報・写真へのアクセスは行いません。'],
         ['お子さまの利用', '個人情報を取得しないため、年齢を問わず安心してご利用いただけます。'],
@@ -2280,7 +2515,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
       en: [
         ['Information we collect', 'This app collects no personal information — no name, email, phone number, contacts, or account registration.'],
         ['Storage on your device', 'Your settings (sound, BGM, vibration, text size, language, opening, character, outfit color and optional username) and match records are stored in this browser via localStorage. Nothing is sent anywhere.'],
-        ['Online play', 'QR-invite duels send only the room ID, character name (optional), reaction times and the result needed to run the match, through a match server (Supabase Realtime). Real name, email, phone number, contacts and location are never sent. CPU, one-device 2P and 4-player rush modes run entirely on the device with no networking.'],
+        ['Online play', 'QR-invite duels and online battles (quick 1v1, 2–4 players) send only the room ID, character name (optional), reaction times and the result needed to run the match, through a match server (Supabase Realtime). Real name, email, phone number, contacts and location are never sent. CPU duels, one-device 2P and the CPU 4-player rush run entirely on the device with no networking.'],
         ['Analytics and ads', 'No analytics SDKs, ad SDKs, or tracking are used.'],
         ['Device features', 'Vibration is used only to buzz supported devices. No access to camera, microphone, location, or photos.'],
         ['Children', 'Because no personal data is collected, the app is safe for all ages.'],
@@ -2578,7 +2813,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
 
 
   function names() { return nz(); }
-  function p1Name() { return G.profile ? profileName(G.profile) : names().p1; }
+  function p1Name() { if (G.mode === 'onl' && ONL.seats[ONL.mySeat]) return ONL.seats[ONL.mySeat].name; return G.profile ? profileName(G.profile) : names().p1; }
   let lastCpuFighter = null;
   function chooseCpuProfile(){
     const choices=fighterIds.filter(id=>id!==lastCpuFighter);
@@ -2588,6 +2823,12 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     return {fighter,armor:colors[Math.floor(Math.random()*colors.length)],username:""};
   }
   function p2Name() {
+    if (G.mode === 'onl') {
+      const s = ONL.seats[1 - ONL.mySeat];
+      const nm = s ? s.name : t('rivalAll');
+      const mine = ONL.seats[ONL.mySeat];
+      return (mine && mine.name === nm) ? nm + t('p2P2') : nm;
+    }
     if(G.mode==="cpu" && G.cpuProfile)return profileName(G.cpuProfile);
     if ((G.mode === 'online' || G.mode === 'qr') && G.onlineName) return G.onlineName;
     if (G.mode === 'pro4p') return (G.line && G.line.humans === 2) ? names().p2 : t('rivalAll');
@@ -2602,6 +2843,10 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     if (G.mode === '2p') { p2Main = '🔴 ' + names().p2; p2Sub = t('p2P2').trim(); }
     else if (G.mode === 'online') { p2Main = '🌐 ' + (G.onlineName || names().rivals[0]); }
     else if (G.mode === 'qr') { p2Main = '🔴 ' + (G.onlineName || (S.lang === 'en' ? 'Guest' : 'ゲスト')); }
+    else if (G.mode === 'onl') {
+      if (G.parts && G.parts.length > 2) { p2Main = '🔴 ' + (ONL.seats[1] ? ONL.seats[1].name : t('rivalAll')); }
+      else { p2Main = '🔴 ' + p2Name(); }
+    }
     else if (G.mode === 'pro4p') {
       if (G.line && G.line.humans === 2) { p2Main = '🔴 ' + names().p2; p2Sub = t('p2P2').trim(); }
       else { p2Main = '🔴 ' + t('rivalAll'); }
@@ -2628,21 +2873,24 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
 
   /* ---- 一斉早抜きの参加者（人間1〜2人＋CPU0〜3人） ---- */
   const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+  function isMultiMatch() { return G.mode === 'pro4p' || (G.mode === 'onl' && G.parts && G.parts.length > 2); }
   function partRoleText(p) {
     if (p.kind === 'cpu') return t('cpuSuffix', { d: t('d' + cap(p.diff)) });
+    if (G.mode === 'onl') return (G.parts[ONL.mySeat] === p) ? t('p1You') : ' (P' + (p.slot || 1) + ')';
     if (p.slot === 1) return (G.line && G.line.humans === 2) ? t('p1P1') : t('p1You');
     return t('p2P2');
   }
   // チップは幅が狭いので括弧を外した短い役割（CPU 初級 / あなた / 1P / 2P）
   function partRoleShort(p) {
     if (p.kind === 'cpu') return 'CPU ' + t('d' + cap(p.diff));
+    if (G.mode === 'onl') return (G.parts[ONL.mySeat] === p) ? t('you') : 'P' + (p.slot || 1);
     if (p.slot === 1) return (G.line && G.line.humans === 2) ? '1P' : t('you');
     return '2P';
   }
   function renderRoster() {
     const box = $('proRoster');
     if (!box) return;
-    if (G.mode !== 'pro4p' || !G.parts.length) { box.classList.remove('show'); box.innerHTML = ''; return; }
+    if (!isMultiMatch() || !G.parts.length) { box.classList.remove('show'); box.innerHTML = ''; return; }
     box.classList.add('show');
     const decided = (G.phase === 'resolved' || G.phase === 'finished');
     const L = G.last;
@@ -2671,6 +2919,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     const L = G.last;
     if (!L) return;
     if (G.mode === 'pro4p' && L.mrow) { renderMultiSpeedBoard(L); return; }
+    if (G.mode === 'onl' && L.mrow) { renderMultiSpeedBoard(L); return; }
     const winner = L.winner;
     $('roundVerdict').textContent = L.foul
       ? t('verdictFoul', { name: winner === 'p1' ? p1Name() : (L.rivalName || p2Name()) })
@@ -2704,7 +2953,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     const L = G.last;
     const st = $('signalText');
     if (!L) return;
-    if (G.mode === 'pro4p') {
+    if (G.mode === 'pro4p' || (G.mode === 'onl' && L.mrow)) {
       st.className = 'signal-text ' + (L.winnerName ? 'point' : 'foul');
       st.textContent = L.winnerName ? t('point') : (L.allFoul ? t('roundAllFoul') : t('roundNoScore'));
       return;
@@ -2737,12 +2986,19 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
       G.line = normalizeLine(opts.line || Lineup);
     }
     if ((mode === 'cpu' && !cpuAllowed(G.diff)) || (mode === 'pro4p' && !proEntitled)) { openModal('proModal'); return; }
+    if (mode === 'onl') {
+      if (!proEntitled) { openModal('proModal'); return; }
+      if (!ONL.seats || ONL.seats.length < 2) return;
+    }
     chooseMatchScene();
     Voice1.preload();
     G.mode = mode;
     G.profile = equippedProfile(); G.cpuProfile=mode==="cpu"?chooseCpuProfile():null; G.celebrating=false; G.resultRecorded=false; clearVictoryFx();
     clearMultiGrace();
-    G.parts = mode === 'pro4p' ? buildParts(G.line) : [];
+    G.parts = mode === 'pro4p' ? buildParts(G.line)
+      : (mode === 'onl' && ONL.seats.length > 2
+        ? ONL.seats.map((s, i) => ({ id: s.key, kind: 'human', slot: i + 1, icon: s.icon, armor: s.armor, name: s.name, score: 0, rt: null }))
+        : []);
     renderPlayerSprite();
     if (opts.onlineName !== undefined) G.onlineName = opts.onlineName;
     if (mode !== 'online' && mode !== 'qr') G.onlineName = null;
@@ -2755,8 +3011,9 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     $('battleScreen').classList.add('active');
     $('victoryOverlay').classList.remove('show');
     $('battleScreen').classList.remove('prematch');
-    $('proRoster').classList.toggle('show', mode === 'pro4p');
-    $('speedBoard').classList.toggle('multi', mode === 'pro4p');
+    const multiMatch = mode === 'pro4p' || (mode === 'onl' && G.parts.length > 2);
+    $('proRoster').classList.toggle('show', multiMatch);
+    $('speedBoard').classList.toggle('multi', multiMatch);
     $('speedMulti').innerHTML = '';
     $('vicRetryBtn').style.display = mode === 'qr' ? 'none' : '';
     const is2p = mode === '2p';
@@ -2798,6 +3055,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     T.set(() => {
       if (G.phase !== 'countdown') return;
       if (G.mode === 'qr') { qrAfterCountdown(); return; }
+      if (G.mode === 'onl') { onlAfterCountdown(); return; }
       startRound();
     }, 3000);
   }
@@ -2823,7 +3081,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     const chip = $('rtChip'); if (chip) chip.classList.remove('show');
     setWaitingSignal();
     renderDots();
-    if (G.mode === 'pro4p') {
+    if (isMultiMatch()) {
       clearMultiGrace();
       G.parts.forEach(p => { p.rt = null; p.target = null; });
       G.last = null;
@@ -2831,6 +3089,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
       renderRoster();
     }
     if (G.mode === 'qr') { qrPlanRound(); return; }
+    if (G.mode === 'onl') { onlRoundStart(); return; }
     const delay = 1500 + Math.random() * 13500; // 1.5〜15秒（ランダム）
     T.set(cue, delay);
   }
@@ -2885,6 +3144,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
 
   function handleSlash(who) {
     if ($('victoryDance').classList.contains('show') || $('victoryOverlay').classList.contains('show')) return;
+    if (G.mode === 'onl') { onlTapped(); return; }
     if (G.mode === 'pro4p') { handleProSlash(who); return; }
     if (G.phase === 'waiting') { foulSlash(who); return; }
     if ((G.phase === 'resolved' || G.phase === 'finished') && who === 'p1' && G.mode !== '2p' && G.mode !== 'qr' && G.p1Rt === null && G.last && !G.last.foul && G.signalAt > 0) {
@@ -3222,7 +3482,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     return '—';
   }
   function renderVicStatsHtml() {
-    if (G.mode === 'pro4p' && G.parts.length) return renderProVicStats();
+    if (isMultiMatch() && G.parts.length) return renderProVicStats();
     const best = G.p1Times.length ? (Math.min.apply(null, G.p1Times) / 1000).toFixed(3) + t('sec') : '-';
     const avg = G.p1Times.length ? (G.p1Times.reduce((a, b) => a + b, 0) / G.p1Times.length / 1000).toFixed(3) + t('sec') : '-';
     let html = t('vicScore', { a: G.p1, b: G.p2 }) + '<br>' + t('vicTimes', { p1: safeHtml(p1Name()), best: best, avg: avg });
@@ -3283,7 +3543,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     $('vicComment').textContent = roundComment(G.last);
     $('vicStats').innerHTML = renderVicStatsHtml();
     $('victoryOverlay').classList.add('show');
-    if (G.p2 >= 3 && G.mode !== 'qr') mockReply(true);
+    if (G.p2 >= 3 && G.mode !== 'qr' && G.mode !== 'onl') mockReply(true);
   }
 
   /* 入力 */
@@ -3304,6 +3564,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
 
   $('backTitleBtn').addEventListener('click', () => { T.clear(); goTitle(); });
   function goTitle() {
+    try { if (typeof onlAutoLeave === 'function') onlAutoLeave(); } catch (_) {}
     try { qrAutoLeave(); } catch (_) {}
     $('app').style.removeProperty('--match-scene');
     T.clear();
@@ -3319,6 +3580,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
   $('vicHomeBtn').addEventListener('click', () => { T.clear(); G.phase = 'idle'; $('victoryOverlay').classList.remove('show'); goTitle(); });
   $('vicRetryBtn').addEventListener('click', () => {
     const m = G.mode;
+    if (m === 'onl') { onlRequestRematch(); return; }
     const nm = G.onlineName;
     const line = G.line ? Object.assign({}, G.line) : null;
     $('victoryOverlay').classList.remove('show');
@@ -3343,6 +3605,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     $('proPurchaseBtn').disabled=proBusy||proEntitled||!storeKit();
     $('proRestoreBtn').disabled=proBusy||!storeKit();
     refreshWardrobeAccess();
+    renderOnlBadge();
   }
   async function refreshPro() {
     const sk=storeKit(); if(!sk){proEntitled=SAFARI_TRIAL;renderCpuAccess();return;}
@@ -3506,9 +3769,9 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     jester:[0,550,1070,1720,2310,3400]
   };
   function stageDance(winner,seq,img) {
-    const rival=G.mode==='pro4p' ? G.last?.proWinner : 1;
+    const rival=(G.mode==='pro4p'||G.mode==='onl') ? G.last?.proWinner : 1;
     const profile=winner==='p1' ? (G.profile || {fighter:'samurai',armor:'blue'})
-      : (G.mode==='cpu' && G.cpuProfile ? G.cpuProfile : {fighter:'samurai',armor: G.mode==='pro4p' ? (G.last?.winnerArmor || 'red') : (rival===2?'green':rival===3?'gold':'red')});
+      : (G.mode==='cpu' && G.cpuProfile ? G.cpuProfile : {fighter:'samurai',armor: (G.mode==='pro4p'||G.mode==='onl') ? (G.last?.winnerArmor || 'red') : (rival===2?'green':rival===3?'gold':'red')});
     $('victoryDance').dataset.fighter=profile.fighter;
     poseTimes[profile.fighter].forEach((time,pose)=>{
       const src=fighterFrame(profile,pose);
@@ -3952,7 +4215,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
 
   function roundComment(L) {
     if (!L) return '';
-    if (G.mode === 'pro4p' && L.mrow) {
+    if (L.mrow) {
       const times = L.mrow.filter(r => validReaction(r.rt)).map(r => r.rt).sort((a, b) => a - b);
       if (times.length > 1) return diffText(times[0], times[1]);
       if (times.length === 1) return t('oneSided');
@@ -4068,10 +4331,813 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     buildStamps($('lobbyStamps'));
     buildStamps($('battleStamps'));
     renderLineup();
+    renderOnl();
     renderChat();
     renderStats();
     if (!openingDone) { $('opSub').textContent = t('opSub'); $('opSkip').textContent = t('opSkip'); }
   }
+
+  /* ============================================================
+     9.5) オンライン対戦（クイック1vs1 / 2〜4人）
+     - 共通の会場（presence）で相手を集め、いちばん古い人が声をかける
+     - 対戦は専用ルーム（broadcast）で、ホストが合図時刻と判定を持つ
+       （QR招待対戦と同じ CueClock / QRSync / 予約音の仕組みを使う）
+  ============================================================ */
+  const ONL_POOL_TOPIC = 'iai-pool:v1';
+  const ONL_ROOM_PREFIX = 'iai-rq:';
+  const ONL = {
+    pool: null, net: null, role: '', mode: 'q1', state: 'idle',
+    myName: '', room: '', hostKey: '', seats: [], scores: [], mySeat: 0,
+    guests: [], hostPeer: null, poolPeers: [],
+    offerCode: '', offerTo: [], accepted: [], offerTimer: null,
+    startTimer: null, roomTimer: null, tickTimer: null, goneTimer: null, roundWatch: null,
+    searchSince: 0, peerSince: 0, firstGuestAt: 0,
+    seq: 0, judgedSeq: 0, times: [], myTime: null, localFxSeq: 0,
+    targetTime: 0, cueAt: 0, cueSeq: 0, judgeTimer: null, replanTimer: null,
+    pendingPlan: null, ended: false, left: {}, notice: '',
+  };
+  try { window.__iaiOnline = ONL; } catch (_) {}
+  try { window.__iaiPro = () => proEntitled; } catch (_) {}
+
+  function onlLive() { return ONL.state === 'search' || ONL.state === 'offer' || ONL.state === 'joining' || ONL.state === 'room'; }
+  function onlMyName() {
+    try {
+      const p = normalizeProfile(S);
+      const n = (p.username && proEntitled) ? profileName(p) : characterName(p);
+      return String(n || (S.lang === 'en' ? 'Samurai' : '武士')).slice(0, 20);
+    } catch (_) { return 'IAI'; }
+  }
+  function onlCleanName(n, i) {
+    const s = String(n || '').replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g, '').trim().slice(0, 20);
+    return s || (S.lang === 'en' ? 'Player ' + i : 'ゲスト' + i);
+  }
+  function onlSeatOf(key) { for (let i = 0; i < ONL.seats.length; i++) if (ONL.seats[i].key === key) return i; return -1; }
+
+  function onlClearTimers() {
+    ['offerTimer', 'startTimer', 'roomTimer', 'goneTimer', 'judgeTimer', 'replanTimer', 'roundWatch', 'endTimer'].forEach(k => {
+      if (ONL[k]) { clearTimeout(ONL[k]); ONL[k] = null; }
+    });
+    if (ONL.tickTimer) { clearInterval(ONL.tickTimer); ONL.tickTimer = null; }
+  }
+
+  function onlShutdown(quiet) {
+    onlClearTimers();
+    try { CueClock.clear(); Audio1.cancelScheduled(); QRSync.reset(); } catch (_) {}
+    if (ONL.pool) { try { ONL.pool.close(); } catch (_) {} ONL.pool = null; }
+    if (ONL.net) { try { ONL.net.close(); } catch (_) {} ONL.net = null; }
+    ONL.state = 'idle'; ONL.role = ''; ONL.room = ''; ONL.hostKey = '';
+    ONL.seats = []; ONL.scores = []; ONL.mySeat = 0; ONL.guests = []; ONL.hostPeer = null; ONL.poolPeers = [];
+    ONL.offerCode = ''; ONL.offerTo = []; ONL.accepted = [];
+    ONL.seq = 0; ONL.judgedSeq = 0; ONL.times = []; ONL.myTime = null; ONL.localFxSeq = 0;
+    ONL.pendingPlan = null; ONL.ended = false; ONL.left = {}; ONL.cueSeq = 0; ONL.targetTime = 0;
+    if (!quiet) qrChip('');
+  }
+
+  function onlAutoLeave() {
+    try { qrChip(''); } catch (_) {}
+    const chip = $('netChip'); if (chip) chip.classList.remove('multi');
+    ONL.notice = '';
+    if (!ONL.net && !ONL.pool) { ONL.state = 'idle'; return; }
+    if (ONL.state === 'playing' && !ONL.ended) onlSend('bye', { reason: 'left' });
+    onlShutdown(true);
+  }
+
+  function onlSend(ev, payload) {
+    if (!ONL.net) return false;
+    return ONL.net.broadcast(ev, Object.assign({ from: ONL.net.id }, payload || {}));
+  }
+
+  /* ---- 相手を探す（会場の presence） ---- */
+  function onlStartSearch(mode) {
+    onlShutdown(true);
+    ONL.notice = '';
+    ONL.mode = mode === 'q4' ? 'q4' : 'q1';
+    ONL.role = 'search'; ONL.state = 'search';
+    ONL.myName = onlMyName();
+    ONL.searchSince = Date.now(); ONL.peerSince = 0;
+    const net = new IaiNet({
+      onStatus: st => { if (st === 'joined' || st === 'reconnecting' || st === 'error') renderOnl(); },
+      onPresence: ms => onlPoolPresence(ms),
+      onEvent: (ev, p) => onlPoolEvent(ev, p),
+    });
+    net.meta = { role: 'search', mode: ONL.mode, name: ONL.myName, ts: ONL.searchSince };
+    ONL.pool = net;
+    net.open(ONL_POOL_TOPIC);
+    ONL.tickTimer = setInterval(renderOnl, 1000);
+    renderOnl();
+  }
+
+  function onlPoolPresence(members) {
+    if (!ONL.pool || ONL.state !== 'search') return;
+    const me = ONL.pool.id;
+    const others = (members || []).filter(m => m && m.key !== me && m.role === 'search' && m.mode === ONL.mode);
+    if (others.length && !ONL.peerSince) ONL.peerSince = Date.now();
+    ONL.poolPeers = others;
+    renderOnl();
+    if (ONL.offerCode) return;
+    const all = [{ key: me, ts: ONL.searchSince }].concat(others.map(o => ({ key: o.key, ts: Number(o.ts) || 0 })));
+    all.sort((a, b) => (a.ts - b.ts) || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
+    if (all[0].key !== me) return; // 先に待っていた人が仕切る
+    const sorted = others.slice().sort((a, b) => ((Number(a.ts) || 0) - (Number(b.ts) || 0)) || (a.key < b.key ? -1 : 1));
+    if (ONL.mode === 'q1') {
+      if (sorted.length >= 1) onlMakeOffer([sorted[0].key]);
+    } else if (sorted.length >= 3) {
+      onlMakeOffer(sorted.slice(0, 3).map(o => o.key));
+    } else if (sorted.length >= 1 && Date.now() - ONL.peerSince >= 5000) {
+      onlMakeOffer(sorted.slice(0, 3).map(o => o.key));
+    }
+  }
+
+  function onlMakeOffer(keys) {
+    ONL.offerCode = qrNewCode(6);
+    ONL.offerTo = keys.slice();
+    ONL.accepted = [];
+    ONL.state = 'offer';
+    const code = ONL.offerCode;
+    ONL.pool.broadcast('offer', { from: ONL.pool.id, to: ONL.offerTo, room: code, mode: ONL.mode, name: ONL.myName, ts: ONL.searchSince });
+    if (ONL.offerTimer) clearTimeout(ONL.offerTimer);
+    ONL.offerTimer = setTimeout(() => {
+      ONL.offerTimer = null;
+      if (ONL.state !== 'offer') return;
+      ONL.state = 'search'; ONL.offerCode = ''; ONL.offerTo = []; ONL.accepted = [];
+      renderOnl();
+      if (ONL.pool) onlPoolPresence(ONL.pool.members());
+    }, 3500);
+    renderOnl();
+  }
+
+  function onlPoolEvent(ev, p) {
+    if (!ONL.pool) return;
+    if (ev === 'offer') {
+      if (ONL.role !== 'search' || ONL.state !== 'search') return;
+      if (p.mode !== ONL.mode) return;
+      if (!Array.isArray(p.to) || p.to.indexOf(ONL.pool.id) < 0) return;
+      if (!p.from || !p.room) return;
+      ONL.state = 'joining';
+      ONL.pool.broadcast('accept', { from: ONL.pool.id, to: p.from, room: p.room, name: ONL.myName });
+      onlJoinRoom('guest', p.room, p.from);
+      return;
+    }
+    if (ev === 'accept') {
+      if (ONL.role !== 'search' || ONL.state !== 'offer') return;
+      if (p.room !== ONL.offerCode) return;
+      if ((ONL.offerTo || []).indexOf(p.from) < 0) return;
+      if (ONL.accepted.indexOf(p.from) < 0) ONL.accepted.push(p.from);
+      if (ONL.offerTimer) { clearTimeout(ONL.offerTimer); ONL.offerTimer = null; }
+      onlJoinRoom('host', ONL.offerCode, '');
+    }
+  }
+
+  /* ---- 対戦ルーム ---- */
+  function onlJoinRoom(role, room, hostKey) {
+    // 承諾のブロードキャストが届いてから会場を出る（すぐ閉じると取りこぼすことがある）
+    const oldPool = ONL.pool;
+    ONL.pool = null;
+    if (oldPool) setTimeout(() => { try { oldPool.close(); } catch (_) {} }, 300);
+    onlClearTimers();
+    ONL.role = role; ONL.room = room; ONL.hostKey = hostKey || '';
+    ONL.state = 'room'; ONL.guests = []; ONL.hostPeer = null; ONL.firstGuestAt = 0;
+    const net = new IaiNet({
+      onStatus: st => {
+        if (st === 'joined') { if (role === 'guest') onlStartSync(); renderOnl(); }
+        else if (st === 'reconnecting' || st === 'error') renderOnl();
+      },
+      onPresence: ms => onlRoomPresence(ms),
+      onEvent: (ev, p) => onlRoomEvent(ev, p),
+    });
+    net.meta = { role: role, name: ONL.myName, ts: ONL.searchSince || Date.now() };
+    ONL.net = net;
+    net.open(ONL_ROOM_PREFIX + room);
+    ONL.tickTimer = setInterval(renderOnl, 1000);
+    ONL.roomTimer = setTimeout(() => { ONL.roomTimer = null; if (ONL.state === 'room') onlRoomAlone(); }, 12000);
+    renderOnl();
+  }
+
+  function onlRoomAlone() {
+    if (ONL.state !== 'room') return;
+    ONL.notice = 'onlConnLost';
+    onlShutdown(true);
+    renderOnl();
+  }
+
+  function onlRoomPresence(members) {
+    if (!ONL.net) return;
+    const me = ONL.net.id;
+    const list = (members || []).filter(m => m && m.key && m.key !== me);
+    const byTs = (a, b) => ((Number(a.ts) || 0) - (Number(b.ts) || 0)) || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0);
+    if (ONL.state === 'room') {
+      if (ONL.role === 'host') {
+        const guests = list.filter(m => m.role === 'guest').sort(byTs);
+        ONL.guests = guests;
+        if (guests.length) {
+          if (!ONL.firstGuestAt) ONL.firstGuestAt = Date.now();
+          if (ONL.roomTimer) { clearTimeout(ONL.roomTimer); ONL.roomTimer = null; }
+          onlMaybeStart();
+        }
+      } else {
+        ONL.hostPeer = list.find(m => m.role === 'host') || null;
+        if (ONL.hostPeer) {
+          if (ONL.roomTimer) { clearTimeout(ONL.roomTimer); ONL.roomTimer = null; }
+        } else if (!ONL.roomTimer) {
+          ONL.roomTimer = setTimeout(() => { ONL.roomTimer = null; if (ONL.state === 'room') onlRoomAlone(); }, 8000);
+        }
+      }
+      renderOnl();
+      return;
+    }
+    if (ONL.state === 'playing' && !ONL.ended) onlCheckGone(list);
+  }
+
+  function onlMaybeStart() {
+    if (ONL.startTimer || ONL.state !== 'room' || ONL.role !== 'host') return;
+    const g = Math.min(3, (ONL.guests || []).length);
+    const enough = ONL.mode === 'q1' ? g >= 1 : g >= 3;
+    const partial = ONL.mode === 'q4' && g >= 1 && Date.now() - ONL.firstGuestAt >= 4500;
+    if (!enough && !partial) return;
+    ONL.startTimer = setTimeout(() => { ONL.startTimer = null; onlBeginHost(); }, 700);
+  }
+
+  function onlBeginHost() {
+    if (!ONL.net || ONL.role !== 'host' || ONL.state !== 'room') return;
+    const guests = (ONL.guests || []).slice(0, 3);
+    if (!guests.length) return;
+    const seats = [{ key: ONL.net.id, name: ONL.myName, icon: '🔵', armor: 'blue' }]
+      .concat(guests.map((g, i) => ({ key: g.key, name: onlCleanName(g.name, i + 1), icon: ['🔴', '🟢', '🟡'][i], armor: ['red', 'green', 'gold'][i] })));
+    ONL.seats = seats;
+    onlSend('start', { seats: seats });
+    onlBeginMatch(0);
+  }
+
+  function onlBeginMatch(mySeat) {
+    ONL.scores = ONL.seats.map(() => 0);
+    ONL.mySeat = mySeat;
+    ONL.state = 'playing';
+    ONL.ended = false; ONL.seq = 0; ONL.judgedSeq = 0; ONL.times = []; ONL.myTime = null; ONL.left = {};
+    closeModal('onlineModal');
+    const retryBtn = $('vicRetryBtn');
+    if (retryBtn) retryBtn.textContent = t('vicRetry');
+    try { Audio1.unlock(); } catch (_) {}
+    qrChip('🌐 ' + t('onlLive', { n: ONL.seats.length }), true);
+    const chipEl = $('netChip');
+    if (chipEl) chipEl.classList.toggle('multi', ONL.seats.length > 2);
+    startMatch('onl', {});
+  }
+
+  /* ---- 時計合わせ（ゲストだけ） ---- */
+  function onlStartSync() {
+    if (ONL.role !== 'guest' || !ONL.net) return;
+    let n = 0;
+    const tick = () => {
+      if (ONL.role !== 'guest' || !ONL.net) return;
+      onlSend('ping', { t0: Date.now(), n: ++n });
+      if (n < 6) setTimeout(tick, 90);
+    };
+    QRSync.reset();
+    tick();
+    QRSync.driftTimer = setInterval(() => {
+      if (ONL.role !== 'guest' || !ONL.net) { clearInterval(QRSync.driftTimer); QRSync.driftTimer = null; return; }
+      onlSend('ping', { t0: Date.now(), n: 0 });
+    }, 4000);
+  }
+
+  /* ---- ラウンド進行（ホストが合図と判定を持つ） ---- */
+  function onlAfterCountdown() {
+    if (G.mode !== 'onl') return;
+    if (ONL.role === 'guest') {
+      // カウントダウン表示のまま待ちに入ると、ホストの「next」を取りこぼす。
+      // 先に見合いの画面へ戻しておき、届いていた計画があればそのまま当てる。
+      startRound();
+      if (ONL.pendingPlan) { const plan = ONL.pendingPlan; ONL.pendingPlan = null; onlApplyPlan(plan); }
+      return;
+    }
+    // カウントダウン直後はまだ描画が忙しい。少し置いてから最初の見合いを始める（両端末の合図を揃えるため）
+    T.set(() => { if (G.mode === 'onl' && !ONL.ended) startRound(); }, 700);
+  }
+
+  function onlRoundStart() {
+    ONL.myTime = null; ONL.localFxSeq = 0; ONL.times = [];
+    if (ONL.role === 'host') { onlPlanRound(); return; }
+    const st = $('signalText');
+    if (st) { st.className = 'signal-text net-wait'; st.textContent = t('onlWaiting'); }
+  }
+
+  function onlPlanRound() {
+    if (ONL.role !== 'host' || G.mode !== 'onl' || ONL.ended || !ONL.net) return;
+    ONL.seq += 1;
+    const seq = ONL.seq;
+    ONL.judgedSeq = 0;
+    ONL.times = []; ONL.myTime = null;
+    const delay = 1500 + Math.random() * 13500;
+    ONL.targetTime = Date.now() + delay;
+    onlSend('next', { seq: seq, target: ONL.targetTime, round: G.round });
+    Audio1.cancelScheduled();
+    const audio = Audio1.scheduleCueAt(Date.now() + delay);
+    CueClock.at(delay, () => {
+      if (ONL.seq !== seq || G.mode !== 'onl') return;
+      onlOnCue(audio);
+    });
+  }
+
+  function onlApplyPlan(plan) {
+    if (ONL.role !== 'guest' || G.mode !== 'onl' || ONL.ended) return;
+    const seq = Number(plan.seq) || (ONL.seq + 1);
+    ONL.seq = seq;
+    ONL.cueSeq = 0; ONL.myTime = null; ONL.localFxSeq = 0;
+    startRound();
+    const target = Number(plan.target);
+    if (ONL.roundWatch) { clearTimeout(ONL.roundWatch); ONL.roundWatch = null; }
+    ONL.roundWatch = setTimeout(() => {
+      ONL.roundWatch = null;
+      if (G.mode === 'onl' && !ONL.ended && ONL.seq === seq && (G.phase === 'waiting' || G.phase === 'ready')) onlAbort('onlHostLeft');
+    }, 16000);
+    if (!isFinite(target) || !QRSync.ready) { onlSend('late', { seq: seq }); return; }
+    const delta = (target - QRSync.offset) - Date.now();
+    if (delta < 400) { onlSend('late', { seq: seq }); return; }
+    Audio1.cancelScheduled();
+    const audio = Audio1.scheduleCueAt(Date.now() + delta);
+    CueClock.at(delta, () => { if (ONL.seq !== seq) return; onlOnCue(audio); });
+  }
+
+  function onlOnCue(scheduledAudio) {
+    if (G.mode !== 'onl' || G.phase !== 'waiting') return;
+    ONL.cueSeq = ONL.seq;
+    ONL.cueAt = Date.now();
+    Audio1.releaseScheduled();
+    cue({ audio: !scheduledAudio });
+    try {
+      IaiDiag.cue.push({ role: ONL.role, seq: ONL.seq, at: ONL.cueAt, scheduled: !!scheduledAudio, offset: Math.round(QRSync.offset), rtt: QRSync.rtt });
+    } catch (_) {}
+    if (ONL.role === 'host') { onlSend('cue', { seq: ONL.seq, at: ONL.cueAt }); onlArmJudge(); }
+  }
+
+  function onlArmJudge() {
+    if (ONL.judgeTimer) clearTimeout(ONL.judgeTimer);
+    ONL.judgeTimer = setTimeout(() => { ONL.judgeTimer = null; onlJudge(true); }, 3900);
+  }
+
+  function onlLocalFx(rt) {
+    Audio1.slash(); Vib.tap();
+    const flash = $('slashFlash');
+    if (flash) {
+      flash.style.transition = 'none'; flash.style.opacity = '0.72';
+      setTimeout(() => { flash.style.transition = 'opacity .18s ease'; flash.style.opacity = '0'; }, 70);
+    }
+    const impact = $('impact');
+    if (impact) { impact.classList.remove('hit'); void impact.offsetWidth; impact.classList.add('hit'); }
+    const arena = $('arena');
+    if (arena) { arena.classList.remove('shake'); void arena.offsetWidth; arena.classList.add('shake'); setTimeout(() => arena.classList.remove('shake'), 430); }
+    const chip = $('rtChip');
+    if (chip) { chip.textContent = (rt / 1000).toFixed(3) + t('sec'); chip.classList.add('show'); }
+    try { IaiDiag.tap.push({ role: ONL.role, seq: ONL.seq, rt: rt, at: Date.now(), chipShown: !!chip && chip.classList.contains('show') }); } catch (_) {}
+  }
+
+  function onlTapped() {
+    if (G.mode !== 'onl' || ONL.state !== 'playing' || ONL.ended) return;
+    if (G.phase === 'waiting') { onlFoul(); return; }
+    if (G.phase !== 'ready' && G.phase !== 'grace') return;
+    if (ONL.myTime !== null && ONL.myTime !== undefined) return;
+    const rt = Math.max(1, Math.round(performance.now() - G.signalAt));
+    ONL.myTime = rt; ONL.localFxSeq = ONL.seq;
+    $('singleSlashBtn').classList.add('locked-out');
+    $('singleSlashBtn').classList.remove('armed');
+    onlLocalFx(rt);
+    if (ONL.role === 'host') { ONL.times[ONL.mySeat] = rt; onlJudge(false); }
+    else onlSend('tap', { seq: ONL.seq, rt: rt });
+  }
+
+  function onlFoul() {
+    if (ONL.myTime !== null && ONL.myTime !== undefined) return;
+    ONL.myTime = 'FOUL'; ONL.localFxSeq = ONL.seq;
+    Audio1.foul(); Vib.foul();
+    const st = $('signalText');
+    if (st) { st.className = 'signal-text foul'; st.textContent = isMultiMatch() ? t('foulNamed', { name: p1Name() }) : t('foulP1'); }
+    $('singleSlashBtn').classList.add('locked-out');
+    $('singleSlashBtn').classList.remove('armed');
+    if (ONL.role === 'host') { ONL.times[ONL.mySeat] = 'FOUL'; onlJudge(false); }
+    else onlSend('foul', { seq: ONL.seq });
+  }
+
+  function onlJudge(deadline) {
+    if (ONL.role !== 'host' || G.mode !== 'onl' || ONL.ended) return;
+    if (!ONL.seq || ONL.judgedSeq === ONL.seq) return;
+    if (G.phase !== 'ready' && G.phase !== 'grace' && !deadline) {
+      // 合図前のお手付きだけはすぐ拾う
+    }
+    const n = ONL.seats.length;
+    const vals = [];
+    for (let i = 0; i < n; i++) vals.push(ONL.times[i] === undefined ? null : ONL.times[i]);
+    const active = [];
+    for (let i = 0; i < n; i++) if (!ONL.left[ONL.seats[i].key]) active.push(i);
+    if (!active.length) return;
+    if (active.every(i => vals[i] === 'FOUL')) { ONL.judgedSeq = ONL.seq; onlReplay(); return; }
+    if (n === 2) {
+      const foulIdx = vals.findIndex(v => v === 'FOUL');
+      if (foulIdx >= 0) {
+        ONL.judgedSeq = ONL.seq;
+        onlResolve(1 - foulIdx, { foul: true, foulBy: foulIdx });
+        return;
+      }
+    }
+    if (active.every(i => vals[i] !== null)) { ONL.judgedSeq = ONL.seq; onlResolveWinner(vals); return; }
+    if (!deadline) return;
+    ONL.judgedSeq = ONL.seq;
+    const valid = active.filter(i => validReaction(vals[i]));
+    if (!valid.length) { onlReplay(); return; }
+    onlResolveWinner(vals);
+  }
+
+  function onlResolveWinner(vals) {
+    let win = -1, best = Infinity;
+    vals.forEach((v, i) => { if (validReaction(v) && v < best) { best = v; win = i; } });
+    if (win < 0) { onlReplay(); return; }
+    const foulIdx = vals.indexOf('FOUL');
+    onlResolve(win, { foul: foulIdx >= 0, foulBy: foulIdx >= 0 ? foulIdx : null });
+  }
+
+  function onlResolve(win, opts) {
+    opts = opts || {};
+    if (ONL.role !== 'host' || G.mode !== 'onl') return;
+    if (ONL.judgeTimer) { clearTimeout(ONL.judgeTimer); ONL.judgeTimer = null; }
+    const times = [];
+    for (let i = 0; i < ONL.seats.length; i++) times.push(ONL.times[i] === undefined ? null : ONL.times[i]);
+    const scores = ONL.scores.map(v => Number(v) || 0);
+    scores[win] = (scores[win] || 0) + 1;
+    ONL.scores = scores; ONL.times = times;
+    const end = Math.max.apply(null, scores) >= 3;
+    const payload = { seq: ONL.seq, round: G.round, times: times, scores: scores, winner: win,
+      foul: !!opts.foul, foulBy: opts.foulBy === undefined ? null : opts.foulBy, end: end };
+    onlApplyResult(payload);
+    onlSend('round', payload);
+  }
+
+  function onlReplay() {
+    if (G.mode !== 'onl') return;
+    const st = $('signalText');
+    if (st) { st.className = 'signal-text net-wait'; st.textContent = (S.lang === 'en' ? 'Again…' : '見合い直し…'); }
+    $('speedBoard').classList.remove('show');
+    onlSend('replay', { seq: ONL.seq });
+    CueClock.clear(); Audio1.cancelScheduled();
+    T.set(() => { if (G.mode === 'onl' && !ONL.ended) startRound(); }, 1300);
+  }
+
+  function onlHostReplan(seq) {
+    if (ONL.role !== 'host' || G.mode !== 'onl' || ONL.ended) return;
+    if (seq !== ONL.seq || G.phase !== 'waiting') return;
+    CueClock.clear(); Audio1.cancelScheduled();
+    const st = $('signalText');
+    if (st) { st.className = 'signal-text net-wait'; st.textContent = (S.lang === 'en' ? 'Re-aligning…' : '見合い直し…'); }
+    onlSend('replan', { seq: seq });
+    if (ONL.replanTimer) clearTimeout(ONL.replanTimer);
+    ONL.replanTimer = setTimeout(() => { ONL.replanTimer = null; if (G.mode === 'onl' && G.phase === 'waiting' && !ONL.ended) onlPlanRound(); }, 1200);
+  }
+
+  /* ---- 結果の表示 ---- */
+  function onlApplyResult(p) {
+    if (G.mode !== 'onl') return;
+    if (!Array.isArray(p.times) || !Array.isArray(p.scores)) return;
+    ONL.judgedSeq = Number(p.seq) || ONL.judgedSeq;
+    ONL.scores = p.scores.map(v => Number(v) || 0);
+    ONL.times = p.times.slice();
+    if (ONL.roundWatch) { clearTimeout(ONL.roundWatch); ONL.roundWatch = null; }
+    G.round = Number(p.round) || G.round;
+    ONL.ended = !!p.end;
+    if (ONL.seats.length > 2) onlRenderMulti(p); else onlRenderDuel(p);
+    if (p.end) {
+      ONL.state = 'done';
+      // 勝利画面を開いたまま放置されても、2分でルームを閉じる
+      if (ONL.endTimer) clearTimeout(ONL.endTimer);
+      ONL.endTimer = setTimeout(() => { ONL.endTimer = null; if (ONL.state === 'done') onlShutdown(true); }, 120000);
+    }
+  }
+
+  function onlFxUnlessLocal(p) {
+    if (p.foul || ONL.localFxSeq === Number(p.seq)) return;
+    Audio1.slash();
+    const flash = $('slashFlash');
+    if (flash) {
+      flash.style.transition = 'none'; flash.style.opacity = '0.72';
+      setTimeout(() => { flash.style.transition = 'opacity .18s ease'; flash.style.opacity = '0'; }, 70);
+    }
+    const impact = $('impact');
+    if (impact) { impact.classList.remove('hit'); void impact.offsetWidth; impact.classList.add('hit'); }
+    const arena = $('arena');
+    if (arena) { arena.classList.remove('shake'); void arena.offsetWidth; arena.classList.add('shake'); setTimeout(() => arena.classList.remove('shake'), 430); }
+  }
+
+  function onlRenderDuel(p) {
+    const me = ONL.mySeat, op = 1 - me;
+    const myT = p.times[me] === undefined ? null : p.times[me];
+    const opT = p.times[op] === undefined ? null : p.times[op];
+    const iWon = p.winner === me;
+    const fMe = !!(p.foul && p.foulBy === me);
+    const fOp = !!(p.foul && p.foulBy === op);
+    T.clear(); CueClock.clear(); Audio1.cancelScheduled();
+    G.phase = p.end ? 'finished' : 'resolved';
+    G.p1 = Number(p.scores[me]) || 0;
+    G.p2 = Number(p.scores[op]) || 0;
+    G.p1Rt = myT; G.p2Rt = opT;
+    G.last = { winner: iWon ? 'p1' : 'p2', p1Rt: myT, p2Rt: opT, foul: !!p.foul,
+      foulBy: fMe ? 'p1' : (fOp ? 'p2' : null), rivalName: p2Name(),
+      round: Number(p.round) || G.round, proWinner: null, proTimes: null };
+    if (validReaction(myT)) G.p1Times.push(myT);
+    if (validReaction(opT)) G.p2Times.push(opT);
+    G.roundLogs.push(G.last);
+    G.winnerName = iWon ? p1Name() : p2Name();
+    ['singleSlashBtn', 'p1SlashBtn', 'p2SlashBtn'].forEach(id => { $(id).classList.remove('armed'); $(id).classList.add('locked-out'); });
+    $('arena').classList.remove('armed');
+    onlFxUnlessLocal(p);
+    if (iWon) { $('samuraiLeft').classList.add('dash-right'); $('samuraiRight').classList.add('defeated'); }
+    else { $('samuraiRight').classList.add('dash-left'); $('samuraiLeft').classList.add('defeated'); }
+    renderDots(); renderSpeedBoard(); renderSignalResult();
+    $('speedBoard').classList.add('show');
+    const chip = $('rtChip'); if (chip) chip.classList.remove('show');
+    try { IaiDiag.verdict.push({ role: ONL.role, round: G.round, winner: iWon ? 'me' : 'rival', p1Rt: myT, p2Rt: opT, foul: !!p.foul, seq: Number(p.seq), at: Date.now() }); } catch (_) {}
+    if (p.end) {
+      $('roundLabel').textContent = t('roundN', { n: Math.min(G.round, 5) });
+      if (iWon) $('samuraiLeft').classList.add('victory'); else $('samuraiRight').classList.add('victory');
+      Audio1.win(); Vib.win();
+      $('shobuBanner').textContent = (S.lang === 'en') ? 'MATCH POINT!' : '勝負あり！！';
+      $('shobuBanner').classList.add('show');
+      G.celebrating = true;
+      T.set(() => startVictoryDance(iWon ? 'p1' : 'p2'), 1100);
+    } else {
+      G.round = (Number(p.round) || G.round) + 1;
+      T.set(startRound, 2250);
+    }
+  }
+
+  function onlRenderMulti(p) {
+    const me = ONL.mySeat;
+    T.clear(); CueClock.clear(); Audio1.cancelScheduled();
+    G.phase = p.end ? 'finished' : 'resolved';
+    G.parts.forEach((part, i) => {
+      part.rt = p.times[i] === undefined ? null : p.times[i];
+      part.score = Number(p.scores[i]) || 0;
+    });
+    G.p1 = Number(p.scores[me]) || 0;
+    G.p2 = Math.max.apply(null, [0].concat(p.scores.map(Number).filter((v, i) => i !== me)));
+    const win = Number(p.winner);
+    const winPart = win >= 0 && G.parts[win] ? G.parts[win] : null;
+    const mrow = G.parts.map((part, i) => ({ id: part.id, name: part.name, role: partRoleText(part).trim(), icon: part.icon, rt: part.rt, score: part.score, win: i === win }));
+    G.last = { winner: win === me ? 'p1' : 'p2', p1Rt: G.parts[me] ? G.parts[me].rt : null,
+      p2Rt: winPart ? winPart.rt : null, foul: !!p.foul, foulBy: null, rivalName: winPart ? winPart.name : null,
+      round: Number(p.round) || G.round, proWinner: win, proTimes: G.parts.map(x => x.rt), mrow,
+      winnerName: winPart ? winPart.name : null, winnerArmor: winPart ? winPart.armor : null, allFoul: false };
+    G.roundLogs.push(G.last);
+    G.winnerName = winPart ? winPart.name : null;
+    ['singleSlashBtn', 'p1SlashBtn', 'p2SlashBtn'].forEach(id => { $(id).classList.remove('armed'); $(id).classList.add('locked-out'); });
+    $('arena').classList.remove('armed');
+    onlFxUnlessLocal(p);
+    if (win === me) { $('samuraiLeft').classList.add('dash-right'); $('samuraiRight').classList.add('defeated'); }
+    else { $('samuraiRight').classList.add('dash-left'); $('samuraiLeft').classList.add('defeated'); }
+    renderDots(); renderRoster(); renderSpeedBoard(); renderSignalResult();
+    $('speedBoard').classList.add('show');
+    const chip = $('rtChip'); if (chip) chip.classList.remove('show');
+    try { IaiDiag.verdict.push({ role: ONL.role, round: G.round, winner: win === me ? 'me' : 'rival', times: p.times, foul: !!p.foul, seq: Number(p.seq), at: Date.now() }); } catch (_) {}
+    if (p.end) {
+      $('roundLabel').textContent = t('roundN', { n: Math.min(G.round, 5) });
+      if (win === me) $('samuraiLeft').classList.add('victory'); else $('samuraiRight').classList.add('victory');
+      Audio1.win(); Vib.win();
+      $('shobuBanner').textContent = (S.lang === 'en') ? 'MATCH POINT!' : '勝負あり！！';
+      $('shobuBanner').classList.add('show');
+      G.celebrating = true;
+      T.set(() => startVictoryDance(win === me ? 'p1' : 'p2'), 1100);
+    } else {
+      G.round = (Number(p.round) || G.round) + 1;
+      T.set(startRound, 2250);
+    }
+  }
+
+  /* ---- 受信 ---- */
+  function onlRoomEvent(ev, p) {
+    if (!ONL.net) return;
+    if (ev === 'start') {
+      if (ONL.role !== 'guest' || ONL.state !== 'room') return;
+      const seats = Array.isArray(p.seats) ? p.seats.filter(s => s && s.key && s.name) : [];
+      const idx = seats.findIndex(s => s.key === ONL.net.id);
+      if (idx < 0) return;
+      ONL.seats = seats.map((s, i) => ({ key: s.key, name: onlCleanName(s.name, i + 1), icon: s.icon || ['🔵', '🔴', '🟢', '🟡'][i], armor: s.armor || ['blue', 'red', 'green', 'gold'][i] }));
+      onlBeginMatch(idx);
+      return;
+    }
+    if (ev === 'ping') {
+      if (ONL.role === 'host' && isFinite(Number(p.t0))) onlSend('pong', { t0: Number(p.t0), t1: Date.now() });
+      return;
+    }
+    if (ev === 'pong') {
+      if (ONL.role === 'guest') QRSync.addSample(Number(p.t0), Number(p.t1), Date.now());
+      return;
+    }
+    if (ev === 'bye') {
+      if (G.mode === 'onl' && ONL.state === 'playing' && !ONL.ended) onlAbort('onlLeft');
+      return;
+    }
+    if (G.mode !== 'onl') return;
+    if (ONL.role === 'host') {
+      if (ev === 'tap') {
+        if (Number(p.seq) !== ONL.seq) return;
+        const seat = onlSeatOf(p.from);
+        if (seat < 0) return;
+        const rt = Number(p.rt);
+        if (!isFinite(rt) || rt < 1 || rt > 5000) return;
+        ONL.times[seat] = Math.round(rt);
+        onlJudge(false);
+        return;
+      }
+      if (ev === 'foul') {
+        if (Number(p.seq) !== ONL.seq) return;
+        const seat = onlSeatOf(p.from);
+        if (seat < 0) return;
+        ONL.times[seat] = 'FOUL';
+        onlJudge(false);
+        return;
+      }
+      if (ev === 'late') { onlHostReplan(Number(p.seq)); return; }
+      if (ev === 'rematch-req') {
+        toast(t('onlRetryReq'));
+        const b = $('vicRetryBtn'); if (b) b.textContent = t('onlRetryReq');
+        return;
+      }
+      return;
+    }
+    // ゲスト
+    if (ev === 'next') {
+      if (ONL.ended) return;
+      if (G.phase === 'countdown' || G.phase === 'idle') { ONL.pendingPlan = p; return; }
+      if (G.phase === 'finished') return;
+      onlApplyPlan(p);
+      return;
+    }
+    if (ev === 'cue') {
+      if (ONL.ended) return;
+      const seq = Number(p.seq) || ONL.seq;
+      if (ONL.cueSeq === seq) return;
+      ONL.seq = seq;
+      onlOnCue(false);
+      try { IaiDiag.cue.push({ role: 'guest', seq: seq, at: Date.now(), scheduled: false, fallback: true, offset: Math.round(QRSync.offset), rtt: QRSync.rtt }); } catch (_) {}
+      return;
+    }
+    if (ev === 'round') { onlApplyResult(p); return; }
+    if (ev === 'replay') {
+      if (ONL.ended) return;
+      CueClock.clear(); Audio1.cancelScheduled();
+      const st = $('signalText');
+      if (st) { st.className = 'signal-text net-wait'; st.textContent = (S.lang === 'en' ? 'Again…' : '見合い直し…'); }
+      return;
+    }
+    if (ev === 'replan') {
+      CueClock.clear(); Audio1.cancelScheduled();
+      const st = $('signalText');
+      if (st) { st.className = 'signal-text net-wait'; st.textContent = (S.lang === 'en' ? 'Re-aligning…' : '見合い直し…'); }
+      return;
+    }
+    if (ev === 'rematch') { onlStartRematch(false); return; }
+  }
+
+  /* ---- 退出・再戦 ---- */
+  function onlCheckGone(list) {
+    if (!ONL.net) return;
+    if (ONL.role === 'guest') {
+      const hostHere = list.some(m => m.role === 'host');
+      if (hostHere) { if (ONL.goneTimer) { clearTimeout(ONL.goneTimer); ONL.goneTimer = null; } return; }
+      if (ONL.hostPeer && !ONL.goneTimer) {
+        ONL.goneTimer = setTimeout(() => { ONL.goneTimer = null; onlAbort('onlHostLeft'); }, 3000);
+      }
+      return;
+    }
+    const present = new Set(list.map(m => m.key));
+    const gone = ONL.seats.filter(s => s.key !== ONL.net.id && !present.has(s.key) && !ONL.left[s.key]);
+    if (!gone.length) { if (ONL.goneTimer) { clearTimeout(ONL.goneTimer); ONL.goneTimer = null; } return; }
+    if (ONL.goneTimer) return;
+    ONL.goneTimer = setTimeout(() => {
+      ONL.goneTimer = null;
+      onlHostPlayerGone(gone.map(s => s.key));
+    }, 2800);
+  }
+
+  function onlHostPlayerGone(keys) {
+    if (ONL.state !== 'playing' || ONL.ended) return;
+    keys.forEach(k => { ONL.left[k] = true; const i = onlSeatOf(k); if (i >= 0) ONL.times[i] = null; });
+    const remain = ONL.seats.filter(s => !ONL.left[s.key]).length;
+    if (ONL.seats.length <= 2 || remain < 2) {
+      onlSend('bye', { reason: 'left' });
+      onlEndMatchWithToast();
+      return;
+    }
+    toast(t('onlLeft'));
+    onlJudge(false);
+  }
+
+  function onlEndMatchWithToast() {
+    ONL.ended = true; ONL.state = 'done';
+    T.clear(); CueClock.clear(); Audio1.cancelScheduled();
+    toast(t('onlLeft'));
+    setTimeout(() => { onlShutdown(true); if (G.mode === 'onl') goTitle(); }, 1500);
+  }
+
+  function onlAbort(msgKey) {
+    toast(t(msgKey));
+    onlShutdown(true);
+    if (G.mode === 'onl') { T.clear(); CueClock.clear(); G.phase = 'idle'; goTitle(); }
+  }
+
+  function onlRequestRematch() {
+    if (G.mode !== 'onl' || !ONL.net) { goTitle(); return; }
+    if (ONL.role === 'host') { onlStartRematch(true); return; }
+    onlSend('rematch-req', {});
+    toast(t('onlRetrySent'));
+  }
+
+  function onlStartRematch(broadcast) {
+    if (G.mode !== 'onl' || ONL.state !== 'done') return;
+    const alive = ONL.seats.filter(s => !ONL.left[s.key]);
+    if (alive.length < 2) { toast(t('onlLeft')); onlShutdown(true); goTitle(); return; }
+    ONL.seats = alive;
+    ONL.scores = alive.map(() => 0);
+    ONL.mySeat = Math.max(0, alive.findIndex(s => s.key === ONL.net.id));
+    ONL.left = {}; ONL.ended = false; ONL.seq = 0; ONL.judgedSeq = 0; ONL.times = []; ONL.myTime = null; ONL.state = 'playing';
+    if (broadcast) onlSend('rematch', {});
+    const b = $('vicRetryBtn'); if (b) b.textContent = t('vicRetry');
+    startMatch('onl', {});
+  }
+
+  /* ---- 画面 ---- */
+  function renderOnlBadge() {
+    const el = $('onlineRealPro');
+    if (!el) return;
+    el.textContent = proEntitled ? 'PRO' : '🔒 PRO';
+    el.classList.toggle('locked', !proEntitled);
+  }
+
+  function renderOnl() {
+    const modal = $('onlineModal');
+    if (!modal) return;
+    const live = onlLive();
+    const box = $('onlStatusBox'); if (box) box.style.display = live ? 'flex' : 'none';
+    const act = $('onlActions'); if (act) act.style.display = live ? 'flex' : 'none';
+    const q1 = $('onlQuickBtn'), q4 = $('onlFourBtn');
+    if (q1) { q1.disabled = live; q1.classList.toggle('active', live && ONL.mode === 'q1'); }
+    if (q4) { q4.disabled = live; q4.classList.toggle('active', live && ONL.mode === 'q4'); }
+    let status = t('onlIdle'), sub = t('onlIdleSub'), timer = '';
+    if (ONL.notice) { status = t(ONL.notice); sub = ''; }
+    else if (ONL.state === 'search') {
+      const secs = Math.max(0, Math.floor((Date.now() - ONL.searchSince) / 1000));
+      status = ONL.mode === 'q1' ? t('onlSearch1') : t('onlSearch4');
+      sub = ONL.mode === 'q1' ? t('onlSearch1Sub') : t('onlSearch4Sub');
+      timer = secs + 's';
+      if (ONL.mode === 'q4') timer += ' · ' + t('onlPeers', { n: (ONL.poolPeers || []).length + 1 });
+      if (secs >= 20) sub = t('onlHint');
+    } else if (ONL.state === 'offer') {
+      status = t('onlMatching'); sub = t('onlMatchingSub');
+    } else if (ONL.state === 'joining' || ONL.state === 'room') {
+      status = t('onlRoom'); sub = t('onlRoomSub');
+      const n = 1 + (ONL.role === 'host' ? (ONL.guests || []).length : (ONL.hostPeer ? 1 : 0));
+      timer = t('onlPeers', { n: n });
+    }
+    const se = $('onlStatus'); if (se) se.textContent = status;
+    const su = $('onlSub'); if (su) su.textContent = sub;
+    const tm = $('onlTimer'); if (tm) tm.textContent = timer;
+    const sp = $('onlSpinner');
+    if (sp) sp.style.display = (ONL.state === 'search' || ONL.state === 'offer' || ONL.state === 'joining') ? 'block' : 'none';
+    const list = $('onlSeats');
+    if (list) {
+      let rows = [];
+      if (ONL.state === 'room') {
+        if (ONL.role === 'host') {
+          rows = [{ icon: '🔵', name: ONL.myName, me: true }]
+            .concat((ONL.guests || []).map((g, i) => ({ icon: ['🔴', '🟢', '🟡'][i] || '🔴', name: onlCleanName(g.name, i + 1) })));
+        } else {
+          rows = [{ icon: '🔵', name: ONL.hostPeer ? onlCleanName(ONL.hostPeer.name, 1) : '…' }, { icon: '🔴', name: ONL.myName, me: true }];
+        }
+      }
+      list.innerHTML = rows.map(r => '<div class="onl-seat"><span class="os-ico">' + r.icon + '</span><span class="os-name">' + escHtml(r.name) + '</span>' + (r.me ? '<span class="os-tag">' + escHtml(t('you')) + '</span>' : '') + '</div>').join('');
+    }
+    const note = $('onlNote'); if (note) note.style.display = proEntitled ? 'none' : '';
+  }
+
+  async function onlOpen() {
+    Audio1.ensure();
+    if (!proEntitled) { try { await refreshPro(); } catch (_) {} }
+    if (!proEntitled) { toast(t('onlProOnly')); openModal('proModal'); return; }
+    if (G.mode === 'onl' && ONL.state === 'playing') { toast(t('onlInMatch')); return; }
+    if (!onlLive()) ONL.notice = '';
+    renderOnl();
+    openModal('onlineModal');
+  }
+
+  $('onlineRealBtn').addEventListener('click', onlOpen);
+  $('onlQuickBtn').addEventListener('click', () => { Audio1.ensure(); onlStartSearch('q1'); });
+  $('onlFourBtn').addEventListener('click', () => { Audio1.ensure(); onlStartSearch('q4'); });
+  $('onlCancelBtn').addEventListener('click', () => { onlShutdown(true); ONL.notice = ''; renderOnl(); });
+  $('onlAiBtn').addEventListener('click', () => { onlShutdown(true); ONL.notice = ''; closeModal('onlineModal'); Audio1.ensure(); startMatch('cpu'); });
+  {
+    const om = $('onlineModal');
+    if (om) {
+      om.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => { if (onlLive()) onlShutdown(true); ONL.notice = ''; }));
+      om.addEventListener('click', e => { if (e.target === om && onlLive()) { onlShutdown(true); ONL.notice = ''; } });
+    }
+  }
+  window.addEventListener('beforeunload', () => { if (ONL.state === 'playing' && !ONL.ended) onlSend('bye', {}); });
 
   /* ============================================================
      10) 起動
