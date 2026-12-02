@@ -171,3 +171,56 @@ test('all 12 locales carry the lineup, role and foul wording', () => {
     assert.ok(html.includes(`'${lang}':`) || html.includes(`${lang}:`), `missing locale ${lang}`);
   }
 });
+
+test('online battle (quick 1v1 / 2-4 players) is wired through Supabase Realtime', () => {
+  const html = fs.readFileSync('index.html', 'utf8');
+  for (const id of ['onlineRealBtn', 'onlineModal', 'onlQuickBtn', 'onlFourBtn', 'onlCancelBtn', 'onlAiBtn', 'onlStatus', 'onlSeats']) {
+    assert.match(html, new RegExp('id="' + id + '"'), `missing #${id}`);
+  }
+  assert.match(html, /iai-pool:v1/);            // 会場（presence）のチャンネル
+  assert.match(html, /iai-rq:/);                // 対戦ルームのチャンネル
+  assert.match(html, /function onlPlanRound/);  // ホストが合図時刻を配る
+  assert.match(html, /function onlApplyPlan/);  // ゲストは自分の時計で発火する
+  assert.match(html, /function onlJudge/);      // ホストが判定する
+  assert.match(html, /function onlApplyResult/);
+  assert.match(html, /function onlRenderMulti/); // 4人対戦の表示
+  // 合図・判定は既存の仕組み（CueClock / QRSync / 予約音）を再利用する
+  assert.match(html, /CueClock\.at\(/);
+  assert.match(html, /Audio1\.scheduleCueAt/);
+  assert.match(html, /QRSync\.addSample/);
+  // クイック1vs1は標準の2人表示、3人以上は一斉早抜きの表示を使う
+  assert.match(html, /mode === 'onl' && G\.parts\.length > 2/);
+  // 待機中はキャンセルとAI練習への切り替えができる
+  assert.match(html, /onlCancelBtn/);
+  assert.match(html, /onlAiBtn/);
+  // 退出・再戦の処理
+  assert.match(html, /function onlHostPlayerGone/);
+  assert.match(html, /function onlStartRematch/);
+});
+
+test('the online battle entry asks for PRO and never unlocks it from the page', () => {
+  const html = fs.readFileSync('index.html', 'utf8');
+  const start = html.indexOf('async function onlOpen()');
+  assert.ok(start > 0);
+  const body = html.slice(start, html.indexOf('$(\'onlineRealBtn\').addEventListener', start));
+  assert.match(body, /if \(!proEntitled\)/);
+  assert.match(body, /openModal\('proModal'\)/);
+  // ページ側のフラグやURLパラメータでPROを解放する抜け道がないこと
+  assert.ok(!/pro=1|SAFARI_TRIAL = true/.test(html));
+});
+
+test('all 12 locales carry the online battle wording', () => {
+  const html = fs.readFileSync('index.html', 'utf8');
+  const ks = html.indexOf('const ONLINE_KEYS = [');
+  const keysSrc = html.slice(ks + 'const ONLINE_KEYS = '.length, html.indexOf('];', ks) + 1);
+  const keys = Function('return ' + keysSrc)();
+  const start = html.indexOf('const onlineText = {');
+  const end = html.indexOf('};\n  for (const [lang, row] of Object.entries(onlineText))', start);
+  assert.ok(start > 0 && end > start, 'onlineText table not found');
+  const rows = Function('return ' + html.slice(start + 'const onlineText = '.length, end + 1))();
+  assert.deepEqual(Object.keys(rows).sort(), ['de', 'en', 'es', 'fr', 'it', 'ja', 'ko', 'pt', 'th', 'vi', 'zh-Hans', 'zh-Hant']);
+  for (const [lang, row] of Object.entries(rows)) {
+    assert.equal(row.length, keys.length, `${lang}: expected ${keys.length} strings, found ${row.length}`);
+    row.forEach((v, i) => assert.ok(typeof v === 'string' && v.trim().length > 0, `${lang}:${keys[i]} is empty`));
+  }
+});
