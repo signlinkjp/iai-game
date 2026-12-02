@@ -206,6 +206,11 @@
   .signal-text.point{background:linear-gradient(135deg,rgba(255,183,3,.95),rgba(251,133,0,.95));color:#1a0f05;
     border-color:#fff;font-size:var(--t19);}
   .signal-text.foul{background:rgba(193,18,31,.94);border-color:#ffd6d6;color:#fff;font-size:var(--t19);}
+  .rt-chip{display:none;margin:8px auto 0;padding:6px 16px;border-radius:14px;font-size:var(--t16);font-weight:900;
+    color:#1a0f05;background:linear-gradient(135deg,#fff0aa,#f8b740);border:2px solid #fff;width:max-content;max-width:96%;
+    box-shadow:0 6px 20px rgba(0,0,0,.55);font-variant-numeric:tabular-nums;letter-spacing:.04em;}
+  .rt-chip.show{display:block;animation:rtpop .16s ease-out;}
+  @keyframes rtpop{0%{transform:scale(.72);opacity:0;}100%{transform:scale(1);opacity:1;}}
 
   .samurai-stage{position:relative;width:100%;flex:1;min-height:140px;display:flex;justify-content:space-between;
     align-items:flex-end;padding:0 4px 4px;z-index:6;}
@@ -880,7 +885,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
 
     <div class="arena" id="arena">
       <div id="netChip" aria-live="polite"></div>
-      <div class="signal-banner" id="signalBanner"><img id="signalBrush" alt="" width="654" height="273"><div class="signal-text" id="signalText" aria-live="polite">見合い…</div></div>
+      <div class="signal-banner" id="signalBanner"><img id="signalBrush" alt="" width="654" height="273"><div class="signal-text" id="signalText" aria-live="polite">見合い…</div><div class="rt-chip" id="rtChip" aria-live="polite"></div></div>
 
       <div class="samurai-stage">
         <div class="samurai-wrap left" id="samuraiLeft">
@@ -1696,8 +1701,8 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
       this.noise = buf;
       return buf;
     },
-    tone(freq, dur, type, vol, when) {
-      if (!S.se || G.phase === 'waiting' || document.hidden) return;
+    tone(freq, dur, type, vol, when, force) {
+      if (!S.se || (G.phase === 'waiting' && !force) || document.hidden) return;
       const ctx = this.ctx; if (!ctx || ctx.state !== 'running') return;
       const t0 = (when || ctx.currentTime);
       try {
@@ -1709,54 +1714,94 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
         g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
         o.connect(g); g.connect(this.master);
         o.start(t0); o.stop(t0 + dur + 0.03);
+        if (force) this.track(o);
       } catch (e) {}
     },
-    sweep(f1, f2, dur, vol) {
-      if (!S.se || G.phase === 'waiting' || document.hidden) return;
+    sweep(f1, f2, dur, vol, when, force) {
+      if (!S.se || (G.phase === 'waiting' && !force) || document.hidden) return;
       const ctx = this.ctx; if (!ctx || ctx.state !== 'running') return;
+      const t0 = (when || ctx.currentTime);
       try {
         const o = ctx.createOscillator(), g = ctx.createGain();
         o.type = 'sawtooth';
-        o.frequency.setValueAtTime(f1, ctx.currentTime);
-        o.frequency.exponentialRampToValueAtTime(Math.max(30, f2), ctx.currentTime + dur);
-        g.gain.setValueAtTime(vol || 0.1, ctx.currentTime);
-        g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + dur);
+        o.frequency.setValueAtTime(f1, t0);
+        o.frequency.exponentialRampToValueAtTime(Math.max(30, f2), t0 + dur);
+        g.gain.setValueAtTime(vol || 0.1, t0);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
         o.connect(g); g.connect(this.master);
-        o.start(); o.stop(ctx.currentTime + dur + 0.02);
+        o.start(t0); o.stop(t0 + dur + 0.02);
+        if (force) this.track(o);
       } catch (e) {}
     },
-    swish() {
-      if (!S.se || G.phase === 'waiting' || document.hidden) return;
+    swish(when, force) {
+      if (!S.se || (G.phase === 'waiting' && !force) || document.hidden) return;
       const ctx = this.ctx; if (!ctx || ctx.state !== 'running') return;
+      const t0 = (when || ctx.currentTime);
       try {
         const src = ctx.createBufferSource(); src.buffer = this.noiseBuf();
         const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 1.1;
-        bp.frequency.setValueAtTime(2600, ctx.currentTime);
-        bp.frequency.exponentialRampToValueAtTime(900, ctx.currentTime + 0.18);
+        bp.frequency.setValueAtTime(2600, t0);
+        bp.frequency.exponentialRampToValueAtTime(900, t0 + 0.18);
         const g = ctx.createGain();
-        g.gain.setValueAtTime(0.28, ctx.currentTime);
-        g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.22);
+        g.gain.setValueAtTime(0.28, t0);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.22);
         src.connect(bp); bp.connect(g); g.connect(this.master);
-        src.start(); src.stop(ctx.currentTime + 0.24);
+        src.start(t0); src.stop(t0 + 0.24);
+        if (force) this.track(src);
       } catch (e) {}
     },
-    cue() {
-      this.shing();
-      this.tone(82, 0.28, 'sine', 0.28);
-      this.sweep(130, 52, 0.26, 0.2);
+    cue(when, force) {
+      this.shing(when, force);
+      this.tone(82, 0.28, 'sine', 0.28, when, force);
+      this.sweep(130, 52, 0.26, 0.2, when, force);
     },
     tap() { this.tone(520, 0.05, 'square', 0.05); },
     slash() { this.swish(); this.sweep(720, 120, 0.22, 0.14); },
     foul() { this.sweep(220, 80, 0.32, 0.16); this.tone(150, 0.3, 'sawtooth', 0.08); },
     win(volume = 0.16) { [523, 659, 784, 1047].forEach((f, i) => this.tone(f, 0.3, 'triangle', volume, this.ctx ? this.ctx.currentTime + i * 0.11 : undefined)); },
-    shing() {
-      this.swish();
-      this.tone(2450, 0.42, 'triangle', 0.11);
-      this.tone(3260, 0.34, 'sine', 0.07);
-      this.tone(1830, 0.5, 'sine', 0.05);
-      if(this.ctx) this.tone(2940, 0.3, 'sine', 0.04, this.ctx.currentTime + .09);
+    shing(when, force) {
+      const t0 = when || (this.ctx ? this.ctx.currentTime : 0);
+      this.swish(t0, force);
+      this.tone(2450, 0.42, 'triangle', 0.11, t0, force);
+      this.tone(3260, 0.34, 'sine', 0.07, t0, force);
+      this.tone(1830, 0.5, 'sine', 0.05, t0, force);
+      if (this.ctx) this.tone(2940, 0.3, 'sine', 0.04, t0 + .09, force);
     },
     pop() { this.tone(900, 0.06, 'sine', 0.09); },
+    /* --- 予約再生：合図の“斬”を両端末ミリ秒で揃えるための仕掛け --- */
+    track(node) {
+      if (!this._scheduled) this._scheduled = [];
+      this._scheduled.push(node);
+    },
+    cancelScheduled() {
+      const list = this._scheduled || [];
+      this._scheduled = [];
+      list.forEach(node => { try { node.stop(0); } catch (_) {} });
+      // 予約したマスター音量の変化も取り消す（見合い中の無音を保つ）
+      try { if (this.master && this.ctx) this.master.gain.cancelScheduledValues(this.ctx.currentTime); } catch (_) {}
+    },
+    // 鳴り始めた予約は「取り消し対象」から外す（後から尻尾を切らないため）
+    releaseScheduled() { this._scheduled = []; },
+    // 壁時計（Date.now()）の絶対時刻に「斬」の音を予約する。
+    // 端末ごとの出力レイテンシ（outputLatency）を差し引いて、耳に届く瞬間を揃える。
+    // 予約できたら true。false のときは呼び出し側が即時再生にフォールバックする。
+    scheduleCueAt(atWallMs) {
+      if (!S.se || document.hidden) return false;
+      const ctx = this.ensure();
+      if (!ctx || ctx.state !== 'running') return false;
+      const lead = (atWallMs - Date.now()) / 1000;
+      const lat = Math.max(0, Number(ctx.outputLatency) || Number(ctx.baseLatency) || 0);
+      const when = ctx.currentTime + lead - lat;
+      if (when <= ctx.currentTime + 0.004) return false;
+      // 見合い中はマスターを絞っている。予約した合図の立ち上がりでちょうど戻す。
+      try {
+        this.master.gain.cancelScheduledValues(ctx.currentTime);
+        this.master.gain.setValueAtTime(0, ctx.currentTime);
+        this.master.gain.setValueAtTime(0.9, when);
+      } catch (_) {}
+      this.cue(when, true);
+      return true;
+    },
     startBgm() {
       if (this.bgmTimer || !S.bgm || document.hidden || (G.celebrating || !['idle','finished'].includes(G.phase))) return;
       const ctx = this.ctx; if (!ctx || ctx.state !== 'running') return;
@@ -2122,6 +2167,40 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     clear() { this.ids.forEach(clearTimeout); this.ids = []; }
   };
 
+  // 合図の発火瞬間をミリ秒まで詰めるタイマー。
+  // setTimeout（数ms〜十数msの揺れ）で近づき、残り12msからはスピン待ちで正確に踏む。
+  // 通信対戦で2台の端末が同じ瞬間に「斬‼️」へ切り替わるために使う。
+  const CueClock = {
+    token: 0, timer: null, target: 0, fn: null,
+    clear() {
+      this.token++;
+      if (this.timer) { clearTimeout(this.timer); this.timer = null; }
+      this.fn = null;
+    },
+    at(deltaMs, fn) {
+      this.clear();
+      const token = this.token;
+      this.fn = fn;
+      this.target = performance.now() + Math.max(0, deltaMs);
+      const step = () => {
+        if (token !== this.token) return;
+        this.timer = null;
+        const remain = this.target - performance.now();
+        if (remain <= 0) { this.fire(token); return; }
+        if (remain > 12) { this.timer = setTimeout(step, Math.max(0, remain - 9)); return; }
+        while (performance.now() < this.target) { /* 最後の10msは正確に踏み抜く */ }
+        this.fire(token);
+      };
+      step();
+    },
+    fire(token) {
+      if (token !== this.token) return;
+      const fn = this.fn;
+      this.clear();
+      if (fn) fn();
+    }
+  };
+
   const G = {
     mode: 'cpu', diff: 'easy',
     p1: 0, p2: 0, round: 1,
@@ -2313,6 +2392,8 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
 
   function startRound() {
     T.clear();
+    CueClock.clear();
+    Audio1.cancelScheduled();
     clearVictoryFx(); G.celebrating=false;
     G.phase = 'waiting';
     G.p1Rt = null; G.p2Rt = null; G.lastRival = null; G.targets = { r1: 0, r2: 0, r3: 0 }; G.signalAt = 0;
@@ -2327,6 +2408,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     $('p1SlashBtn').classList.remove('armed');
     $('p2SlashBtn').classList.remove('armed');
     $('arena').classList.remove('armed');
+    const chip = $('rtChip'); if (chip) chip.classList.remove('show');
     setWaitingSignal();
     renderDots();
     if (G.mode === 'pro4p') { G.last = null; renderRoster(); }
@@ -2335,7 +2417,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     T.set(cue, delay);
   }
 
-  function cue() {
+  function cue(opts) {
     if (G.phase !== 'waiting') return;
     G.phase = 'ready';
     G.signalAt = performance.now();
@@ -2347,9 +2429,11 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     $('p2SlashBtn').classList.add('armed');
     $('arena').classList.add('armed');
     if (Audio1.master) Audio1.master.gain.value = 0.9;
-    Audio1.cue(); Vib.cue();
+    // 通信対戦では Web Audio の時計へ予約済み。二重に鳴らさない。
+    if (!(opts && opts.audio === false)) Audio1.cue();
+    Vib.cue();
 
-    if (G.mode === 'qr') { qrHostCueSent(); return; }
+    if (G.mode === 'qr') return; // 合図と判定はQR側（同期タイマー）が回す
     const [mn, mx] = CPU_RANGE[G.diff] || CPU_RANGE.normal;
     if (G.mode === 'cpu' || G.mode === 'online') {
       const ms = G.mode === 'online' ? rnd(210, 330) : rnd(mn, mx);
@@ -2408,12 +2492,13 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
 
     if (who !== 'p1' || G.p1Rt !== null) return;
     G.p1Rt = rt;
-    Audio1.tap(); Vib.tap();
     if (G.mode === 'qr') {
+      // タップの手応えは端末内で即時に返す（相手のパケットも判定も待たない）
       $('singleSlashBtn').classList.add('locked-out');
       qrLocalTap(rt);
       return;
     }
+    Audio1.tap(); Vib.tap();
     const fastestRival = Math.min(
       G.targets.r1 || Infinity,
       G.targets.r2 || Infinity,
@@ -2435,6 +2520,8 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
 
   function foulSlash(who) {
     T.clear();
+    CueClock.clear();
+    Audio1.cancelScheduled();
     G.phase = 'resolved';
     G.p1Rt = who === 'p1' ? 'FOUL' : null;
     G.p2Rt = who === 'p2' ? 'FOUL' : null;
@@ -2450,6 +2537,8 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
   function resolveRound(winner, opts) {
     opts = opts || {};
     T.clear();
+    CueClock.clear();
+    Audio1.cancelScheduled();
     G.phase = opts.final ? 'finished' : 'resolved';
     $('singleSlashBtn').classList.remove('armed');
     const keepForLateTap = (G.mode !== '2p' && G.mode !== 'qr' && !opts.foul && G.p1Rt === null && G.signalAt > 0);
@@ -2490,16 +2579,19 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     if (!Array.isArray(G.roundLogs)) G.roundLogs = [];
     G.roundLogs.push(G.last);
 
-    // 演出
-    if (!opts.foul) Audio1.slash();
-    const flash = $('slashFlash');
-    flash.style.transition = 'none'; flash.style.opacity = '0.72';
-    setTimeout(() => { flash.style.transition = 'opacity .18s ease'; flash.style.opacity = '0'; }, 70);
-    const impact = $('impact');
-    impact.classList.remove('hit'); void impact.offsetWidth; impact.classList.add('hit');
-    const arena = $('arena');
-    arena.classList.remove('shake'); void arena.offsetWidth; arena.classList.add('shake');
-    setTimeout(() => arena.classList.remove('shake'), 430);
+    // 演出（自分の斬撃はタップの瞬間に出し済みなら重ねない）
+    if (!opts.localFx) {
+      if (!opts.foul) Audio1.slash();
+      const flash = $('slashFlash');
+      flash.style.transition = 'none'; flash.style.opacity = '0.72';
+      setTimeout(() => { flash.style.transition = 'opacity .18s ease'; flash.style.opacity = '0'; }, 70);
+      const impact = $('impact');
+      impact.classList.remove('hit'); void impact.offsetWidth; impact.classList.add('hit');
+      const arena = $('arena');
+      arena.classList.remove('shake'); void arena.offsetWidth; arena.classList.add('shake');
+      setTimeout(() => arena.classList.remove('shake'), 430);
+    }
+    IaiDiag.verdict.push({ role: G.mode === 'qr' ? 'host' : 'local', round: G.round, winner: winner, p1Rt: p1t, p2Rt: p2t, foul: !!opts.foul, at: Date.now() });
 
     if (winner === 'p1') {
       $('samuraiLeft').classList.add('dash-right');
@@ -2514,6 +2606,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     renderSpeedBoard();
     renderSignalResult();
     $('speedBoard').classList.add('show');
+    const chipEl = $('rtChip'); if (chipEl) chipEl.classList.remove('show');
 
     const decided = G.p1 >= 3 || G.p2 >= 3;
     if (decided) {
@@ -3588,12 +3681,41 @@ class IaiNet {
   }
 }
 
+/* ---- 診断（自動検証と不具合切り分け用の記録。画面には出さない） ---- */
+const IaiDiag = { cue: [], tap: [], verdict: [] };
+try { window.__iaiDiag = IaiDiag; } catch (_) {}
+
+/* ---- 端末間の時計合わせ（NTP方式 ping/pong） ----
+   合図を「送ってから鳴らす」のではなく、未来の合図時刻を共有して両端末が同じ瞬間に鳴らす。
+   そのためにホストの壁時計をゲスト側が推定する。 */
+const QRSync = {
+  offset: 0,      // ホスト時計 = この端末の時計 + offset（ゲストのみ。ホストは常に0）
+  rtt: null, samples: [], ready: false, driftTimer: null,
+  reset() {
+    this.offset = 0; this.rtt = null; this.samples = []; this.ready = false;
+    if (this.driftTimer) { clearInterval(this.driftTimer); this.driftTimer = null; }
+  },
+  addSample(t0, t1, t2) {
+    if (![t0, t1, t2].every(Number.isFinite)) return null;
+    const rtt = t2 - t0;
+    if (rtt < 0 || rtt > 4000) return null;
+    this.samples.push({ rtt: rtt, offset: t1 - (t0 + t2) / 2 });
+    if (this.samples.length > 12) this.samples.shift();
+    // 往復が最短の標本は上り下りの偏りが最小＝時計ズレの推定が一番正確
+    let best = this.samples[0];
+    for (const s of this.samples) if (s.rtt < best.rtt) best = s;
+    this.offset = best.offset; this.rtt = best.rtt; this.ready = true;
+    return best;
+  },
+};
+
 /* ---- セッション ---- */
 const QR = {
   net: null, role: '', code: '', name: '', peerName: '', peerKey: '',
   tag: '', seq: 0, judgedSeq: 0, hostRt: null, guestRt: null,
   matchStarted: false, ended: false, starting: false,
   joinTimer: null, judgeTimer: null, leaveTimer: null, watch: null,
+  targetTime: 0, cueSeq: 0, cueAt: 0, localFxSeq: 0, pendingPlan: null, replanTimer: null,
 };
 
 function qrNewCode(n) {
@@ -3626,9 +3748,14 @@ function qrAutoLeave() {
 }
 function qrShutdown() {
   qrClearTimers();
+  CueClock.clear();
+  Audio1.cancelScheduled();
+  QRSync.reset();
   if (QR.net) { QR.net.close(); QR.net = null; }
   QR.matchStarted = false; QR.ended = false; QR.peerKey = ''; QR.peerName = '';
   QR.seq = 0; QR.judgedSeq = 0; QR.hostRt = null; QR.guestRt = null;
+  QR.targetTime = 0; QR.cueSeq = 0; QR.cueAt = 0; QR.localFxSeq = 0; QR.pendingPlan = null;
+  if (QR.replanTimer) { clearTimeout(QR.replanTimer); QR.replanTimer = null; }
 }
 
 function qrConnect() {
@@ -3641,6 +3768,7 @@ function qrConnect() {
         } else {
           qrChip('🌐 接続しました。ホストの開始を待っています…', true);
           net.broadcast('hello', { from: net.id, role: 'guest', name: QR.name, tag: QR.tag });
+          qrStartSync(6);
         }
       } else if (st === 'reconnecting') {
         qrChip('🌐 再接続中…');
@@ -3729,36 +3857,114 @@ function qrBeginLocal(role) {
   setTimeout(() => { QR.starting = false; }, 60);
 }
 
-/* --- 試合の進行（ホストが合図と判定を持つ） --- */
+/* --- 試合の進行（ホストが合図時刻と判定を持ち、両端末が同じ瞬間に発火する） --- */
 function qrAfterCountdown() {
   if (G.mode !== 'qr') return;
+  if (QR.role === 'guest' && QR.pendingPlan) {
+    const plan = QR.pendingPlan;
+    QR.pendingPlan = null;
+    qrGuestApplyPlan(plan);
+    return;
+  }
   startRound();
+}
+
+// ゲストの端末時計を見合わせる（ホストは ping に pong を返すだけ）
+function qrStartSync(times) {
+  if (QR.role !== 'guest' || !QR.net) return;
+  const total = times || 6;
+  let n = 0;
+  const tick = () => {
+    if (QR.role !== 'guest' || !QR.net) return;
+    QR.net.broadcast('ping', { from: QR.net.id, t0: Date.now(), n: ++n });
+    if (n < total) setTimeout(tick, 90);
+  };
+  tick();
+  // 試合中もときどき測り直して、端末時計のズレや通信経路の変化に追従する
+  if (QRSync.driftTimer) clearInterval(QRSync.driftTimer);
+  QRSync.driftTimer = setInterval(() => {
+    if (QR.role !== 'guest' || !QR.net) {
+      clearInterval(QRSync.driftTimer); QRSync.driftTimer = null; return;
+    }
+    QR.net.broadcast('ping', { from: QR.net.id, t0: Date.now(), n: 0 });
+  }, 4000);
 }
 
 function qrPlanRound() {
   if (QR.role !== 'host' || G.mode !== 'qr') return;
   QR.seq += 1;
-  QR.hostRt = null; QR.guestRt = null;
-  qrSend('next', { seq: QR.seq });
+  QR.hostRt = null; QR.guestRt = null; QR.localFxSeq = 0;
+  // 合図そのものではなく「未来の発火時刻」を先に配る。
+  // これでゲストは通信の往復を待たず、指定時刻ちょうどに自分で鳴らせる。
   const delay = 1500 + Math.random() * 13500;
-  T.set(qrHostCueFire, delay);
+  const targetTime = Date.now() + delay;
+  QR.targetTime = targetTime;
+  qrSend('next', { seq: QR.seq, targetTime: targetTime, round: G.round });
+  qrArmCue(delay);
 }
 
-function qrHostCueFire() {
-  if (QR.role !== 'host' || G.mode !== 'qr' || G.phase !== 'waiting') return;
-  cue();
+// 視覚は高精度タイマー、音は Web Audio の時計へ予約して、同じ瞬間に揃える
+function qrArmCue(deltaMs) {
+  const seq = QR.seq;
+  Audio1.cancelScheduled();
+  const audio = Audio1.scheduleCueAt(Date.now() + deltaMs);
+  CueClock.at(deltaMs, () => {
+    if (QR.seq !== seq || G.mode !== 'qr') return;
+    qrOnCue(audio);
+  });
 }
 
-function qrHostCueSent() {
-  if (QR.role !== 'host') return;
-  qrSend('cue', { seq: QR.seq });
+function qrOnCue(audioScheduled) {
+  if (G.mode !== 'qr' || G.phase !== 'waiting') return;
+  QR.cueSeq = QR.seq;
+  QR.cueAt = Date.now();
+  Audio1.releaseScheduled(); // 鳴り始めた予約はもう取り消さない
+  if (QR.role === 'host') {
+    cue({ audio: !audioScheduled });
+    qrSend('cue', { seq: QR.seq, at: QR.cueAt }); // 予備（時計合わせに失敗した相手用）
+    qrArmJudge();
+  } else {
+    qrGuestCue({ audio: !audioScheduled });
+  }
+  IaiDiag.cue.push({
+    role: QR.role, seq: QR.seq, at: QR.cueAt, scheduled: !!audioScheduled,
+    offset: Math.round(QRSync.offset), rtt: QRSync.rtt,
+  });
+}
+
+function qrArmJudge() {
   if (QR.judgeTimer) clearTimeout(QR.judgeTimer);
   QR.judgeTimer = setTimeout(() => { QR.judgeTimer = null; qrHostJudge(true); }, 3900);
 }
 
 function qrLocalTap(rt) {
+  qrLocalSlashFx(rt);
   if (QR.role === 'host') { QR.hostRt = rt; qrHostJudge(false); }
-  else qrSend('tap', { seq: QR.seq, rt });
+  else qrSend('tap', { seq: QR.seq, rt: rt });
+}
+
+// タップした瞬間に端末内だけで返す手応え（通信の往復を一切待たない）
+function qrLocalSlashFx(rt) {
+  QR.localFxSeq = QR.seq;
+  Audio1.slash(); Vib.tap();
+  const flash = $('slashFlash');
+  if (flash) {
+    flash.style.transition = 'none'; flash.style.opacity = '0.72';
+    setTimeout(() => { flash.style.transition = 'opacity .18s ease'; flash.style.opacity = '0'; }, 70);
+  }
+  const impact = $('impact');
+  if (impact) { impact.classList.remove('hit'); void impact.offsetWidth; impact.classList.add('hit'); }
+  const arena = $('arena');
+  if (arena) {
+    arena.classList.remove('shake'); void arena.offsetWidth; arena.classList.add('shake');
+    setTimeout(() => arena.classList.remove('shake'), 430);
+  }
+  const chip = $('rtChip');
+  if (chip) { chip.textContent = (rt / 1000).toFixed(3) + t('sec'); chip.classList.add('show'); }
+  IaiDiag.tap.push({
+    role: QR.role, seq: QR.seq, rt: rt, at: Date.now(),
+    chipAt: chip ? Date.now() : null, chipShown: !!(chip && chip.classList.contains('show')),
+  });
 }
 
 function qrLocalFoul(who) {
@@ -3792,6 +3998,7 @@ function qrResolve(winner, foulBy) {
   G.p1Rt = QR.hostRt;
   G.p2Rt = QR.guestRt;
   const opts = foulBy ? { foul: true, foulBy: foulBy === 'host' ? 'p1' : 'p2' } : {};
+  opts.localFx = QR.localFxSeq === QR.seq; // 自分の斬撃演出はタップの瞬間に出し済み
   resolveRound(winner === 'host' ? 'p1' : 'p2', opts);
   const last = G.last || {};
   const end = G.phase === 'finished';
@@ -3800,6 +4007,7 @@ function qrResolve(winner, foulBy) {
     hostRt: last.p1Rt, guestRt: last.p2Rt,
     hostScore: G.p1, guestScore: G.p2,
     winner, foulBy: foulBy || null, end,
+    localFx: opts.localFx || false,
   });
   if (end) {
     QR.ended = true;
@@ -3808,12 +4016,29 @@ function qrResolve(winner, foulBy) {
   }
 }
 
+// ゲストの端末時計が合わない／計画が間に合わなかったときはホストが組み直す
+function qrHostReplan(seq) {
+  if (QR.role !== 'host' || G.mode !== 'qr' || QR.ended) return;
+  if (seq !== QR.seq || G.phase !== 'waiting') return;
+  CueClock.clear();
+  Audio1.cancelScheduled();
+  const st = $('signalText');
+  if (st) { st.className = 'signal-text net-wait'; st.textContent = S.lang === 'en' ? 'Re-aligning…' : '見合い直し…'; }
+  qrSend('replan', { seq: seq });
+  if (QR.replanTimer) clearTimeout(QR.replanTimer);
+  QR.replanTimer = setTimeout(() => {
+    QR.replanTimer = null;
+    if (G.phase === 'waiting' && !QR.ended) qrPlanRound();
+  }, 1200);
+}
+
 function qrHostReplay() {
   if (G.mode !== 'qr' || QR.ended) return;
   const st = $('signalText');
   st.className = 'signal-text net-wait';
   st.textContent = S.lang === 'en' ? 'Again…' : '見合い直し…';
   $('speedBoard').classList.remove('show');
+  qrSend('replan', { seq: QR.seq });
   T.set(startRound, 1300);
 }
 
@@ -3836,9 +4061,9 @@ function qrEndHost(reason) {
 }
 
 /* --- ゲスト側 --- */
-function qrGuestCue() {
+function qrGuestCue(opts) {
   if (QR.role !== 'guest' || G.mode !== 'qr' || QR.ended) return;
-  if (G.phase === 'finished') return;
+  if (G.phase !== 'waiting') return;
   G.phase = 'ready';
   G.signalAt = performance.now();
   const st = $('signalText');
@@ -3848,7 +4073,27 @@ function qrGuestCue() {
   $('singleSlashBtn').classList.remove('locked-out');
   $('arena').classList.add('armed');
   if (Audio1.master) Audio1.master.gain.value = 0.9;
-  Audio1.cue(); Vib.cue();
+  if (!(opts && opts.audio === false)) Audio1.cue();
+  Vib.cue();
+}
+
+// ホストから届いた「合図時刻」を自分の時計に換算して、その瞬間に自分で鳴らす
+function qrGuestApplyPlan(plan) {
+  if (QR.role !== 'guest' || !QR.matchStarted || QR.ended) return;
+  const seq = Number(plan.seq) || (QR.seq + 1);
+  QR.seq = seq;
+  QR.cueSeq = 0; QR.localFxSeq = 0;
+  startRound();
+  const target = Number(plan.targetTime);
+  if (!isFinite(target) || !QRSync.ready) { qrSend('late', { seq: seq }); return; }
+  const delta = (target - QRSync.offset) - Date.now();
+  if (delta < 600) { qrSend('late', { seq: seq }); return; } // 届くのが遅すぎた
+  Audio1.cancelScheduled();
+  const audio = Audio1.scheduleCueAt(Date.now() + delta);
+  CueClock.at(delta, () => {
+    if (QR.seq !== seq) return;
+    qrOnCue(audio);
+  });
 }
 
 function qrGuestRound(m) {
@@ -3856,6 +4101,8 @@ function qrGuestRound(m) {
   if (QR.judgedSeq === m.seq) return;
   QR.judgedSeq = m.seq;
   T.clear();
+  CueClock.clear();
+  Audio1.cancelScheduled();
   const p1t = m.guestRt === 'FOUL' ? 'FOUL' : (typeof m.guestRt === 'number' ? m.guestRt : null);
   const p2t = m.hostRt === 'FOUL' ? 'FOUL' : (typeof m.hostRt === 'number' ? m.hostRt : null);
   const end = !!m.end;
@@ -3877,7 +4124,7 @@ function qrGuestRound(m) {
   ['singleSlashBtn', 'p1SlashBtn', 'p2SlashBtn'].forEach(id => { $(id).classList.remove('armed'); $(id).classList.add('locked-out'); });
   $('arena').classList.remove('armed');
 
-  if (!m.foulBy) {
+  if (!m.foulBy && !(m.localFx || QR.localFxSeq === m.seq)) {
     Audio1.slash();
     const flash = $('slashFlash');
     flash.style.transition = 'none'; flash.style.opacity = '0.72';
@@ -3899,7 +4146,9 @@ function qrGuestRound(m) {
   renderSpeedBoard();
   renderSignalResult();
   $('speedBoard').classList.add('show');
+  const chipEl = $('rtChip'); if (chipEl) chipEl.classList.remove('show');
   $('roundLabel').textContent = t('roundN', { n: Math.min(Number(m.round) || 1, 5) });
+  IaiDiag.verdict.push({ role: 'guest', round: Number(m.round) || G.round, winner: winnerIsMe ? 'guest' : 'host', p1Rt: p1t, p2Rt: p2t, foul: !!m.foulBy, at: Date.now() });
 
   if (end) {
     if (winnerIsMe) { $('samuraiLeft').classList.add('victory'); Audio1.win(); Vib.win(); }
@@ -3991,7 +4240,15 @@ function qrEvent(ev, p) {
     }
     if (ev === 'bye') {
       if (QR.matchStarted && !QR.ended) qrEndHost('相手が退出しました');
+      return;
     }
+    if (ev === 'ping') {
+      // ゲストの時計合わせに応える（試合前・試合中どちらでも）
+      const t0 = Number(p.t0);
+      if (isFinite(t0)) qrSend('pong', { t0: t0, t1: Date.now() });
+      return;
+    }
+    if (ev === 'late') { qrHostReplan(Number(p.seq)); return; }
     return;
   }
   if (QR.role !== 'guest') return;
@@ -4010,16 +4267,32 @@ function qrEvent(ev, p) {
   }
   if (ev === 'next') {
     if (!QR.matchStarted || QR.ended) return;
-    QR.seq = Number(p.seq) || QR.seq;
-    if (G.phase === 'countdown' || G.phase === 'idle') return;
+    if (G.phase === 'countdown' || G.phase === 'idle') { QR.pendingPlan = p; return; }
     if (G.phase === 'finished') return;
-    startRound();
+    qrGuestApplyPlan(p);
     return;
   }
   if (ev === 'cue') {
     if (!QR.matchStarted || QR.ended) return;
-    QR.seq = Number(p.seq) || QR.seq;
+    const seq = Number(p.seq) || QR.seq;
+    if (QR.cueSeq === seq) return; // 同期タイマーで既に鳴らし済み
+    QR.seq = seq;
+    QR.cueAt = Date.now();
+    QR.cueSeq = seq;
     qrGuestCue();
+    IaiDiag.cue.push({ role: 'guest', seq: seq, at: QR.cueAt, scheduled: false, fallback: true, offset: Math.round(QRSync.offset), rtt: QRSync.rtt });
+    return;
+  }
+  if (ev === 'pong') {
+    QRSync.addSample(Number(p.t0), Number(p.t1), Date.now());
+    return;
+  }
+  if (ev === 'replan') {
+    if (Number(p.seq) !== QR.seq) return;
+    CueClock.clear();
+    Audio1.cancelScheduled();
+    const st = $('signalText');
+    if (st) { st.className = 'signal-text net-wait'; st.textContent = S.lang === 'en' ? 'Re-aligning…' : '見合い直し…'; }
     return;
   }
   if (ev === 'round') { qrGuestRound(p); return; }

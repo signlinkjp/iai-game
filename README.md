@@ -61,3 +61,37 @@ CPU range tuning: easy 480–750 ms, normal 400–600 ms, master 270–450 ms. S
 RC4 brush typography: shared approved logo, offline Japanese cue art, smaller strike and diagonal point.
 
 RC4 brush typography: shared approved logo, offline Japanese cue art, smaller strike and diagonal point.
+
+## QR通信対戦の完全リアルタイム同期（2026-12-02）
+
+実機フィードバック「2台並べると斬の合図がずれる／反応が鈍い」を受けて、合図の配り方を
+**「合図そのものを送る」→「合図の時刻を先に共有する」**へ作り直した。
+ネットワークの往復遅延は、もう合図のずれに影響しない。
+
+### しくみ
+
+1. ホストはラウンド開始時に `targetTime = Date.now() + (1.5〜15秒)` を決め、`next` でゲストへ先に配る
+2. 接続時に ping/pong を6回往復し、**往復が最短の標本**から端末間の時計ズレ `QRSync.offset` を推定（試合中も4秒ごとに再測定）
+3. 両端末が `CueClock`（setTimeout → 最後の10msはスピン待ち）で自分の時計の同時刻を踏み、ローカルで「斬‼️」を発火
+   - 音は Web Audio の時計へ `outputLatency` ぶん補正して予約（`Audio1.scheduleCueAt`）。端末ごとの音出し遅れも揃える
+   - ホストが送る `cue` は時計合わせに失敗した相手のための予備。同期発火済みのゲストは無視する
+4. タップした瞬間、端末内だけで斬撃演出・効果音・自分のタイム表示（`#rtChip`）を返す。相手のパケットも判定も待たない
+5. 両者のタイムが揃った時点（または3.9秒のタイムアウト）で勝敗と決着演出へ
+6. 時計が合わない／プランが届くのが遅すぎる場合は、ゲストが `late` を送ってホストが `replan` で組み直す
+
+### 実測（tools/sync-check.py）
+
+2つのブラウザを別プロセスで同時に起動し、ホスト／ゲストで実際に対戦させて `window.__iaiDiag` の記録から測る。
+
+- 合図の発火差: 3ラウンドすべて **0〜2ms**（合格基準 15ms未満）
+- タップ → 自分のタイム表示: **0ms**（相手が応答しないラウンドでも即時）
+- 判定はちゃんと相手を待つ（1本目は +3674ms）
+- 予備の `cue` には一度も落ちず、ページ内エラーなし、3本先取まで完走
+
+```sh
+python3 tools/sync-check.py           # ヘッドレス
+python3 tools/sync-check.py --headed  # 画面を見ながら
+```
+
+CPU戦・2人対戦・4人一斉早抜きの合図は従来どおり端末内のタイマー（この同期の影響を受けない）。
+

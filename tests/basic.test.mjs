@@ -79,11 +79,44 @@ test('QR invite is a real Supabase Realtime duel, not a simulated CPU match', ()
   assert.match(html, /iai-duel:/);
   assert.match(html, /siivncidktbuyqwsjeqd\.supabase\.co/);
   assert.match(html, /realtime\/v1\/websocket/);
-  assert.match(html, /function qrHostCueSent\(/);
   assert.match(html, /function qrGuestRound\(/);
   assert.match(html, /qrUrl\(/);
   assert.match(html, /'\?room=' \+ encodeURIComponent/);
   assert.doesNotMatch(html, /startCpuBtn'\)\?\.click/);
+});
+
+test('QR duel syncs by a shared future target time instead of sending the cue late', () => {
+  const html = fs.readFileSync('index.html', 'utf8');
+  // host picks the cue instant up front and ships the timestamp, not the cue
+  assert.match(html, /const targetTime = Date\.now\(\) \+ delay/);
+  assert.match(html, /qrSend\('next', \{ seq: QR\.seq, targetTime: targetTime/);
+  // guest converts the host clock into its own and fires locally at that instant
+  assert.match(html, /function qrGuestApplyPlan\(/);
+  assert.match(html, /const delta = \(target - QRSync\.offset\) - Date\.now\(\)/);
+  assert.match(html, /function qrOnCue\(/);
+  // clock skew is measured with ping/pong (lowest-RTT sample wins)
+  assert.match(html, /const QRSync = \{/);
+  assert.match(html, /qrSend\('pong', \{ t0: t0, t1: Date\.now\(\) \}\)/);
+  assert.match(html, /if \(ev === 'ping'\)/);
+  // audio is scheduled on the audio clock, visuals on a sub-ms timer
+  assert.match(html, /scheduleCueAt\(atWallMs\)/);
+  assert.match(html, /outputLatency/);
+  assert.match(html, /const CueClock = \{/);
+  // the late-arriving plan asks the host to re-plan instead of firing out of sync
+  assert.match(html, /qrSend\('late', \{ seq: seq \}\)/);
+  assert.match(html, /function qrHostReplan\(/);
+});
+
+test('QR tap gives instant local feedback without waiting for the opponent', () => {
+  const html = fs.readFileSync('index.html', 'utf8');
+  assert.match(html, /function qrLocalSlashFx\(/);
+  // the tap path reaches the local effects before any network send
+  const start = html.indexOf('    if (who !== \'p1\' || G.p1Rt !== null) return;');
+  assert.ok(start > 0);
+  const body = html.slice(start, start + 600);
+  assert.ok(body.indexOf('qrLocalTap(rt)') < body.indexOf('Audio1.tap()'), 'local FX must run before the generic tap sound');
+  assert.match(html, /id="rtChip"/);
+  assert.match(html, /localFx: opts\.localFx \|\| false/);
 });
 
 test('the QR room code fits the built-in QR (Version 4-L, 78 bytes)', () => {
