@@ -43,3 +43,12 @@ https://supabase.com/docs/guides/realtime/settings
 - 実DBの合成fixtureによる19検査グループPASS（未購入拒否、自分とのマッチ拒否、4人を独立した2組へ割当、同じ部屋の取得、無関係者拒否、ホスト限定開始、退出、期限切れ、4人開始、途中参加拒否など）。同時実行負荷試験は未実施。rollback後に auth.users / grants / rooms / members / queue 全0件を確認。
 - admission-handler.mjs を room / quick / state の実DB RPC契約へ更新。クライアントが送った user_id / environment は無視。認証結果のみを使用。模擬HTTP 16/16 PASS、tests/iai-admission-routing.test.mjsに保存。実HTTPデプロイではない。
 - Apple SDK・App Store Server APIの鍵・Authの実セッション・既存購入の移行・private channel・クライアント接続・期限切れの継続管理/掃除は未完成。直接ネットワーク接続はDNS失敗を再確認。QR・クイック・4人の実WebSocket試験は未合格。全合格までPRO配布ロックを維持する。
+
+## 2026-12-03 接続障害対策
+- プロジェクトURLは既存ソースと管理APIで一致。作業コンテナでは games-realtime と github.com の両方がDNS解決できず、Supabase固有障害と断定できない。
+- 実DBに iai_private.can_broadcast_v3 と iai_pro_v3_broadcast_read/write を追加。対象topicは iai-pro-v3:<room UUID> のみ、ログインユーザー本人の有効なsession・購入権利・所属・room有効期限を確認。匿名、別room、他ゲームtopic、期限切れを拒否。非公開テーブルへの直接SELECTは禁止。実DB合成fixtureで権限検査合格。既存public channelの全体設定は未変更。公式資料: https://supabase.com/docs/guides/realtime/authorization および https://supabase.com/docs/guides/realtime/concepts 。認可キャッシュの再評価にはJWT更新/再接続が必要。実WebSocketでの認可と失効検証は未実施。
+- 実DBに service_role 専用 iai_check_session_v1 を追加。合成fixtureによる正しいsession、存在しないsession、別人、期限切れの4検査合格。一般ユーザーはRPC実行不可。
+- 管理者専用 iai-transport-smoke Edge Function v1を配備、ACTIVE・verify_jwt=true確認。POSTのみ、さらにservice-role JWT一致を要求。既存公開キーとランダムな隔離topicでHTTPSと2 WebSocket間の双方向通信を検査する。ユーザーデータなし。ソース server/iai-pro/diagnostics/iai-transport-smoke/index.ts。実行結果未取得。管理画面のTestでservice_roleを選びPOSTする必要がある。公開通信基盤の診断でありゲーム対戦検証ではない。
+- node-runtime.mjs: 既存Apple署名検証・入場handlerに実Supabase Auth / REST RPCとApple API clientを接続するサーバー側adapter。設定が欠ければ起動失敗。Node 22向け、構文検査のみ。Apple公式SDK 3.1.0を候補として確認したが依存導入/lockfile/ホスト配備なし。Supabase Edge RuntimeのX509互換性に関する報告 https://github.com/supabase/edge-runtime/issues/761 があるためApple検証を安易にEdgeへ配備しない。
+- 実Apple認証に必要: App Store ConnectのIn-App Purchase鍵（Key ID、Issuer ID、p8）、対象App ID、信頼済みApple DERルート証明書、検証ホストと認証済み実ユーザー/取引。既存鍵の有無を管理者画面で確認し、秘密鍵をチャットやGitHubに保存しない。https://developer.apple.com/help/app-store-connect/configure-in-app-purchase-settings/generate-keys-for-in-app-purchases
+- 既存購入のaccount token移行、端末側private channel接続、JWT短命化・更新/失効、実通信検証は未完成。公開・TestFlight・課金プラン変更なし。PROロックを解除しない。
