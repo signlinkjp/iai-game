@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <meta name="theme-color" content="#1a1412" />
-<title>IAI!! ｜ 居合早抜きバトル 試作デモ</title>
+<title>IAI!! ｜ 居合早抜きバトル</title>
 <style>
   :root{
     --navy:#0e1726; --indigo:#1d3557; --crimson:#c1121f; --gold:#ffb703; --gold2:#fb8500;
@@ -751,6 +751,53 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
   .online-btn .ob-text{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;line-height:1.28;}
   .online-btn .ob-l1,.online-btn .ob-l2{display:block;max-width:100%;}
   .online-btn .ob-l2{font-size:.9em;font-weight:700;opacity:.92;}
+
+  /* ===== 一斉早抜きの編成（PRO） ===== */
+  .lineup-block{margin:0 0 10px;}
+  .lineup-block .group-t{margin-bottom:6px;}
+  .lineup-block .seg-mode{gap:6px;}
+  .lineup-block .seg-mode .sm{padding:10px 4px;min-height:42px;}
+  .lineup-block .seg-mode .sm:disabled{opacity:.3;cursor:not-allowed;}
+  .lineup-block .seg-mode .sm .lp-sub{display:block;font-size:.78em;font-weight:700;opacity:.85;margin-top:1px;}
+  .lineup-summary{text-align:center;font-size:var(--t12);font-weight:900;color:#ffe2a0;
+    background:rgba(255,183,3,.12);border:1px dashed rgba(255,183,3,.55);border-radius:12px;
+    padding:10px;margin:2px 0 12px;line-height:1.5;}
+  .lineup-summary b{color:#fff;font-size:1.18em;}
+  .lineup-note{font-size:var(--t10);color:#cfc6ba;line-height:1.6;margin:0 0 10px;}
+
+  /* 参加者チップ（2〜4人） */
+  .pro-roster .roster-pill{padding:4px 2px;}
+  .roster-name{display:flex;align-items:center;justify-content:center;gap:2px;font-weight:800;overflow:hidden;text-overflow:ellipsis;}
+  .roster-score{flex:none;font-size:.82em;font-weight:900;color:#ffd166;}
+  .roster-role{font-size:calc(var(--t9) * .96);font-weight:700;color:#d9cdbd;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .roster-pill.win .roster-role{color:#ffe2a0;}
+  .roster-time{margin-top:1px;}
+
+  /* ラウンド結果：参加者全員のタイム */
+  .speed-multi{display:flex;flex-direction:column;gap:2px;margin-top:2px;}
+  .speed-multi-row{display:flex;align-items:center;gap:6px;padding:3px 7px;border-radius:8px;
+    background:rgba(255,255,255,.06);font-size:var(--t11);line-height:1.3;}
+  .speed-multi-row .sm-name{flex:1;min-width:0;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .speed-multi-row .sm-role{flex:none;font-size:.86em;color:#d9cdbd;font-weight:700;}
+  .speed-multi-row .sm-time{flex:none;font-weight:900;color:#fff;font-variant-numeric:tabular-nums;}
+  .speed-multi-row.win{background:rgba(255,183,3,.22);box-shadow:inset 0 0 0 1px var(--gold);}
+  .speed-multi-row.win .sm-time{color:#ffd166;}
+  .speed-board.multi .speed-row{display:none;}
+
+  /* 勝利画面：全員の順位と各ラウンドの全タイム */
+  .vic-standings{display:flex;flex-direction:column;gap:3px;margin-bottom:8px;text-align:left;}
+  .vic-standings .vs-row{display:flex;align-items:center;gap:6px;padding:4px 8px;border-radius:8px;
+    background:rgba(255,255,255,.06);font-size:var(--t12);line-height:1.35;}
+  .vic-standings .vs-row.top{background:rgba(255,183,3,.2);box-shadow:inset 0 0 0 1px var(--gold);font-weight:900;}
+  .vic-standings .vs-rank{flex:none;width:1.4em;color:#ffd166;font-weight:900;}
+  .vic-standings .vs-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .vic-standings .vs-score{flex:none;font-weight:900;color:#fff;}
+  .vic-round-row.pro{display:block;}
+  .vic-round-row.pro .rn{display:block;margin-bottom:2px;}
+  .vic-round-row.pro .mr-list{display:flex;flex-wrap:wrap;gap:3px 8px;font-variant-numeric:tabular-nums;}
+  .vic-round-row.pro .mr{color:#efe7db;white-space:nowrap;}
+  .vic-round-row.pro .mr.win{color:#ffd166;font-weight:900;}
+  .vic-round-row.pro .mr.foul{color:#ff9482;}
 </style>
 </head>
 <body>
@@ -838,14 +885,14 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
         <button class="mode-btn pro" id="startPro4pBtn">
           <div class="mbody">
             <div class="mode-title"><span data-i18n="mPro">4人一斉早抜き</span> <span class="pro-tag">PRO</span></div>
-            <div class="mode-desc" data-i18n="mProDesc">Proモード試作 · 複数人同時プレイで最速を競う</div>
+            <div class="mode-desc" data-i18n="mProDesc">PRO · 人数とCPUを選んで、同時に抜刀して最速を競う</div>
           </div>
           <span class="arrow">▶</span>
         </button>
       </div>
 
       <button class="online-btn" id="qrInviteBtn" style="border-style:solid;border-color:rgba(255,204,77,.45);background:linear-gradient(135deg,rgba(255,154,60,.16),rgba(56,189,248,.12));margin-bottom:8px;"><span aria-hidden="true">📱</span><span class="ob-text" data-i18n="bQrInvite" data-i18n-break="（(">QRコード招待対戦（相手はWebで参加）</span></button>
-      <button class="online-btn" id="onlineBtn"><span>🌐</span><span data-i18n="bOnline">オンライン対戦（試作ロビー）</span></button>
+      <button class="online-btn" id="onlineBtn"><span>🌐</span><span data-i18n="bOnline">オンライン練習ロビー（AI相手）</span></button>
 
       <button class="btn ghost" id="wardrobeBtn" data-i18n="wardrobeTitle">👑 PRO キャラクター・名前設定</button>
       <div class="link-row">
@@ -911,6 +958,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
       <div class="speed-board" id="speedBoard">
         <div class="round-verdict" id="roundVerdict">蒼侍の一本！</div>
         <div class="verdict-sub" id="verdictSub"></div>
+        <div class="speed-multi" id="speedMulti"></div>
         <div class="speed-row">
           <div class="speed-card" id="p1SpeedCard">
             <div class="speed-who" id="p1SpeedWho">蒼侍</div>
@@ -975,7 +1023,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
         <button class="sm" data-rtab="win" data-i18n="tabWin">勝率・段位</button>
       </div>
       <div class="rank-list" id="rankList"></div>
-      <div class="note" data-i18n="rankNote">※ 模擬ランキング（試作）。あなたの記録はこの端末に保存されます。</div>
+      <div class="note" data-i18n="rankNote">※ アプリ内の参考ランキングです。あなたの記録はこの端末に保存されます。</div>
     </div>
 
     <button class="btn gold" id="statsShareBtn2" data-i18n="shareBtn">📣 戦績をシェア</button>
@@ -985,7 +1033,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
   <!-- ===================== ロビー ===================== -->
   <section id="lobbyScreen" class="screen">
     <div class="lobby-head">
-      <h2 data-i18n="lobbyTitle">オンライン対戦（試作）</h2>
+      <h2 data-i18n="lobbyTitle">オンライン練習（AI相手）</h2>
       <button class="back-arrow" id="lobbyBackBtn"><span aria-hidden="true">←</span><span data-i18n="back">戻る</span></button>
     </div>
     <div class="card lobby-panel">
@@ -999,7 +1047,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
         <div class="spinner" id="lobbySpinner" style="display:none;"></div>
         <div style="flex:1;min-width:0;">
           <div class="status-text" id="lobbyStatus">モードを選んで対戦相手を探しましょう</div>
-          <div class="status-sub" id="lobbySub">試作のため、相手は模擬プレイヤーです</div>
+          <div class="status-sub" id="lobbySub">現在はAI相手との模擬対戦です</div>
         </div>
       </div>
 
@@ -1034,7 +1082,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
 
       <button class="btn gold" id="startOnlineBtn" disabled data-i18n="startOnline">対戦開始（2人戦）</button>
     </div>
-    <div class="footer" data-i18n="lobbyNote">※ 試作：実際の通信は行わず、模擬相手がスタンプを返します</div>
+    <div class="footer" data-i18n="lobbyNote">※ 現在はAI相手との模擬オンライン対戦です。実際の通信対戦は「QRコード招待対戦」をご利用ください</div>
   </section>
 
   <!-- ===================== 勝利 ===================== -->
@@ -1117,8 +1165,8 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
         <div class="howto-item"><span class="n">3</span><span data-i18n-html="h3step">合図前のタップは<b>お手付き</b>。相手に一本入ります。</span></div>
         <div class="howto-item"><span class="n">4</span><span data-i18n-html="h4step">先に<b>3本</b>取った方の勝ち（三本先取）。</span></div>
         <div class="howto-item"><span class="n">5</span><span data-i18n-html="h5step">反応タイムは<b>0.xxx秒（xxx ms）</b>で双方に表示。最速・平均も記録します。</span></div>
-        <div class="howto-item"><span class="n">6</span><span data-i18n-html="h6step">無料：CPU戦（初級/中級/達人）・1台2人戦・オンライン2人戦／<b>Pro</b>：3〜8人同時早抜き・トーナメント・フレンド部屋。</span></div>
-        <div class="note" data-i18n="howtoNote">この試作デモではPro機能（4人一斉早抜き）も無料でお試しいただけます。</div>
+        <div class="howto-item"><span class="n">6</span><span data-i18n-html="h6step">無料：CPU戦（初級/中級/達人）・1台2人戦・オンライン2人戦／<b>Pro</b>：2〜4人同時早抜き・トーナメント・フレンド部屋。</span></div>
+        <div class="note" data-i18n="howtoNote">4人一斉早抜き（2〜4人・自由編成）はPro機能です。Pro購入後にご利用いただけます。</div>
         <button class="btn gold" data-close="howtoModal" data-i18n="close">閉じる</button>
       </div>
     </div>
@@ -1153,10 +1201,47 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
         <div class="note" id="proStatus" role="status" aria-live="polite"></div>
         <button class="btn gold" id="proPurchaseBtn" data-i18n="proPurchase">PROを購入</button>
         <button class="btn ghost" id="proRestoreBtn" data-i18n="proRestore">購入を復元</button>
-        <div class="note" data-i18n="proNote">この試作デモではPro機能（4人一斉早抜き）も無料で体験できます。製品版では買い切りで提供予定です。</div>
+        <div class="note" data-i18n="proNote">4人一斉早抜きなどのPro機能は、買い切りでご利用いただけます。</div>
         <button class="btn ghost" id="wardrobeProBtn" data-i18n="wardrobeTitle">👑 PRO キャラクター・名前設定</button>
         <button class="btn gold" id="proTryBtn" data-i18n="proTry">👑 4人一斉早抜きを体験する</button>
         <button class="btn ghost" data-close="proModal" data-i18n="close">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== 一斉早抜き 編成 ===================== -->
+  <div class="modal" id="lineupModal">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="lineupHeading">
+      <div class="sheet-head"><button class="back-arrow" data-close="lineupModal"><span aria-hidden="true">←</span><span data-i18n="back">戻る</span></button><h2 id="lineupHeading" data-i18n="lineupTitle">⚔️ 編成</h2><button class="x" data-close="lineupModal">✕</button></div>
+      <div class="sheet-body">
+        <p class="lineup-note" data-i18n="lineupLead">プレイヤーとコンピュータの人数を選んでください（合計2〜4人）。</p>
+        <div class="lineup-block">
+          <div class="group-t" data-i18n="lineupHumans">プレイヤー（人間）</div>
+          <div class="seg-mode" id="lineupHumans" role="group" aria-labelledby="lineupHumansLabel">
+            <button class="sm active" data-humans="1">1人</button>
+            <button class="sm" data-humans="2">2人</button>
+          </div>
+        </div>
+        <div class="lineup-block">
+          <div class="group-t" data-i18n="lineupCpus">コンピュータ（CPU）</div>
+          <div class="seg-mode" id="lineupCpus" role="group">
+            <button class="sm" data-cpus="0">0人</button>
+            <button class="sm" data-cpus="1">1人</button>
+            <button class="sm" data-cpus="2">2人</button>
+            <button class="sm" data-cpus="3">3人</button>
+          </div>
+        </div>
+        <div class="lineup-block">
+          <div class="group-t" data-i18n="lineupLevel">コンピュータのレベル</div>
+          <div class="seg-mode" id="lineupLevel" role="group">
+            <button class="sm" data-level="easy">CPU 初級</button>
+            <button class="sm" data-level="normal">CPU 中級</button>
+            <button class="sm" data-level="master">CPU 達人</button>
+          </div>
+        </div>
+        <div class="lineup-summary" id="lineupSummary">合計 <b>4人</b> で対戦</div>
+        <button class="btn gold" id="lineupStartBtn" data-i18n="lineupStart">この編成で対戦開始</button>
+        <button class="btn ghost" data-close="lineupModal" data-i18n="close">閉じる</button>
       </div>
     </div>
   </div>
@@ -1192,7 +1277,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
             <button class="chat-send" id="battleSend" data-i18n="send">送信</button>
           </div>
         </div>
-        <div class="note" data-i18n="stampNote">対戦前後・見合い中に送れます（試作では模擬相手が返します）。</div>
+        <div class="note" data-i18n="stampNote">対戦前後・見合い中に送れます（AI相手は定型スタンプで返します）。</div>
       </div>
     </div>
   </div>
@@ -1260,7 +1345,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
   ============================================================ */
   const I18N = {
     ja: {
-      appTitle: 'IAI!! ｜ 居合早抜きバトル 試作デモ',
+      appTitle: 'IAI!! ｜ 居合早抜きバトル',
       opTitle: 'IAI!!', opSub: '居合早抜きバトル', opSkip: 'スキップ',
       badge: '居合早抜きバトル · Samurai Quick Draw',
       h1: 'IAI!!',
@@ -1269,10 +1354,10 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
       diffEasy: 'CPU 初級', diffNormal: 'CPU 中級', diffMaster: 'CPU 達人',
       mCpu: 'CPUと真剣勝負', mCpuDesc: '無料モード · 3本先取（反応速度を記録）',
       m2p: '2人対戦（1台で対決）', m2pDesc: '無料モード · 左右ボタンで同時に抜刀！',
-      mPro: '4人一斉早抜き', mProDesc: 'Proモード試作 · 複数人同時プレイで最速を競う',
+      mPro: '4人一斉早抜き', mProDesc: 'PRO · 人数とCPUを選んで、同時に抜刀して最速を競う',
       bQrInvite: 'QRコード招待対戦（相手はWebで参加）',
       qrTitle: '📱 QRコード招待対戦',
-      qrLead: '相手がアプリを入れていなくても、スマホのカメラでこのQRコードを読むだけで、Webブラウザからリアルタイムの1対1対戦に参加できます。ゲスト側は対戦と結果のみ表示され、1試合（3本先取）が終わると終了画面になります。', bOnline: 'オンライン対戦（試作ロビー）', bPro: '👑 Pro案内', bHowTo: '❓ 遊び方',
+      qrLead: '相手がアプリを入れていなくても、スマホのカメラでこのQRコードを読むだけで、Webブラウザからリアルタイムの1対1対戦に参加できます。ゲスト側は対戦と結果のみ表示され、1試合（3本先取）が終わると終了画面になります。', bOnline: 'オンライン練習ロビー（AI相手）', bPro: '👑 Pro案内', bHowTo: '❓ 遊び方',
       bPrivacy: '🛡️ プライバシー', bSettings: '⚙️ 設定',
       footer: 'IAI!! v1.0 · データは端末内のみで完結',
       back: '戻る', roundN: '第{n}本', slash: '⚔️ 居合斬り！', slashSub: '合図が鳴った瞬間にタップ！',
@@ -1301,19 +1386,27 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
       h3step: '合図前のタップは<b>お手付き</b>。相手に一本入ります。',
       h4step: '先に<b>3本</b>取った方の勝ち（三本先取）。',
       h5step: '反応タイムは<b>0.xxx秒（xxx ms）</b>で双方に表示。最速・平均も記録します。',
-      h6step: '無料：CPU戦（初級/中級/達人）・1台2人戦・オンライン2人戦／<b>Pro</b>：3〜8人同時早抜き・トーナメント・フレンド部屋。',
-      howtoNote: 'この試作デモではPro機能（4人一斉早抜き）も無料でお試しいただけます。',
+      h6step: '無料：CPU戦（初級）・1台2人戦・オンライン練習／<b>Pro</b>：CPU中級・達人、4人一斉早抜き（2〜4人・自由編成）。',
+      howtoNote: '4人一斉早抜き（2〜4人・自由編成）はPro機能です。Pro購入後にご利用いただけます。',
       close: '閉じる',
       privacyTitle: '🛡️ プライバシーポリシー',
       proTitle: '👑 Pro案内', proFree: '無料', proPaid: 'Pro（買い切り）',
       proFree1: 'CPU戦（初級／中級／達人）', proFree2: '1台2人対戦',
       proFree3: 'オンライン2人戦（クイックマッチ）', proFree4: '定型スタンプ・短文チャット',
-      proPro1: '3〜8人同時の一斉早抜き', proPro2: 'トーナメント形式', proPro3: 'フレンド部屋（合言葉で対戦）',
+      proPro1: '2〜4人の一斉早抜き（人間1〜2人＋CPU0〜3人）', proPro2: 'トーナメント形式', proPro3: 'フレンド部屋（合言葉で対戦）',
       proPro4: '追加の間合いステージ（予定）',
-      proNote: 'この試作デモではPro機能（4人一斉早抜き）も無料で体験できます。製品版では買い切りで提供予定です。',
-      proTry: '👑 4人一斉早抜きを体験する',
-      lobbyTitle: 'オンライン対戦（試作）', lmQuick: 'クイックマッチ', lmCreate: '部屋を作る', lmJoin: '部屋に参加',
-      lobbyIdle: 'モードを選んで対戦相手を探しましょう', lobbyIdleSub: '試作のため、相手は模擬プレイヤーです',
+      proNote: '4人一斉早抜きなどのPro機能は、買い切りでご利用いただけます。',
+      proTry: '👑 4人一斉早抜きへ',
+      lineupTitle: '⚔️ 対戦編成',
+      lineupLead: 'プレイヤーとコンピュータの人数を選んでください。合計2〜4人で同時に抜刀し、最速を競います。',
+      lineupHumans: 'プレイヤー（人間）', lineupCpus: 'コンピュータ（CPU）', lineupLevel: 'コンピュータのレベル',
+      lineupSum: '合計 <b>{n}人</b> で対戦', lineupStart: 'この編成で対戦開始',
+      lineupH1: '1人', lineupH2: '2人', lineupCpuN: '{n}人',
+      lineupSolo: '1台で2人', lineupLevelOff: 'CPUが0人のため選択できません',
+      rosterScore: '{n}本', foulNamed: '{name} お手付き！', roundAllFoul: '全員お手付き — この一本はやり直し', roundNoScore: '決着なし — この一本はやり直し',
+      vicStandings: '最終順位',
+      lobbyTitle: 'オンライン練習（AI相手）', lmQuick: 'クイックマッチ', lmCreate: '部屋を作る', lmJoin: '部屋に参加',
+      lobbyIdle: 'モードを選んで対戦相手を探しましょう', lobbyIdleSub: '現在はAI相手との模擬対戦です',
       lobbySearching: '対戦相手を探しています…', lobbySearchingSub: '同じ間合いの相手をマッチング中',
       lobbyWaiting: '参加者を待っています…', lobbyWaitingSub: '参加コードを友だちに共有してください',
       lobbyMatched: 'マッチしました！', lobbyMatchedSub: 'スタンプで挨拶して対戦開始！',
@@ -1321,9 +1414,9 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
       roomCode: '参加コード', copy: 'コピー', copied: 'コピー済み', join: '参加',
       chatTitle: 'スタンプ・短文チャット', chatPh: 'ひとこと送る（40文字）', send: '送信',
       chatEmpty: 'まだメッセージはありません。スタンプで挨拶してみましょう。',
-      startOnline: '対戦開始（2人戦）', lobbyNote: '※ 試作：実際の通信は行わず、模擬相手がスタンプを返します',
+      startOnline: '対戦開始（2人戦）', lobbyNote: '※ 現在はAI相手との模擬オンライン対戦です。実際の通信対戦は「QRコード招待対戦」をご利用ください',
       rivalName: '紅侍', rivalPing: '32 ms · 模擬プレイヤー',
-      stampTitle: '💬 スタンプ・チャット', stampNote: '対戦前後・見合い中に送れます（試作では模擬相手が返します）。',
+      stampTitle: '💬 スタンプ・チャット', stampNote: '対戦前後・見合い中に送れます（AI相手は定型スタンプで返します）。',
       s_hello: 'よろしく！', s_come: '参る！', s_nice: '見事！', s_close: 'いい勝負！',
       s_again: 'もう一本！', s_thanks: 'ありがとう！', s_gg: '名勝負！', s_wait: 'ちょい待ち',
       rr1: 'いい集中、来い！', rr2: '合図を待つ時間がいちばん緊張する…', rr3: '今の一閃、見事だった',
@@ -1332,7 +1425,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
       bStats: '📊 戦績・ランキング', bShare: '📣 シェア', vicStats: '📊 戦績',
       statsTitle: '📊 戦績・ランキング', bestLabel: '自己ベスト', avgLabel: '平均タイム', rateLabel: '勝率',
       tabTime: '最速タイム', tabWin: '勝率・段位',
-      rankNote: '※ 模擬ランキング（試作）。あなたの記録はこの端末に保存されます。',
+      rankNote: '※ アプリ内の参考ランキングです。あなたの記録はこの端末に保存されます。',
       statsFooter: '試合結果は自動で保存されます（localStorage）', shareBtn: '📣 戦績をシェア',
       rank0: '🥋 見習い浪人', rank1: '🗡️ 門下生', rank2: '🏯 師範代', rank3: '⚔️ 剣豪', rank4: '👑 天下無双',
       rankNext: '「{next}」まで あと{w}勝 ／ ベスト{sec}秒以内',
@@ -1343,24 +1436,24 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
       titleStats: 'ベスト {best} ・ 勝率 {rate} ・ {streak}連勝中',
       diffHair: '{d}秒差の紙一重！', diffClose: '{d}秒差の接戦', diffClear: '{d}秒差で決着',
       foulDecided: '相手のお手付きで決着', oneSided: '一閃！相手は反応できず', p1NoReact: '反応が間に合わず…',
-      shareText: '⚔️ IAI!! 居合早抜きバトル（試作）\n段位：{rank}\n自己ベスト：{best}\n戦績：{w}勝／{m}試合（勝率{rate}）\n連勝：{streak}\n#IAI #居合早抜きバトル',
+      shareText: '⚔️ IAI!! 居合早抜きバトル\n段位：{rank}\n自己ベスト：{best}\n戦績：{w}勝／{m}試合（勝率{rate}）\n連勝：{streak}\n#IAI #居合早抜きバトル',
       copied2: 'コピーしました', shareFail: 'シェアできませんでした',
       resetStats: '戦績をリセット', resetStatsConfirm: 'もう一度タップでリセット', resetDone: '戦績をリセットしました'
     },
     en: {
-      appTitle: 'IAI!! — Samurai Quick Draw (Prototype)',
+      appTitle: 'IAI!! — Samurai Quick Draw',
       opTitle: 'IAI!!', opSub: 'SAMURAI QUICK DRAW', opSkip: 'Skip',
-      badge: 'PROTOTYPE · SAMURAI QUICK DRAW',
+      badge: 'SAMURAI QUICK DRAW',
       h1: 'IAI!!',
       gameSub: 'Samurai Quick Draw ／ 居合早抜きバトル',
       subtitle: 'Face off in a dusk bamboo grove, then draw at the cue after the silence (1.5–15s).<br>Fastest reaction (0.xxx s) wins — <strong>first to 3</strong>.',
       diffEasy: 'CPU Easy', diffNormal: 'CPU Normal', diffMaster: 'CPU Master',
       mCpu: 'Duel the CPU', mCpuDesc: 'Free · first to 3 (reaction times recorded)',
       m2p: '2P on one device', m2pDesc: 'Free · both players tap their own button!',
-      mPro: '4-player rush', mProDesc: 'PRO prototype · fastest of many players',
+      mPro: '4-player rush', mProDesc: 'PRO · pick your lineup and race the draw together',
       bQrInvite: 'QR Invite Duel (Web Guest)',
       qrTitle: '📱 QR Invite Duel',
-      qrLead: 'Your opponent does not need the app: scanning this QR code with a phone camera joins a live 1-on-1 duel in a web browser. The guest sees only the duel and the result, and the session locks when the first-to-3 match ends.', bOnline: 'Online duel (prototype lobby)', bPro: '👑 Pro guide', bHowTo: '❓ How to play',
+      qrLead: 'Your opponent does not need the app: scanning this QR code with a phone camera joins a live 1-on-1 duel in a web browser. The guest sees only the duel and the result, and the session locks when the first-to-3 match ends.', bOnline: 'Online practice lobby (vs AI)', bPro: '👑 Pro guide', bHowTo: '❓ How to play',
       bPrivacy: '🛡️ Privacy', bSettings: '⚙️ Settings',
       footer: 'IAI!! v1.0 · everything stays on this device',
       back: 'Back', roundN: 'Round {n}', slash: '⚔️ Draw!', slashSub: 'Tap the instant the cue sounds!',
@@ -1389,19 +1482,27 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
       h3step: 'Tapping before the cue is a <b>foul</b> — the point goes to your opponent.',
       h4step: 'First to <b>3</b> points wins the match.',
       h5step: 'Reaction times show as <b>0.xxx s (xxx ms)</b> for both sides, with best and average recorded.',
-      h6step: 'Free: CPU (easy/normal/master), 2P on one device, online 2-player duels / <b>Pro</b>: 3–8 player rush, tournaments, friend rooms.',
-      howtoNote: 'In this prototype, the Pro feature (4-player rush) is free to try.',
+      h6step: 'Free: CPU (easy), 2P on one device, online practice / <b>Pro</b>: CPU normal/master, 4-player rush (2–4 players, custom lineup).',
+      howtoNote: 'The 4-player rush (2–4 players, custom lineup) is a PRO feature, available after purchase.',
       close: 'Close',
       privacyTitle: '🛡️ Privacy Policy',
       proTitle: '👑 Pro guide', proFree: 'Free', proPaid: 'Pro (one-time)',
       proFree1: 'CPU duels (easy / normal / master)', proFree2: '2-player on one device',
       proFree3: 'Online 2-player quick match', proFree4: 'Preset stamps & short chat',
-      proPro1: '3–8 player simultaneous rush', proPro2: 'Tournament brackets', proPro3: 'Friend rooms (passcode)',
+      proPro1: '2–4 player rush (1–2 humans + 0–3 CPU)', proPro2: 'Tournament brackets', proPro3: 'Friend rooms (passcode)',
       proPro4: 'Extra stand-off stages (planned)',
-      proNote: 'In this prototype the Pro feature (4-player rush) is free to try. The released app will sell Pro as a one-time purchase.',
-      proTry: '👑 Try the 4-player rush',
-      lobbyTitle: 'Online duel (prototype)', lmQuick: 'Quick match', lmCreate: 'Create room', lmJoin: 'Join room',
-      lobbyIdle: 'Pick a mode to find an opponent', lobbyIdleSub: 'Prototype: your opponent is simulated',
+      proNote: 'Features such as the 4-player rush are available as a one-time PRO purchase.',
+      proTry: '👑 Open the 4-player rush',
+      lineupTitle: '⚔️ Match lineup',
+      lineupLead: 'Choose how many players and computers join. Two to four take part and draw together for the fastest time.',
+      lineupHumans: 'Players (humans)', lineupCpus: 'Computers (CPU)', lineupLevel: 'CPU level',
+      lineupSum: '<b>{n} players</b> in total', lineupStart: 'Start with this lineup',
+      lineupH1: '1 player', lineupH2: '2 players', lineupCpuN: '{n}',
+      lineupSolo: '2 on one device', lineupLevelOff: 'No CPU in this lineup',
+      rosterScore: '{n}W', foulNamed: '{name} fouled!', roundAllFoul: 'Everyone fouled — this round is replayed', roundNoScore: 'No result — this round is replayed',
+      vicStandings: 'Final standings',
+      lobbyTitle: 'Online practice (vs AI)', lmQuick: 'Quick match', lmCreate: 'Create room', lmJoin: 'Join room',
+      lobbyIdle: 'Pick a mode to find an opponent', lobbyIdleSub: 'Your opponent is an AI simulation for now',
       lobbySearching: 'Searching for an opponent…', lobbySearchingSub: 'Matching a rival of the same reach',
       lobbyWaiting: 'Waiting for a player…', lobbyWaitingSub: 'Share the room code with a friend',
       lobbyMatched: 'Matched!', lobbyMatchedSub: 'Say hello with a stamp, then start!',
@@ -1409,9 +1510,9 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
       roomCode: 'Room code', copy: 'Copy', copied: 'Copied', join: 'Join',
       chatTitle: 'Stamps & short chat', chatPh: 'Say something (40 chars)', send: 'Send',
       chatEmpty: 'No messages yet. Break the ice with a stamp.',
-      startOnline: 'Start duel (2 players)', lobbyNote: '※ Prototype: no real network — a simulated rival replies with stamps',
+      startOnline: 'Start duel (2 players)', lobbyNote: '※ Online practice uses an AI opponent right now. For a live match, use QR Invite Duel.',
       rivalName: 'Crimson', rivalPing: '32 ms · simulated player',
-      stampTitle: '💬 Stamps & chat', stampNote: 'Send before, after, or during the stand-off (simulated replies in this prototype).',
+      stampTitle: '💬 Stamps & chat', stampNote: 'Send before, after, or during the stand-off (the AI replies with preset stamps).',
       s_hello: 'Good luck!', s_come: 'Here I come!', s_nice: 'Nice one!', s_close: 'Close one!',
       s_again: 'One more!', s_thanks: 'Thank you!', s_gg: 'Great match!', s_wait: 'One sec',
       rr1: 'Good focus — come on!', rr2: 'The wait before the cue is the tensest part…', rr3: 'That flash was beautiful',
@@ -1420,7 +1521,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
       bStats: '📊 Stats & ranking', bShare: '📣 Share', vicStats: '📊 Stats',
       statsTitle: '📊 Stats & ranking', bestLabel: 'Best', avgLabel: 'Average', rateLabel: 'Win rate',
       tabTime: 'Fastest time', tabWin: 'Win rate / rank',
-      rankNote: '※ Simulated ranking (prototype). Your record is stored on this device.',
+      rankNote: '※ Reference ranking inside the app. Your record is stored on this device.',
       statsFooter: 'Results are saved automatically (localStorage).', shareBtn: '📣 Share my stats',
       rank0: '🥋 Wandering Novice', rank1: '🗡️ Dojo Student', rank2: '🏯 Assistant Master',
       rank3: '⚔️ Sword Master', rank4: '👑 Peerless',
@@ -1432,7 +1533,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
       titleStats: 'Best {best} · win rate {rate} · {streak} win streak',
       diffHair: 'A hair’s breadth — {d}s apart!', diffClose: 'Close — {d}s apart', diffClear: 'Decided by {d}s',
       foulDecided: 'Decided by the opponent’s foul', oneSided: 'One flash — the rival never moved', p1NoReact: 'Too slow to react…',
-      shareText: '⚔️ IAI!! — Samurai Quick Draw (prototype)\nRank: {rank}\nBest: {best}\nRecord: {w} wins / {m} matches (win rate {rate})\nWin streak: {streak}\n#IAI #SamuraiQuickDraw',
+      shareText: '⚔️ IAI!! — Samurai Quick Draw\nRank: {rank}\nBest: {best}\nRecord: {w} wins / {m} matches (win rate {rate})\nWin streak: {streak}\n#IAI #SamuraiQuickDraw',
       copied2: 'Copied', shareFail: 'Could not share',
       resetStats: 'Reset stats', resetStatsConfirm: 'Tap again to reset', resetDone: 'Stats reset'
     }
@@ -1472,7 +1573,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     'zh-Hans': {
       opSub:'居合快拔对决', opSkip:'跳过', badge:'居合快拔对决', gameSub:'居合快拔对决 · Samurai Quick Draw',
       diffEasy:'CPU 初级', diffNormal:'CPU 中级', diffMaster:'CPU 达人',
-      btnCpu:'⚔️ 挑战电脑', btnQr:'📱 二维码对战', btnOnline:'🌐 联机对战', btnPro:'👑 3–8人混战 (PRO)',
+      btnCpu:'⚔️ 挑战电脑', btnQr:'📱 二维码对战', btnOnline:'🌐 联机对战', btnPro:'👑 2–4人混战 (PRO)',
       btnRecord:'🏆 战绩排行', btnShare:'📤 分享战绩', btnBack:'← 返回',
       optFont:'字体大小', optLang:'语言', optSe:'音效', optBgm:'BGM', optVib:'震动', optOp:'开场动画',
       drawBtn:'拔刀！', waitBanner:'对峙中…', cutBanner:'斩！！', on:'开', off:'关',
@@ -1481,7 +1582,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     'zh-Hant': {
       opSub:'居合快拔對決', opSkip:'跳過', badge:'居合快拔對決', gameSub:'居合快拔對決 · Samurai Quick Draw',
       diffEasy:'CPU 初級', diffNormal:'CPU 中級', diffMaster:'CPU 達人',
-      btnCpu:'⚔️ 挑戰電腦', btnQr:'📱 QR碼對戰', btnOnline:'🌐 連線對戰', btnPro:'👑 3–8人混戰 (PRO)',
+      btnCpu:'⚔️ 挑戰電腦', btnQr:'📱 QR碼對戰', btnOnline:'🌐 連線對戰', btnPro:'👑 2–4人混戰 (PRO)',
       btnRecord:'🏆 戰績排行', btnShare:'📤 分享戰績', btnBack:'← 返回',
       optFont:'字體大小', optLang:'語言', optSe:'音效', optBgm:'BGM', optVib:'震動', optOp:'開場動畫',
       drawBtn:'拔刀！', waitBanner:'對峙中…', cutBanner:'斬！！', on:'開', off:'關',
@@ -1490,7 +1591,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     'ko': {
       opSub:'거합 발도 대결', opSkip:'건너뛰기', badge:'거합 발도 대결', gameSub:'거합 발도 대결 · Samurai Quick Draw',
       diffEasy:'CPU 초급', diffNormal:'CPU 중급', diffMaster:'CPU 달인',
-      btnCpu:'⚔️ CPU 대전', btnQr:'📱 QR코드 대전', btnOnline:'🌐 온라인 대전', btnPro:'👑 3–8인 동시 대전 (PRO)',
+      btnCpu:'⚔️ CPU 대전', btnQr:'📱 QR코드 대전', btnOnline:'🌐 온라인 대전', btnPro:'👑 2–4인 동시 대전 (PRO)',
       btnRecord:'🏆 전적·랭킹', btnShare:'📤 전적 공유', btnBack:'← 뒤로',
       optFont:'글자 크기', optLang:'언어', optSe:'효과음', optBgm:'배경음', optVib:'진동', optOp:'오프닝',
       drawBtn:'발도!', waitBanner:'대치 중…', cutBanner:'참!!', on:'ON', off:'OFF',
@@ -1499,7 +1600,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     'es': {
       opSub:'Duelo Samurai', opSkip:'Saltar', badge:'Duelo de Reflejos', gameSub:'Samurai Quick Draw',
       diffEasy:'CPU Fácil', diffNormal:'CPU Normal', diffMaster:'CPU Maestro',
-      btnCpu:'⚔️ Duelo CPU', btnQr:'📱 Invitar por QR', btnOnline:'🌐 Duelo Online', btnPro:'👑 Sala 3–8 (PRO)',
+      btnCpu:'⚔️ Duelo CPU', btnQr:'📱 Invitar por QR', btnOnline:'🌐 Duelo Online', btnPro:'👑 Sala 2–4 (PRO)',
       btnRecord:'🏆 Récords', btnShare:'📤 Compartir', btnBack:'← Volver',
       optFont:'Tamaño', optLang:'Idioma', optSe:'Efectos', optBgm:'Música', optVib:'Vibración', optOp:'Intro',
       drawBtn:'¡DESENFUNDA!', waitBanner:'En guardia…', cutBanner:'¡CORTE!', on:'ON', off:'OFF',
@@ -1508,7 +1609,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     'fr': {
       opSub:'Duel Samouraï', opSkip:'Passer', badge:'Duel de Réflexes', gameSub:'Samurai Quick Draw',
       diffEasy:'CPU Facile', diffNormal:'CPU Normal', diffMaster:'CPU Maître',
-      btnCpu:'⚔️ Duel CPU', btnQr:'📱 Inviter par QR', btnOnline:'🌐 Duel en ligne', btnPro:'👑 Salon 3–8 (PRO)',
+      btnCpu:'⚔️ Duel CPU', btnQr:'📱 Inviter par QR', btnOnline:'🌐 Duel en ligne', btnPro:'👑 Salon 2–4 (PRO)',
       btnRecord:'🏆 Records', btnShare:'📤 Partager', btnBack:'← Retour',
       optFont:'Taille', optLang:'Langue', optSe:'Sons', optBgm:'Musique', optVib:'Vibration', optOp:'Intro',
       drawBtn:'DÉGAINEZ !', waitBanner:'En garde…', cutBanner:'TRANCHE !', on:'ON', off:'OFF',
@@ -1517,7 +1618,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     'de': {
       opSub:'Samurai-Duell', opSkip:'Überspringen', badge:'Reflex-Duell', gameSub:'Samurai Quick Draw',
       diffEasy:'CPU Leicht', diffNormal:'CPU Mittel', diffMaster:'CPU Meister',
-      btnCpu:'⚔️ CPU-Duell', btnQr:'📱 QR-Einladung', btnOnline:'🌐 Online-Duell', btnPro:'👑 3–8 Spieler (PRO)',
+      btnCpu:'⚔️ CPU-Duell', btnQr:'📱 QR-Einladung', btnOnline:'🌐 Online-Duell', btnPro:'👑 2–4 Spieler (PRO)',
       btnRecord:'🏆 Rekorde', btnShare:'📤 Teilen', btnBack:'← Zurück',
       optFont:'Textgröße', optLang:'Sprache', optSe:'Effekte', optBgm:'Musik', optVib:'Vibration', optOp:'Intro',
       drawBtn:'ZIEHEN!', waitBanner:'Bereit…', cutBanner:'SCHLAG!', on:'AN', off:'AUS',
@@ -1526,7 +1627,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     'pt': {
       opSub:'Duelo Samurai', opSkip:'Pular', badge:'Duelo de Reflexos', gameSub:'Samurai Quick Draw',
       diffEasy:'CPU Fácil', diffNormal:'CPU Médio', diffMaster:'CPU Mestre',
-      btnCpu:'⚔️ Duelo CPU', btnQr:'📱 Convite QR', btnOnline:'🌐 Duelo Online', btnPro:'👑 Sala 3–8 (PRO)',
+      btnCpu:'⚔️ Duelo CPU', btnQr:'📱 Convite QR', btnOnline:'🌐 Duelo Online', btnPro:'👑 Sala 2–4 (PRO)',
       btnRecord:'🏆 Recordes', btnShare:'📤 Compartilhar', btnBack:'← Voltar',
       optFont:'Tamanho', optLang:'Idioma', optSe:'Efeitos', optBgm:'Música', optVib:'Vibração', optOp:'Intro',
       drawBtn:'SACAR!', waitBanner:'Em guarda…', cutBanner:'CORTE!', on:'ON', off:'OFF',
@@ -1535,7 +1636,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     'it': {
       opSub:'Duello Samurai', opSkip:'Salta', badge:'Duello di Riflessi', gameSub:'Samurai Quick Draw',
       diffEasy:'CPU Facile', diffNormal:'CPU Medio', diffMaster:'CPU Maestro',
-      btnCpu:'⚔️ Duello CPU', btnQr:'📱 Invito QR', btnOnline:'🌐 Duello Online', btnPro:'👑 Stanza 3–8 (PRO)',
+      btnCpu:'⚔️ Duello CPU', btnQr:'📱 Invito QR', btnOnline:'🌐 Duello Online', btnPro:'👑 Stanza 2–4 (PRO)',
       btnRecord:'🏆 Record', btnShare:'📤 Condividi', btnBack:'← Indietro',
       optFont:'Testo', optLang:'Lingua', optSe:'Effetti', optBgm:'Musica', optVib:'Vibrazione', optOp:'Intro',
       drawBtn:'SFODERA!', waitBanner:'In guardia…', cutBanner:'TAGLIO!', on:'ON', off:'OFF',
@@ -1544,7 +1645,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     'th': {
       opSub:'ดวลดาบซามูไร', opSkip:'ข้าม', badge:'ดวลความไว', gameSub:'Samurai Quick Draw',
       diffEasy:'CPU ง่าย', diffNormal:'CPU กลาง', diffMaster:'CPU เซียน',
-      btnCpu:'⚔️ ดวล CPU', btnQr:'📱 ชวนด้วย QR', btnOnline:'🌐 ออนไลน์', btnPro:'👑 เล่น 3–8 คน (PRO)',
+      btnCpu:'⚔️ ดวล CPU', btnQr:'📱 ชวนด้วย QR', btnOnline:'🌐 ออนไลน์', btnPro:'👑 เล่น 2–4 คน (PRO)',
       btnRecord:'🏆 สถิติ', btnShare:'📤 แชร์', btnBack:'← กลับ',
       optFont:'ขนาดตัวอักษร', optLang:'ภาษา', optSe:'เสียงเอฟเฟกต์', optBgm:'เพลง', optVib:'สั่น', optOp:'อินโทร',
       drawBtn:'ชักดาบ!', waitBanner:'ตั้งท่า…', cutBanner:'ฟัน!!', on:'เปิด', off:'ปิด',
@@ -1553,7 +1654,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     'vi': {
       opSub:'Đấu Kiếm Samurai', opSkip:'Bỏ qua', badge:'Đấu Phản Xạ', gameSub:'Samurai Quick Draw',
       diffEasy:'CPU Dễ', diffNormal:'CPU Thường', diffMaster:'CPU Cao thủ',
-      btnCpu:'⚔️ Đấu CPU', btnQr:'📱 Mời bằng QR', btnOnline:'🌐 Đấu Online', btnPro:'👑 Phòng 3–8 (PRO)',
+      btnCpu:'⚔️ Đấu CPU', btnQr:'📱 Mời bằng QR', btnOnline:'🌐 Đấu Online', btnPro:'👑 Phòng 2–4 (PRO)',
       btnRecord:'🏆 Kỷ lục', btnShare:'📤 Chia sẻ', btnBack:'← Quay lại',
       optFont:'Cỡ chữ', optLang:'Ngôn ngữ', optSe:'Âm thanh', optBgm:'Nhạc nền', optVib:'Rung', optOp:'Mở đầu',
       drawBtn:'RÚT KIẾM!', waitBanner:'Thủ thế…', cutBanner:'CHÉM!!', on:'BẬT', off:'TẮT',
@@ -1564,20 +1665,240 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     I18N[k] = Object.assign({}, I18N.en, ov);
   }
 
+  // 2026-12: リリース版の表記へ（AI相手の模擬対戦を正直に示す）／一斉早抜きの編成UI。全12言語。
+  const COPY_2026_12 = {
+    'zh-Hans': {
+      appTitle: 'IAI!! ｜ 居合快拔对决', badge: '居合快拔对决 · Samurai Quick Draw',
+      mPro: '4人齐拔', mProDesc: 'PRO · 选择人数与CPU，同时拔刀比拼最快',
+      bOnline: '在线练习大厅（AI对手）',
+      lobbyTitle: '在线练习（AI对手）', lobbyIdleSub: '目前为AI对手的模拟对战',
+      lobbyNote: '※ 目前为AI对手的模拟在线对战。真实联机对战请使用「QR码邀请对战」',
+      stampNote: '对局前后与对峙中可发送（AI对手会用固定贴图回复）。',
+      rankNote: '※ 应用内参考排行。你的记录保存在本机。',
+      howtoNote: '4人齐拔（2–4人・自由编成）为PRO功能，购买PRO后可用。',
+      proTry: '👑 前往4人齐拔', proNote: '4人齐拔等PRO功能可通过一次性购买使用。',
+      foulNamed: '{name} 抢跑！', roundAllFoul: '全员抢跑 — 本回合重来', roundNoScore: '无结果 — 本回合重来', rosterScore: '{n}本',
+      lineupTitle: '⚔️ 对战编成',
+      lineupLead: '请选择玩家与电脑的人数。合计2–4人同时拔刀，比拼最快。',
+      lineupHumans: '玩家（人类）', lineupCpus: '电脑（CPU）', lineupLevel: '电脑等级',
+      lineupSum: '合计 <b>{n}人</b> 对战', lineupStart: '按此编成开始对战',
+      lineupH1: '1人', lineupH2: '2人', lineupCpuN: '{n}人', lineupSolo: '1台2人', lineupLevelOff: 'CPU为0人，无法选择',
+      vicStandings: '最终排名',
+      shareText: '⚔️ IAI!! 居合快拔对决\n段位：{rank}\n个人最佳：{best}\n战绩：{w}胜／{m}场（胜率{rate}）\n连胜：{streak}\n#IAI #居合快拔对决'
+    },
+    'zh-Hant': {
+      appTitle: 'IAI!! ｜ 居合快拔對決', badge: '居合快拔對決 · Samurai Quick Draw',
+      mPro: '4人齊拔', mProDesc: 'PRO · 選擇人數與CPU，同時拔刀比拼最快',
+      bOnline: '線上練習大廳（AI對手）',
+      lobbyTitle: '線上練習（AI對手）', lobbyIdleSub: '目前為AI對手的模擬對戰',
+      lobbyNote: '※ 目前為AI對手的模擬線上對戰。真實連線對戰請使用「QR碼邀請對戰」',
+      stampNote: '對局前後與對峙中可發送（AI對手會用固定貼圖回覆）。',
+      rankNote: '※ 應用程式內的參考排行。你的紀錄保存在本機。',
+      howtoNote: '4人齊拔（2–4人・自由編成）為PRO功能，購買PRO後可使用。',
+      proTry: '👑 前往4人齊拔', proNote: '4人齊拔等PRO功能可透過一次性購買使用。',
+      foulNamed: '{name} 搶跑！', roundAllFoul: '全員搶跑 — 本回合重來', roundNoScore: '無結果 — 本回合重來', rosterScore: '{n}本',
+      lineupTitle: '⚔️ 對戰編成',
+      lineupLead: '請選擇玩家與電腦的人數。合計2–4人同時拔刀，比拼最快。',
+      lineupHumans: '玩家（人類）', lineupCpus: '電腦（CPU）', lineupLevel: '電腦等級',
+      lineupSum: '合計 <b>{n}人</b> 對戰', lineupStart: '按此編成開始對戰',
+      lineupH1: '1人', lineupH2: '2人', lineupCpuN: '{n}人', lineupSolo: '1台2人', lineupLevelOff: 'CPU為0人，無法選擇',
+      vicStandings: '最終排名',
+      shareText: '⚔️ IAI!! 居合快拔對決\n段位：{rank}\n個人最佳：{best}\n戰績：{w}勝／{m}場（勝率{rate}）\n連勝：{streak}\n#IAI #居合快拔對決'
+    },
+    ko: {
+      appTitle: 'IAI!! ｜ 거합 발도 대결', badge: '거합 발도 대결 · Samurai Quick Draw',
+      mPro: '4인 동시 발도', mProDesc: 'PRO · 인원과 CPU를 골라 동시에 발도해 가장 빠른 사람을 가립니다',
+      bOnline: '온라인 연습 로비 (AI 상대)',
+      lobbyTitle: '온라인 연습 (AI 상대)', lobbyIdleSub: '현재는 AI 상대와의 모의 대전입니다',
+      lobbyNote: '※ 현재는 AI 상대와의 모의 온라인 대전입니다. 실제 통신 대전은 「QR 코드 초대 대전」을 이용하세요',
+      stampNote: '대전 전후와 대치 중에 보낼 수 있습니다 (AI 상대는 정해진 스탬프로 답합니다).',
+      rankNote: '※ 앱 내 참고 랭킹입니다. 기록은 이 기기에 저장됩니다.',
+      howtoNote: '4인 동시 발도(2–4인·자유 편성)는 PRO 기능이며, PRO 구매 후 이용할 수 있습니다.',
+      proTry: '👑 4인 동시 발도로', proNote: '4인 동시 발도 등 PRO 기능은 1회 구매로 이용할 수 있습니다.',
+      foulNamed: '{name} 실수!', roundAllFoul: '전원 실수 — 이번 판은 다시', roundNoScore: '결과 없음 — 이번 판은 다시', rosterScore: '{n}본',
+      lineupTitle: '⚔️ 대전 편성',
+      lineupLead: '플레이어와 컴퓨터 인원을 선택하세요. 총 2–4명이 동시에 발도해 가장 빠른 사람을 가립니다.',
+      lineupHumans: '플레이어(인간)', lineupCpus: '컴퓨터(CPU)', lineupLevel: '컴퓨터 레벨',
+      lineupSum: '총 <b>{n}명</b> 대전', lineupStart: '이 편성으로 대전 시작',
+      lineupH1: '1명', lineupH2: '2명', lineupCpuN: '{n}명', lineupSolo: '한 기기에서 2명', lineupLevelOff: 'CPU가 0명이라 선택할 수 없습니다',
+      vicStandings: '최종 순위',
+      shareText: '⚔️ IAI!! 거합 발도 대결\n단위: {rank}\n최고 기록: {best}\n전적: {w}승 / {m}경기 (승률 {rate})\n연승: {streak}\n#IAI #거합발도대결'
+    },
+    es: {
+      appTitle: 'IAI!! — Duelo de Reflejos Samurái', badge: 'DUELO DE REFLEJOS · SAMURAI QUICK DRAW',
+      mPro: 'Duelo a 4', mProDesc: 'PRO · elige participantes y CPU y desenvainad a la vez',
+      bOnline: 'Sala de práctica online (vs IA)',
+      lobbyTitle: 'Práctica online (vs IA)', lobbyIdleSub: 'Ahora mismo el rival es una simulación de IA',
+      lobbyNote: '※ Práctica online simulada contra una IA. Para un duelo real usa «Duelo por invitación QR».',
+      stampNote: 'Envía antes, después o durante el careo (la IA responde con sellos fijos).',
+      rankNote: '※ Clasificación de referencia de la app. Tu registro se guarda en este dispositivo.',
+      howtoNote: 'El duelo a 4 (2–4 jugadores, formación libre) es una función PRO disponible tras la compra.',
+      proTry: '👑 Abrir el duelo a 4', proNote: 'Funciones PRO como el duelo a 4 se desbloquean con una compra única.',
+      foulNamed: '¡{name} se adelantó!', roundAllFoul: 'Todos se adelantaron — se repite la ronda', roundNoScore: 'Sin resultado — se repite la ronda', rosterScore: '{n}',
+      lineupTitle: '⚔️ Formación',
+      lineupLead: 'Elige cuántos jugadores y computadoras participan. De 2 a 4 desenvainan a la vez y gana el más rápido.',
+      lineupHumans: 'Jugadores (humanos)', lineupCpus: 'Computadoras (CPU)', lineupLevel: 'Nivel de la CPU',
+      lineupSum: '<b>{n} participantes</b> en total', lineupStart: 'Empezar con esta formación',
+      lineupH1: '1 jugador', lineupH2: '2 jugadores', lineupCpuN: '{n}', lineupSolo: '2 en un dispositivo', lineupLevelOff: 'Sin CPU en esta formación',
+      vicStandings: 'Clasificación final',
+      shareText: '⚔️ IAI!! — Duelo de Reflejos Samurái\nRango: {rank}\nMejor: {best}\nRécord: {w} victorias / {m} duelos (tasa {rate})\nRacha: {streak}\n#IAI #SamuraiQuickDraw'
+    },
+    fr: {
+      appTitle: 'IAI!! — Duel de Réflexes Samouraï', badge: 'DUEL DE RÉFLEXES · SAMURAI QUICK DRAW',
+      mPro: 'Duel à 4', mProDesc: 'PRO · choisissez les participants et la CPU, dégainez ensemble',
+      bOnline: "Salon d'entraînement en ligne (contre l'IA)",
+      lobbyTitle: "Entraînement en ligne (contre l'IA)", lobbyIdleSub: "L'adversaire est une simulation d'IA pour le moment",
+      lobbyNote: "※ Entraînement en ligne simulé contre l'IA. Pour un vrai duel, utilisez « Duel sur invitation QR ».",
+      stampNote: "Envoyez avant, après ou pendant le face-à-face (l'IA répond par tampons prédéfinis).",
+      rankNote: "※ Classement indicatif dans l'app. Votre record reste sur cet appareil.",
+      howtoNote: 'Le duel à 4 (2–4 joueurs, composition libre) est une fonction PRO, disponible après achat.',
+      proTry: '👑 Ouvrir le duel à 4', proNote: 'Les fonctions PRO comme le duel à 4 s’obtiennent par achat unique.',
+      foulNamed: '{name} a dégainé trop tôt !', roundAllFoul: 'Tout le monde a dégainé trop tôt — manche rejouée', roundNoScore: 'Aucun résultat — manche rejouée', rosterScore: '{n}',
+      lineupTitle: '⚔️ Composition',
+      lineupLead: 'Choisissez le nombre de joueurs et d’ordinateurs. De 2 à 4 dégainent ensemble, le plus rapide gagne.',
+      lineupHumans: 'Joueurs (humains)', lineupCpus: 'Ordinateurs (CPU)', lineupLevel: 'Niveau de la CPU',
+      lineupSum: '<b>{n} participants</b> au total', lineupStart: 'Lancer avec cette composition',
+      lineupH1: '1 joueur', lineupH2: '2 joueurs', lineupCpuN: '{n}', lineupSolo: '2 sur un appareil', lineupLevelOff: 'Aucune CPU dans cette composition',
+      vicStandings: 'Classement final',
+      shareText: '⚔️ IAI!! — Duel de Réflexes Samouraï\nRang : {rank}\nRecord : {best}\nBilan : {w} victoires / {m} duels (taux {rate})\nSérie : {streak}\n#IAI #SamuraiQuickDraw'
+    },
+    de: {
+      appTitle: 'IAI!! — Samurai-Reflexduell', badge: 'REFLEXDUELL · SAMURAI QUICK DRAW',
+      mPro: '4-Spieler-Rush', mProDesc: 'PRO · Teilnehmer und CPU wählen, gemeinsam ziehen',
+      bOnline: 'Online-Trainingslobby (gegen KI)',
+      lobbyTitle: 'Online-Training (gegen KI)', lobbyIdleSub: 'Der Gegner ist derzeit eine KI-Simulation',
+      lobbyNote: '※ Simuliertes Online-Training gegen eine KI. Für ein echtes Duell „QR-Einladungsduell“ nutzen.',
+      stampNote: 'Vor, nach oder während des Duells senden (die KI antwortet mit festen Stempeln).',
+      rankNote: '※ Referenzrangliste in der App. Dein Rekord bleibt auf diesem Gerät.',
+      howtoNote: 'Der 4-Spieler-Rush (2–4 Spieler, freie Aufstellung) ist eine PRO-Funktion nach dem Kauf.',
+      proTry: '👑 4-Spieler-Rush öffnen', proNote: 'PRO-Funktionen wie der 4-Spieler-Rush sind als Einmalkauf erhältlich.',
+      foulNamed: '{name} hat zu früh gezogen!', roundAllFoul: 'Alle zu früh gezogen — Runde wird wiederholt', roundNoScore: 'Kein Ergebnis — Runde wird wiederholt', rosterScore: '{n}',
+      lineupTitle: '⚔️ Aufstellung',
+      lineupLead: 'Wähle, wie viele Spieler und Computer mitmachen. Zwei bis vier ziehen gleichzeitig, der Schnellste gewinnt.',
+      lineupHumans: 'Spieler (Menschen)', lineupCpus: 'Computer (CPU)', lineupLevel: 'CPU-Stufe',
+      lineupSum: '<b>{n} Teilnehmer</b> insgesamt', lineupStart: 'Mit dieser Aufstellung starten',
+      lineupH1: '1 Spieler', lineupH2: '2 Spieler', lineupCpuN: '{n}', lineupSolo: '2 an einem Gerät', lineupLevelOff: 'Keine CPU in dieser Aufstellung',
+      vicStandings: 'Endstand',
+      shareText: '⚔️ IAI!! — Samurai-Reflexduell\nRang: {rank}\nBestzeit: {best}\nBilanz: {w} Siege / {m} Duelle (Quote {rate})\nSerie: {streak}\n#IAI #SamuraiQuickDraw'
+    },
+    pt: {
+      appTitle: 'IAI!! — Duelo de Reflexos Samurai', badge: 'DUELO DE REFLEXOS · SAMURAI QUICK DRAW',
+      mPro: 'Duelo a 4', mProDesc: 'PRO · escolha os participantes e a CPU e saque ao mesmo tempo',
+      bOnline: 'Sala de treino online (vs IA)',
+      lobbyTitle: 'Treino online (vs IA)', lobbyIdleSub: 'O adversário é uma simulação de IA por enquanto',
+      lobbyNote: '※ Treino online simulado contra IA. Para um duelo real, use «Duelo por convite QR».',
+      stampNote: 'Envie antes, depois ou durante o confronto (a IA responde com selos fixos).',
+      rankNote: '※ Ranking de referência do app. Seu recorde fica neste aparelho.',
+      howtoNote: 'O duelo a 4 (2–4 jogadores, formação livre) é um recurso PRO, disponível após a compra.',
+      proTry: '👑 Abrir o duelo a 4', proNote: 'Recursos PRO como o duelo a 4 são liberados com compra única.',
+      foulNamed: '{name} sacou antes da hora!', roundAllFoul: 'Todos sacaram antes — rodada repetida', roundNoScore: 'Sem resultado — rodada repetida', rosterScore: '{n}',
+      lineupTitle: '⚔️ Formação',
+      lineupLead: 'Escolha quantos jogadores e computadores entram. De 2 a 4 sacam juntos e o mais rápido vence.',
+      lineupHumans: 'Jogadores (humanos)', lineupCpus: 'Computadores (CPU)', lineupLevel: 'Nível da CPU',
+      lineupSum: '<b>{n} participantes</b> no total', lineupStart: 'Começar com esta formação',
+      lineupH1: '1 jogador', lineupH2: '2 jogadores', lineupCpuN: '{n}', lineupSolo: '2 em um aparelho', lineupLevelOff: 'Sem CPU nesta formação',
+      vicStandings: 'Classificação final',
+      shareText: '⚔️ IAI!! — Duelo de Reflexos Samurai\nNível: {rank}\nMelhor: {best}\nRegistro: {w} vitórias / {m} duelos (taxa {rate})\nSequência: {streak}\n#IAI #SamuraiQuickDraw'
+    },
+    it: {
+      appTitle: 'IAI!! — Duello di Riflessi Samurai', badge: 'DUELLO DI RIFLESSI · SAMURAI QUICK DRAW',
+      mPro: 'Sfida a 4', mProDesc: 'PRO · scegli partecipanti e CPU e sfodera insieme',
+      bOnline: 'Lobby di allenamento online (vs IA)',
+      lobbyTitle: 'Allenamento online (vs IA)', lobbyIdleSub: 'Per ora l’avversario è una simulazione IA',
+      lobbyNote: '※ Allenamento online simulato contro l’IA. Per un duello reale usa «Duello su invito QR».',
+      stampNote: 'Invia prima, dopo o durante il confronto (l’IA risponde con timbri fissi).',
+      rankNote: '※ Classifica di riferimento nell’app. Il record resta su questo dispositivo.',
+      howtoNote: 'La sfida a 4 (2–4 giocatori, formazione libera) è una funzione PRO, disponibile dopo l’acquisto.',
+      proTry: '👑 Apri la sfida a 4', proNote: 'Le funzioni PRO come la sfida a 4 si ottengono con un acquisto unico.',
+      foulNamed: '{name} ha sfoderato in anticipo!', roundAllFoul: 'Tutti in anticipo — manche ripetuta', roundNoScore: 'Nessun risultato — manche ripetuta', rosterScore: '{n}',
+      lineupTitle: '⚔️ Formazione',
+      lineupLead: 'Scegli quanti giocatori e computer partecipano. Da 2 a 4 sfoderano insieme e vince il più veloce.',
+      lineupHumans: 'Giocatori (umani)', lineupCpus: 'Computer (CPU)', lineupLevel: 'Livello CPU',
+      lineupSum: '<b>{n} partecipanti</b> in totale', lineupStart: 'Inizia con questa formazione',
+      lineupH1: '1 giocatore', lineupH2: '2 giocatori', lineupCpuN: '{n}', lineupSolo: '2 su un dispositivo', lineupLevelOff: 'Nessuna CPU in questa formazione',
+      vicStandings: 'Classifica finale',
+      shareText: '⚔️ IAI!! — Duello di Riflessi Samurai\nGrado: {rank}\nRecord: {best}\nBilancio: {w} vittorie / {m} duelli (tasso {rate})\nSerie: {streak}\n#IAI #SamuraiQuickDraw'
+    },
+    th: {
+      appTitle: 'IAI!! — ดวลดาบซามูไร', badge: 'ดวลดาบซามูไร · Samurai Quick Draw',
+      mPro: 'ดวลพร้อมกัน 4 คน', mProDesc: 'PRO · เลือกจำนวนผู้เล่นและ CPU แล้วชักดาบพร้อมกัน',
+      bOnline: 'ล็อบบี้ฝึกออนไลน์ (กับ AI)',
+      lobbyTitle: 'ฝึกออนไลน์ (กับ AI)', lobbyIdleSub: 'ตอนนี้คู่ต่อสู้เป็นการจำลอง AI',
+      lobbyNote: '※ ตอนนี้เป็นการฝึกออนไลน์จำลองกับ AI สำหรับดวลจริงใช้ «ดวลเชิญด้วย QR»',
+      stampNote: 'ส่งได้ก่อน/หลัง/ระหว่างตั้งท่า (AI ตอบด้วยสติกเกอร์สำเร็จรูป)',
+      rankNote: '※ อันดับอ้างอิงในแอป สถิติเก็บไว้ในเครื่องนี้',
+      howtoNote: 'ดวลพร้อมกัน 4 คน (2–4 คน ตั้งทีมได้อิสระ) เป็นฟังก์ชัน PRO ใช้ได้หลังซื้อ',
+      proTry: '👑 ไปที่ดวล 4 คน', proNote: 'ฟังก์ชัน PRO เช่นดวล 4 คน ใช้ได้ด้วยการซื้อครั้งเดียว',
+      foulNamed: '{name} ชักก่อนสัญญาณ!', roundAllFoul: 'ทุกคนชักก่อนสัญญาณ — ยกนี้เล่นใหม่', roundNoScore: 'ไม่มีผล — ยกนี้เล่นใหม่', rosterScore: '{n}',
+      lineupTitle: '⚔️ ตั้งทีมดวล',
+      lineupLead: 'เลือกจำนวนผู้เล่นและคอมพิวเตอร์ ตั้งแต่ 2 ถึง 4 คนชักดาบพร้อมกัน ใครเร็วที่สุดชนะ',
+      lineupHumans: 'ผู้เล่น (คน)', lineupCpus: 'คอมพิวเตอร์ (CPU)', lineupLevel: 'ระดับ CPU',
+      lineupSum: 'รวม <b>{n} คน</b>', lineupStart: 'เริ่มดวลด้วยทีมนี้',
+      lineupH1: '1 คน', lineupH2: '2 คน', lineupCpuN: '{n} คน', lineupSolo: '2 คนในเครื่องเดียว', lineupLevelOff: 'ไม่มี CPU จึงเลือกไม่ได้',
+      vicStandings: 'อันดับสุดท้าย',
+      shareText: '⚔️ IAI!! — ดวลดาบซามูไร\nขั้น: {rank}\nสถิติที่ดีที่สุด: {best}\nผล: ชนะ {w} / {m} แมตช์ (อัตรา {rate})\nชนะติด: {streak}\n#IAI #SamuraiQuickDraw'
+    },
+    vi: {
+      appTitle: 'IAI!! — Đấu Kiếm Samurai', badge: 'ĐẤU PHẢN XẠ · SAMURAI QUICK DRAW',
+      mPro: 'Đấu 4 người', mProDesc: 'PRO · chọn số người và CPU rồi cùng rút kiếm',
+      bOnline: 'Sảnh luyện online (với AI)',
+      lobbyTitle: 'Luyện online (với AI)', lobbyIdleSub: 'Hiện đối thủ là mô phỏng AI',
+      lobbyNote: '※ Hiện là luyện online mô phỏng với AI. Đấu thật hãy dùng «Đấu mời bằng QR».',
+      stampNote: 'Gửi trước, sau hoặc trong lúc thủ thế (AI trả lời bằng nhãn dán có sẵn).',
+      rankNote: '※ Bảng xếp hạng tham khảo trong ứng dụng. Kỷ lục lưu trên thiết bị này.',
+      howtoNote: 'Đấu đồng loạt 4 người (2–4 người, tự do đội hình) là tính năng PRO, dùng sau khi mua.',
+      proTry: '👑 Mở đấu 4 người', proNote: 'Tính năng PRO như đấu 4 người dùng được với một lần mua.',
+      foulNamed: '{name} rút sớm!', roundAllFoul: 'Mọi người rút sớm — đánh lại hiệp này', roundNoScore: 'Không có kết quả — đánh lại hiệp này', rosterScore: '{n}',
+      lineupTitle: '⚔️ Đội hình',
+      lineupLead: 'Chọn số người chơi và máy tính. Từ 2 đến 4 người cùng rút kiếm, ai nhanh nhất thắng.',
+      lineupHumans: 'Người chơi', lineupCpus: 'Máy tính (CPU)', lineupLevel: 'Cấp CPU',
+      lineupSum: 'Tổng <b>{n} người</b>', lineupStart: 'Bắt đầu với đội hình này',
+      lineupH1: '1 người', lineupH2: '2 người', lineupCpuN: '{n}', lineupSolo: '2 người trên 1 máy', lineupLevelOff: 'Không có CPU nên không chọn được',
+      vicStandings: 'Thứ hạng cuối',
+      shareText: '⚔️ IAI!! — Đấu Kiếm Samurai\nHạng: {rank}\nKỷ lục: {best}\nThành tích: {w} thắng / {m} trận (tỷ lệ {rate})\nChuỗi thắng: {streak}\n#IAI #SamuraiQuickDraw'
+    }
+  };
+  for (const [lang, ov] of Object.entries(COPY_2026_12)) Object.assign(I18N[lang], ov);
+
+  // 編成UIと参加者チップが使う短い語（CPUレベル・役割・判定）も全12言語で揃える。
+  const ROLE_2026_12 = {
+    'zh-Hans': { dEasy: '初级', dNormal: '中级', dMaster: '达人', p1You: '（你）', p1P1: '（1P）', p2P2: '（2P）',
+      cpuSuffix: '（CPU {d}）', rivalAll: '最快对手', verdict: '{name}得一分！', point: '一分‼️', foul: '抢跑', noResp: '未反应' },
+    'zh-Hant': { dEasy: '初級', dNormal: '中級', dMaster: '達人', p1You: '（你）', p1P1: '（1P）', p2P2: '（2P）',
+      cpuSuffix: '（CPU {d}）', rivalAll: '最快對手', verdict: '{name}得一分！', point: '一分‼️', foul: '搶跑', noResp: '未反應' },
+    ko: { dEasy: '초급', dNormal: '중급', dMaster: '달인', p1You: ' (나)', p1P1: ' (1P)', p2P2: ' (2P)',
+      cpuSuffix: ' (CPU {d})', rivalAll: '최속 라이벌', verdict: '{name} 한 판!', point: '한 판‼️', foul: '실수', noResp: '무반응' },
+    es: { dEasy: 'Fácil', dNormal: 'Normal', dMaster: 'Maestro', p1You: ' (Tú)', p1P1: ' (1P)', p2P2: ' (2P)',
+      cpuSuffix: ' (CPU {d})', rivalAll: 'Rival más rápido', verdict: '¡Punto para {name}!', point: '¡PUNTO!', foul: 'Anticipación', noResp: 'Sin respuesta' },
+    fr: { dEasy: 'Facile', dNormal: 'Normal', dMaster: 'Maître', p1You: ' (Vous)', p1P1: ' (1P)', p2P2: ' (2P)',
+      cpuSuffix: ' (CPU {d})', rivalAll: 'Rival le plus rapide', verdict: 'Point pour {name} !', point: 'POINT !', foul: 'Dégainé trop tôt', noResp: 'Sans réaction' },
+    de: { dEasy: 'Leicht', dNormal: 'Mittel', dMaster: 'Meister', p1You: ' (Du)', p1P1: ' (1P)', p2P2: ' (2P)',
+      cpuSuffix: ' (CPU {d})', rivalAll: 'Schnellster Rivale', verdict: 'Punkt für {name}!', point: 'PUNKT!', foul: 'Zu früh gezogen', noResp: 'Keine Reaktion' },
+    pt: { dEasy: 'Fácil', dNormal: 'Médio', dMaster: 'Mestre', p1You: ' (Você)', p1P1: ' (1P)', p2P2: ' (2P)',
+      cpuSuffix: ' (CPU {d})', rivalAll: 'Rival mais rápido', verdict: 'Ponto de {name}!', point: 'PONTO!', foul: 'Antecipação', noResp: 'Sem reação' },
+    it: { dEasy: 'Facile', dNormal: 'Medio', dMaster: 'Maestro', p1You: ' (Tu)', p1P1: ' (1P)', p2P2: ' (2P)',
+      cpuSuffix: ' (CPU {d})', rivalAll: 'Rivale più veloce', verdict: 'Punto di {name}!', point: 'PUNTO!', foul: 'Anticipo', noResp: 'Nessuna reazione' },
+    th: { dEasy: 'ง่าย', dNormal: 'กลาง', dMaster: 'เซียน', p1You: ' (คุณ)', p1P1: ' (1P)', p2P2: ' (2P)',
+      cpuSuffix: ' (CPU {d})', rivalAll: 'คู่แข่งที่เร็วที่สุด', verdict: '{name} ได้หนึ่งแต้ม!', point: 'หนึ่งแต้ม!', foul: 'ชักก่อนสัญญาณ', noResp: 'ไม่ตอบ' },
+    vi: { dEasy: 'Dễ', dNormal: 'Thường', dMaster: 'Cao thủ', p1You: ' (Bạn)', p1P1: ' (1P)', p2P2: ' (2P)',
+      cpuSuffix: ' (CPU {d})', rivalAll: 'Đối thủ nhanh nhất', verdict: '{name} thắng một hiệp!', point: 'MỘT ĐIỂM!', foul: 'Rút sớm', noResp: 'Không phản hồi' }
+  };
+  for (const [lang, ov] of Object.entries(ROLE_2026_12)) Object.assign(I18N[lang], ov);
+
   // Updated rules and accessibility text in all supported locales.
   const policyText = {
-    ja:['見合い中はBGM・効果音が止まります。1.5〜15秒後の合図で抜刀してください。','無料：CPU初級・1台2人戦・オンライン2人戦。PRO：CPU中級・達人、3〜8人戦・トーナメント・フレンド部屋。','CPU戦（初級のみ）','CPU中級・達人','初級無料・中級／達人はPRO · 3本先取','PROを購入','購入を復元','PRO購入済み','CPU中級・達人にはPROが必要です。','WebではCPU初級のみ。PRO購入・復元はiOSアプリで。','購入状況を確認できませんでした。'],
-    en:['BGM and effects are silent during the 1.5–15 s stand-off. Draw at the cue.','Free: CPU easy, local and online 2P. PRO: CPU normal/master, 3–8 players, tournaments and friend rooms.','CPU duels (easy only)','CPU normal / master','Easy free · normal/master PRO · first to 3','Buy PRO','Restore purchases','PRO owned','PRO required for normal/master CPU.','Web: CPU easy only. Buy or restore PRO in the iOS app.','Could not verify purchase.'],
-    'zh-Hans':['对峙时背景音乐和音效停止。1.5–15秒后听到信号拔刀。','免费：CPU初级、本地及在线双人。PRO：CPU中级/大师、3–8人、锦标赛及好友房。','CPU对战（仅初级）','CPU中级/大师','初级免费 · 中级/大师PRO · 三局先胜','购买PRO','恢复购买','已拥有PRO','CPU中级/大师需要PRO。','网页版仅初级；请在iOS应用购买或恢复。','无法确认购买。'],
-    'zh-Hant':['對峙時背景音樂和音效停止。1.5–15秒後聽到信號拔刀。','免費：CPU初級、本機及線上雙人。PRO：CPU中級/達人、3–8人、錦標賽及好友房。','CPU對戰（僅初級）','CPU中級/達人','初級免費 · 中級/達人PRO · 三本先取','購買PRO','回復購買','已擁有PRO','CPU中級/達人需要PRO。','網頁版僅初級；請在iOS應用程式購買或回復。','無法確認購買。'],
-    ko:['대치 중 1.5–15초 동안 음악과 효과음이 멈춥니다. 신호에 발도하세요.','무료: CPU 초급, 로컬/온라인 2인. PRO: CPU 중급/달인, 3–8인, 토너먼트, 친구 방.','CPU 대전(초급만)','CPU 중급/달인','초급 무료 · 중급/달인 PRO · 3선승','PRO 구매','구매 복원','PRO 보유','CPU 중급/달인은 PRO 필요.','웹은 초급만. iOS 앱에서 구매/복원하세요.','구매 확인 실패.'],
-    es:['Durante la espera de 1,5–15 s no hay música ni efectos. Desenvaina al aviso.','Gratis: CPU fácil, 2 jugadores local/en línea. PRO: CPU normal/maestro, 3–8 jugadores, torneos y salas de amigos.','CPU (solo fácil)','CPU normal/maestro','Fácil gratis · normal/maestro PRO · primero a 3','Comprar PRO','Restaurar compras','PRO adquirido','PRO necesario para CPU normal/maestro.','Web: solo fácil. Compra o restaura en iOS.','No se pudo verificar la compra.'],
-    fr:['Pendant les 1,5–15 s de face-à-face, musique et effets sont coupés. Dégainez au signal.','Gratuit : CPU facile, duel local/en ligne. PRO : CPU normal/maître, 3–8 joueurs, tournois et salons amis.','CPU (facile seulement)','CPU normal/maître','Facile gratuit · normal/maître PRO · 3 points','Acheter PRO','Restaurer les achats','PRO acquis','PRO requis pour CPU normal/maître.','Web : facile seulement. Achat/restauration sur iOS.','Achat non vérifié.'],
-    de:['Während der 1,5–15 s Wartezeit sind Musik und Effekte stumm. Beim Signal ziehen.','Gratis: CPU leicht, lokale/Online-Duelle zu zweit. PRO: CPU mittel/Meister, 3–8 Spieler, Turniere und Freundesräume.','CPU (nur leicht)','CPU mittel/Meister','Leicht gratis · mittel/Meister PRO · 3 Punkte','PRO kaufen','Käufe wiederherstellen','PRO vorhanden','PRO für CPU mittel/Meister nötig.','Web: nur leicht. Kauf/Wiederherstellung in iOS.','Kauf nicht verifiziert.'],
-    pt:['Durante a espera de 1,5–15 s, música e efeitos ficam mudos. Saque ao sinal.','Grátis: CPU fácil, duelo local/online. PRO: CPU médio/mestre, 3–8 jogadores, torneios e salas de amigos.','CPU (só fácil)','CPU médio/mestre','Fácil grátis · médio/mestre PRO · 3 pontos','Comprar PRO','Restaurar compras','PRO adquirido','PRO necessário para CPU médio/mestre.','Web: só fácil. Compre/restaure no iOS.','Compra não verificada.'],
-    it:['Durante l’attesa di 1,5–15 s musica ed effetti sono silenziosi. Sfodera al segnale.','Gratis: CPU facile, duello locale/online. PRO: CPU medio/maestro, 3–8 giocatori, tornei e stanze amici.','CPU (solo facile)','CPU medio/maestro','Facile gratis · medio/maestro PRO · 3 punti','Acquista PRO','Ripristina acquisti','PRO acquistato','PRO richiesto per CPU medio/maestro.','Web: solo facile. Acquista/ripristina su iOS.','Acquisto non verificato.'],
-    th:['ช่วงตั้งท่า 1.5–15 วินาที เพลงและเสียงจะหยุด ชักดาบเมื่อมีสัญญาณ','ฟรี: CPU ง่าย และสองคนในเครื่อง/ออนไลน์ PRO: CPU กลาง/เซียน, 3–8 คน, ทัวร์นาเมนต์และห้องเพื่อน','CPU (ง่ายเท่านั้น)','CPU กลาง/เซียน','ง่ายฟรี · กลาง/เซียน PRO · ชนะ 3 ครั้ง','ซื้อ PRO','กู้คืนการซื้อ','มี PRO แล้ว','CPU กลาง/เซียนต้องใช้ PRO','เว็บเล่นได้เฉพาะง่าย ซื้อ/กู้คืนใน iOS','ตรวจสอบการซื้อไม่ได้'],
-    vi:['Nhạc và hiệu ứng tắt khi thủ thế 1,5–15 giây. Rút kiếm khi có tín hiệu.','Miễn phí: CPU dễ, đấu đôi tại chỗ/trực tuyến. PRO: CPU thường/cao thủ, 3–8 người, giải đấu và phòng bạn bè.','CPU (chỉ mức dễ)','CPU thường/cao thủ','Dễ miễn phí · thường/cao thủ PRO · thắng 3','Mua PRO','Khôi phục mua hàng','Đã có PRO','CPU thường/cao thủ cần PRO.','Web chỉ mức dễ. Mua/khôi phục trên iOS.','Không xác minh được giao dịch.']
+    ja:['見合い中はBGM・効果音が止まります。1.5〜15秒後の合図で抜刀してください。','無料：CPU初級・1台2人戦・オンライン2人戦。PRO：CPU中級・達人、2〜4人戦・トーナメント・フレンド部屋。','CPU戦（初級のみ）','CPU中級・達人','初級無料・中級／達人はPRO · 3本先取','PROを購入','購入を復元','PRO購入済み','CPU中級・達人にはPROが必要です。','WebではCPU初級のみ。PRO購入・復元はiOSアプリで。','購入状況を確認できませんでした。'],
+    en:['BGM and effects are silent during the 1.5–15 s stand-off. Draw at the cue.','Free: CPU easy, local and online 2P. PRO: CPU normal/master, 2–4 players, tournaments and friend rooms.','CPU duels (easy only)','CPU normal / master','Easy free · normal/master PRO · first to 3','Buy PRO','Restore purchases','PRO owned','PRO required for normal/master CPU.','Web: CPU easy only. Buy or restore PRO in the iOS app.','Could not verify purchase.'],
+    'zh-Hans':['对峙时背景音乐和音效停止。1.5–15秒后听到信号拔刀。','免费：CPU初级、本地及在线双人。PRO：CPU中级/大师、2–4人、锦标赛及好友房。','CPU对战（仅初级）','CPU中级/大师','初级免费 · 中级/大师PRO · 三局先胜','购买PRO','恢复购买','已拥有PRO','CPU中级/大师需要PRO。','网页版仅初级；请在iOS应用购买或恢复。','无法确认购买。'],
+    'zh-Hant':['對峙時背景音樂和音效停止。1.5–15秒後聽到信號拔刀。','免費：CPU初級、本機及線上雙人。PRO：CPU中級/達人、2–4人、錦標賽及好友房。','CPU對戰（僅初級）','CPU中級/達人','初級免費 · 中級/達人PRO · 三本先取','購買PRO','回復購買','已擁有PRO','CPU中級/達人需要PRO。','網頁版僅初級；請在iOS應用程式購買或回復。','無法確認購買。'],
+    ko:['대치 중 1.5–15초 동안 음악과 효과음이 멈춥니다. 신호에 발도하세요.','무료: CPU 초급, 로컬/온라인 2인. PRO: CPU 중급/달인, 2–4인, 토너먼트, 친구 방.','CPU 대전(초급만)','CPU 중급/달인','초급 무료 · 중급/달인 PRO · 3선승','PRO 구매','구매 복원','PRO 보유','CPU 중급/달인은 PRO 필요.','웹은 초급만. iOS 앱에서 구매/복원하세요.','구매 확인 실패.'],
+    es:['Durante la espera de 1,5–15 s no hay música ni efectos. Desenvaina al aviso.','Gratis: CPU fácil, 2 jugadores local/en línea. PRO: CPU normal/maestro, 2–4 jugadores, torneos y salas de amigos.','CPU (solo fácil)','CPU normal/maestro','Fácil gratis · normal/maestro PRO · primero a 3','Comprar PRO','Restaurar compras','PRO adquirido','PRO necesario para CPU normal/maestro.','Web: solo fácil. Compra o restaura en iOS.','No se pudo verificar la compra.'],
+    fr:['Pendant les 1,5–15 s de face-à-face, musique et effets sont coupés. Dégainez au signal.','Gratuit : CPU facile, duel local/en ligne. PRO : CPU normal/maître, 2–4 joueurs, tournois et salons amis.','CPU (facile seulement)','CPU normal/maître','Facile gratuit · normal/maître PRO · 3 points','Acheter PRO','Restaurer les achats','PRO acquis','PRO requis pour CPU normal/maître.','Web : facile seulement. Achat/restauration sur iOS.','Achat non vérifié.'],
+    de:['Während der 1,5–15 s Wartezeit sind Musik und Effekte stumm. Beim Signal ziehen.','Gratis: CPU leicht, lokale/Online-Duelle zu zweit. PRO: CPU mittel/Meister, 2–4 Spieler, Turniere und Freundesräume.','CPU (nur leicht)','CPU mittel/Meister','Leicht gratis · mittel/Meister PRO · 3 Punkte','PRO kaufen','Käufe wiederherstellen','PRO vorhanden','PRO für CPU mittel/Meister nötig.','Web: nur leicht. Kauf/Wiederherstellung in iOS.','Kauf nicht verifiziert.'],
+    pt:['Durante a espera de 1,5–15 s, música e efeitos ficam mudos. Saque ao sinal.','Grátis: CPU fácil, duelo local/online. PRO: CPU médio/mestre, 2–4 jogadores, torneios e salas de amigos.','CPU (só fácil)','CPU médio/mestre','Fácil grátis · médio/mestre PRO · 3 pontos','Comprar PRO','Restaurar compras','PRO adquirido','PRO necessário para CPU médio/mestre.','Web: só fácil. Compre/restaure no iOS.','Compra não verificada.'],
+    it:['Durante l’attesa di 1,5–15 s musica ed effetti sono silenziosi. Sfodera al segnale.','Gratis: CPU facile, duello locale/online. PRO: CPU medio/maestro, 2–4 giocatori, tornei e stanze amici.','CPU (solo facile)','CPU medio/maestro','Facile gratis · medio/maestro PRO · 3 punti','Acquista PRO','Ripristina acquisti','PRO acquistato','PRO richiesto per CPU medio/maestro.','Web: solo facile. Acquista/ripristina su iOS.','Acquisto non verificato.'],
+    th:['ช่วงตั้งท่า 1.5–15 วินาที เพลงและเสียงจะหยุด ชักดาบเมื่อมีสัญญาณ','ฟรี: CPU ง่าย และสองคนในเครื่อง/ออนไลน์ PRO: CPU กลาง/เซียน, 2–4 คน, ทัวร์นาเมนต์และห้องเพื่อน','CPU (ง่ายเท่านั้น)','CPU กลาง/เซียน','ง่ายฟรี · กลาง/เซียน PRO · ชนะ 3 ครั้ง','ซื้อ PRO','กู้คืนการซื้อ','มี PRO แล้ว','CPU กลาง/เซียนต้องใช้ PRO','เว็บเล่นได้เฉพาะง่าย ซื้อ/กู้คืนใน iOS','ตรวจสอบการซื้อไม่ได้'],
+    vi:['Nhạc và hiệu ứng tắt khi thủ thế 1,5–15 giây. Rút kiếm khi có tín hiệu.','Miễn phí: CPU dễ, đấu đôi tại chỗ/trực tuyến. PRO: CPU thường/cao thủ, 2–4 người, giải đấu và phòng bạn bè.','CPU (chỉ mức dễ)','CPU thường/cao thủ','Dễ miễn phí · thường/cao thủ PRO · thắng 3','Mua PRO','Khôi phục mua hàng','Đã có PRO','CPU thường/cao thủ cần PRO.','Web chỉ mức dễ. Mua/khôi phục trên iOS.','Không xác minh được giao dịch.']
   };
   for(const [lang, v] of Object.entries(policyText)){
     const d=I18N[lang];
@@ -1947,7 +2268,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     if (!body) return;
     const D = {
       ja: [
-        ['取得する情報', '本試作は、氏名・メールアドレス・電話番号・連絡先などの個人情報を一切取得しません。アカウント登録もありません。'],
+        ['取得する情報', '本アプリは、氏名・メールアドレス・電話番号・連絡先などの個人情報を一切取得しません。アカウント登録もありません。'],
         ['端末内の保存', '設定（効果音・BGM・バイブ・文字サイズ・言語・オープニング・キャラクター・衣装色・任意のユーザー名）および戦績を、お使いの端末のブラウザ内（localStorage）に保存します。外部への送信は行いません。'],
         ['通信対戦について', 'QRコード招待対戦では、試合の進行に必要なルームID・キャラクター名（任意）・反応タイム・勝敗のみを対戦用サーバー（Supabase Realtime）へ送信します。氏名・メール・電話番号・連絡先・位置情報は送信しません。CPU戦・1台2人戦・4人一斉早抜きは通信せず、端末内だけで動作します。'],
         ['解析・広告', 'アクセス解析SDK・広告SDK・トラッキングは使用していません。'],
@@ -1957,7 +2278,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
         ['提供者・制定日', 'IAI!!（居合早抜きバトル）— Sign Link（Tomoaki）／制定日：2026年11月30日']
       ],
       en: [
-        ['Information we collect', 'This prototype collects no personal information — no name, email, phone number, contacts, or account registration.'],
+        ['Information we collect', 'This app collects no personal information — no name, email, phone number, contacts, or account registration.'],
         ['Storage on your device', 'Your settings (sound, BGM, vibration, text size, language, opening, character, outfit color and optional username) and match records are stored in this browser via localStorage. Nothing is sent anywhere.'],
         ['Online play', 'QR-invite duels send only the room ID, character name (optional), reaction times and the result needed to run the match, through a match server (Supabase Realtime). Real name, email, phone number, contacts and location are never sent. CPU, one-device 2P and 4-player rush modes run entirely on the device with no networking.'],
         ['Analytics and ads', 'No analytics SDKs, ad SDKs, or tracking are used.'],
@@ -2208,8 +2529,53 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     p1Rt: null, p2Rt: null,
     p1Times: [], p2Times: [], roundLogs: [],
     targets: { r1: 0, r2: 0, r3: 0 },
-    lastRival: null, last: null, onlineName: null, winnerName: null, profile:null, celebrating:false, resultRecorded:false
+    lastRival: null, last: null, onlineName: null, winnerName: null, profile:null, celebrating:false, resultRecorded:false,
+    line: null, parts: []
   };
+
+  /* 一斉早抜きの編成（人間1〜2人＋CPU0〜3人＝合計2〜4人）。PRO限定。 */
+  const Lineup = { humans: 1, cpus: 3, diff: 'easy' };
+  let multiGraceTimer = null;
+
+  function normalizeLine(line) {
+    line = line || {};
+    const humans = line.humans === 2 ? 2 : 1;
+    const minC = humans === 1 ? 1 : 0;
+    const maxC = humans === 1 ? 3 : 2;
+    let cpus = Number(line.cpus);
+    if (!Number.isFinite(cpus)) cpus = maxC;
+    cpus = Math.max(minC, Math.min(maxC, Math.round(cpus)));
+    let diff = ['easy', 'normal', 'master'].includes(line.diff) ? line.diff : 'easy';
+    if (!cpuAllowed(diff)) diff = 'easy';
+    return { humans, cpus, diff };
+  }
+
+  function buildParts(line) {
+    const pool = names().rivals;
+    const parts = [{ id: 'p1', kind: 'human', slot: 1, icon: '🔵', armor: 'blue', name: p1Name(), score: 0, rt: null }];
+    let ri = 0;
+    if (line.humans === 2) {
+      parts.push({ id: 'p2', kind: 'human', slot: 2, icon: '🔴', armor: 'red', name: pool[ri++], score: 0, rt: null });
+    }
+    // CPUは名前の色（紅→翠→金）と鎧の色・アイコンを揃える
+    const armor = ['red', 'green', 'gold'], icons = ['🔴', '🟢', '🟡'];
+    for (let i = 0; i < line.cpus; i++) {
+      const idx = Math.min(ri, 2);
+      parts.push({ id: 'c' + i, kind: 'cpu', icon: icons[idx], armor: armor[idx],
+        name: pool[idx] || pool[0], diff: line.diff, score: 0, rt: null, target: null });
+      ri++;
+    }
+    return parts;
+  }
+
+  function clearMultiGrace() {
+    if (multiGraceTimer) { clearTimeout(multiGraceTimer); multiGraceTimer = null; }
+  }
+  function startMultiGrace() {
+    if (multiGraceTimer) return;
+    multiGraceTimer = setTimeout(() => { multiGraceTimer = null; resolvePro(); }, 1600);
+  }
+
 
   function names() { return nz(); }
   function p1Name() { return G.profile ? profileName(G.profile) : names().p1; }
@@ -2224,18 +2590,22 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
   function p2Name() {
     if(G.mode==="cpu" && G.cpuProfile)return profileName(G.cpuProfile);
     if ((G.mode === 'online' || G.mode === 'qr') && G.onlineName) return G.onlineName;
-    if (G.mode === 'pro4p') return t('rivalAll');
+    if (G.mode === 'pro4p') return (G.line && G.line.humans === 2) ? names().p2 : t('rivalAll');
     return names().p2;
   }
 
   function updateBattleLabels() {
-    const youSuffix = (G.mode === '2p' ? t('p1P1') : t('p1You')).trim();
+    const twoHumans = G.mode === 'pro4p' && G.line && G.line.humans === 2;
+    const youSuffix = (G.mode === '2p' || twoHumans ? t('p1P1') : t('p1You')).trim();
     $('p1Label').innerHTML = '<span class="hud-main">🔵 ' + safeHtml(p1Name()) + '</span>' + (youSuffix ? '<span class="hud-sub">' + safeHtml(youSuffix) + '</span>' : '');
     let p2Main = '', p2Sub = '';
     if (G.mode === '2p') { p2Main = '🔴 ' + names().p2; p2Sub = t('p2P2').trim(); }
     else if (G.mode === 'online') { p2Main = '🌐 ' + (G.onlineName || names().rivals[0]); }
     else if (G.mode === 'qr') { p2Main = '🔴 ' + (G.onlineName || (S.lang === 'en' ? 'Guest' : 'ゲスト')); }
-    else if (G.mode === 'pro4p') { p2Main = '🔴 ' + t('rivalAll'); }
+    else if (G.mode === 'pro4p') {
+      if (G.line && G.line.humans === 2) { p2Main = '🔴 ' + names().p2; p2Sub = t('p2P2').trim(); }
+      else { p2Main = '🔴 ' + t('rivalAll'); }
+    }
     else { p2Main = '🔴 ' + p2Name(); p2Sub = t('cpuSuffix', { d: t('d' + G.diff.charAt(0).toUpperCase() + G.diff.slice(1)) }).trim(); }
     $('p2Label').innerHTML = '<span class="hud-main">' + safeHtml(p2Main) + '</span>' + (p2Sub ? '<span class="hud-sub">' + safeHtml(p2Sub) + '</span>' : '');
     $('roundLabel').textContent = t('roundN', { n: G.round });
@@ -2256,24 +2626,36 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     $('roundLabel').textContent = t('roundN', { n: G.round });
   }
 
+  /* ---- 一斉早抜きの参加者（人間1〜2人＋CPU0〜3人） ---- */
+  const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+  function partRoleText(p) {
+    if (p.kind === 'cpu') return t('cpuSuffix', { d: t('d' + cap(p.diff)) });
+    if (p.slot === 1) return (G.line && G.line.humans === 2) ? t('p1P1') : t('p1You');
+    return t('p2P2');
+  }
+  // チップは幅が狭いので括弧を外した短い役割（CPU 初級 / あなた / 1P / 2P）
+  function partRoleShort(p) {
+    if (p.kind === 'cpu') return 'CPU ' + t('d' + cap(p.diff));
+    if (p.slot === 1) return (G.line && G.line.humans === 2) ? '1P' : t('you');
+    return '2P';
+  }
   function renderRoster() {
     const box = $('proRoster');
     if (!box) return;
-    if (G.mode !== 'pro4p') { box.classList.remove('show'); box.innerHTML = ''; return; }
+    if (G.mode !== 'pro4p' || !G.parts.length) { box.classList.remove('show'); box.innerHTML = ''; return; }
     box.classList.add('show');
-    const nm = [p1Name(), names().rivals[0], names().rivals[1], names().rivals[2]];
-    const icons = ['🔵', '🔴', '🟢', '🟡'];
+    const decided = (G.phase === 'resolved' || G.phase === 'finished');
     const L = G.last;
-    box.innerHTML = nm.map((n, i) => {
-      let timeTxt = t('waiting').replace('…', '');
-      let win = false;
-      if (L && L.proTimes) {
-        const v = L.proTimes[i];
-        timeTxt = i === 0 ? fmtTime(v) : (validReaction(v) ? fmtTime(v) : '—');
-        win = (L.proWinner === i);
-      }
-      return '<div class="roster-pill' + (win ? ' win' : '') + '"><div class="roster-name">' + icons[i] + ' ' + safeHtml(n) + (win ? ' 🥇' : '') + '</div>' +
-        '<div class="roster-time">' + timeTxt + '</div></div>';
+    box.innerHTML = G.parts.map((p, i) => {
+      let timeTxt = '—';
+      if (p.rt !== null && p.rt !== undefined) timeTxt = fmtTime(p.rt);
+      else if (decided) timeTxt = t('noResp');
+      const win = !!(L && L.mrow && L.mrow[i] && L.mrow[i].win && decided);
+      return '<div class="roster-pill' + (win ? ' win' : '') + '">' +
+        '<div class="roster-name">' + p.icon + ' ' + safeHtml(p.name) +
+          '<span class="roster-score">' + safeHtml(t('rosterScore', { n: p.score })) + '</span></div>' +
+        '<div class="roster-role">' + safeHtml(partRoleShort(p)) + '</div>' +
+        '<div class="roster-time">' + safeHtml(timeTxt) + '</div></div>';
     }).join('');
   }
 
@@ -2288,6 +2670,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
   function renderSpeedBoard() {
     const L = G.last;
     if (!L) return;
+    if (G.mode === 'pro4p' && L.mrow) { renderMultiSpeedBoard(L); return; }
     const winner = L.winner;
     $('roundVerdict').textContent = L.foul
       ? t('verdictFoul', { name: winner === 'p1' ? p1Name() : (L.rivalName || p2Name()) })
@@ -2303,10 +2686,29 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     $('verdictSub').textContent = roundComment(L);
   }
 
+  function renderMultiSpeedBoard(L) {
+    $('speedBoard').classList.add('multi');
+    $('roundVerdict').textContent = L.winnerName ? t('verdict', { name: L.winnerName })
+      : (L.allFoul ? t('roundAllFoul') : t('roundNoScore'));
+    $('verdictSub').textContent = roundComment(L);
+    $('speedMulti').innerHTML = (L.mrow || []).map(r => {
+      const val = r.rt === 'FOUL' ? t('foul') : (validReaction(r.rt) ? fmtTime(r.rt) : t('noResp'));
+      return '<div class="speed-multi-row' + (r.win ? ' win' : '') + '">' +
+        '<span class="sm-name">' + r.icon + ' ' + safeHtml(r.name) + '</span>' +
+        '<span class="sm-role">' + safeHtml(r.role) + '</span>' +
+        '<span class="sm-time">' + safeHtml(val) + '</span></div>';
+    }).join('');
+  }
+
   function renderSignalResult() {
     const L = G.last;
     const st = $('signalText');
     if (!L) return;
+    if (G.mode === 'pro4p') {
+      st.className = 'signal-text ' + (L.winnerName ? 'point' : 'foul');
+      st.textContent = L.winnerName ? t('point') : (L.allFoul ? t('roundAllFoul') : t('roundNoScore'));
+      return;
+    }
     st.className = 'signal-text ' + (L.foul ? 'foul' : 'point');
     if (L.foul) st.textContent = (L.foulBy === 'p1' ? t('foulP1') : t('foulP2'));
     else st.textContent = t('point');
@@ -2328,14 +2730,21 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
   }
 
   function startMatch(mode, opts) {
+    opts = opts || {};
     if (openingTimer) { /* noop */ }
+    if (mode === 'pro4p') {
+      if (!proEntitled) { openModal('proModal'); return; }
+      G.line = normalizeLine(opts.line || Lineup);
+    }
     if ((mode === 'cpu' && !cpuAllowed(G.diff)) || (mode === 'pro4p' && !proEntitled)) { openModal('proModal'); return; }
     chooseMatchScene();
     Voice1.preload();
     G.mode = mode;
     G.profile = equippedProfile(); G.cpuProfile=mode==="cpu"?chooseCpuProfile():null; G.celebrating=false; G.resultRecorded=false; clearVictoryFx();
+    clearMultiGrace();
+    G.parts = mode === 'pro4p' ? buildParts(G.line) : [];
     renderPlayerSprite();
-    if (opts && opts.onlineName !== undefined) G.onlineName = opts.onlineName;
+    if (opts.onlineName !== undefined) G.onlineName = opts.onlineName;
     if (mode !== 'online' && mode !== 'qr') G.onlineName = null;
     G.p1 = 0; G.p2 = 0; G.round = 1;
     // A match's history is only this match: never carry rounds from a previous opponent.
@@ -2347,10 +2756,13 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     $('victoryOverlay').classList.remove('show');
     $('battleScreen').classList.remove('prematch');
     $('proRoster').classList.toggle('show', mode === 'pro4p');
+    $('speedBoard').classList.toggle('multi', mode === 'pro4p');
+    $('speedMulti').innerHTML = '';
     $('vicRetryBtn').style.display = mode === 'qr' ? 'none' : '';
     const is2p = mode === '2p';
-    $('singleSlashBtn').style.display = is2p ? 'none' : 'flex';
-    $('dualControls').classList.toggle('show', is2p);
+    const twoHumans = mode === 'pro4p' && G.line.humans === 2;
+    $('singleSlashBtn').style.display = (is2p || twoHumans) ? 'none' : 'flex';
+    $('dualControls').classList.toggle('show', is2p || twoHumans);
     $('p1SlashBtn').innerHTML = '<span>🔵 ' + safeHtml(p1Name()) + ' ⚔</span><span class="slash-sub">P1</span>';
     $('p2SlashBtn').innerHTML = '<span>🔴 ' + names().p2 + ' 斬！</span><span class="slash-sub">P2</span>';
     updateBattleLabels(); renderDots(); renderRoster();
@@ -2411,7 +2823,13 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     const chip = $('rtChip'); if (chip) chip.classList.remove('show');
     setWaitingSignal();
     renderDots();
-    if (G.mode === 'pro4p') { G.last = null; renderRoster(); }
+    if (G.mode === 'pro4p') {
+      clearMultiGrace();
+      G.parts.forEach(p => { p.rt = null; p.target = null; });
+      G.last = null;
+      $('speedMulti').innerHTML = '';
+      renderRoster();
+    }
     if (G.mode === 'qr') { qrPlanRound(); return; }
     const delay = 1500 + Math.random() * 13500; // 1.5〜15秒（ランダム）
     T.set(cue, delay);
@@ -2434,7 +2852,8 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     Vib.cue();
 
     if (G.mode === 'qr') return; // 合図と判定はQR側（同期タイマー）が回す
-    const [mn, mx] = CPU_RANGE[G.diff] || CPU_RANGE.normal;
+    const cpuDiff = G.mode === 'pro4p' ? (G.line && G.line.diff) : G.diff;
+    const [mn, mx] = CPU_RANGE[cpuDiff] || CPU_RANGE.easy;
     if (G.mode === 'cpu' || G.mode === 'online') {
       const ms = G.mode === 'online' ? rnd(210, 330) : rnd(mn, mx);
       G.targets.r1 = ms;
@@ -2442,22 +2861,31 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
         if (G.phase === 'ready') { G.p2Rt = ms; resolveRound('p2'); }
       }, ms);
     } else if (G.mode === 'pro4p') {
-      const r1 = rnd(mn, mx), r2 = rnd(mn+30, mx+50), r3 = rnd(mn+65, mx+95);
-      G.targets = { r1: r1, r2: r2, r3: r3 };
-      const all = [r1, r2, r3];
-      const fastest = Math.min(r1, r2, r3);
-      T.set(() => {
-        if (G.phase === 'ready') {
-          G.p2Rt = fastest;
-          G.lastRival = all.indexOf(fastest) + 1;
-          resolveRound('p2');
-        }
-      }, fastest);
+      // 各CPUの抜刀時刻を先に決め、その時刻に「反応した」ものとして記録する。
+      G.parts.filter(p => p.kind === 'cpu').forEach((p, i) => {
+        const at = rnd(mn + i * 25, mx + i * 45);
+        p.target = at;
+        T.set(() => {
+          if ((G.phase === 'ready' || G.phase === 'grace') && p.rt === null) {
+            p.rt = p.target;
+            renderRoster();
+            proTick();
+          }
+        }, at);
+      });
+      // 合図前にお手付きした人がいて、まだ抜刀していない人が残っている場合、
+      // 合図から1.6秒でその人の記録を打ち切る（CPUがいない編成でも止まらない）
+      const hs = G.parts.filter(p => p.kind === 'human');
+      if (hs.some(h => h.rt !== null) && !hs.every(h => h.rt !== null)) {
+        G.phase = 'grace';
+        startMultiGrace();
+      }
     }
   }
 
   function handleSlash(who) {
     if ($('victoryDance').classList.contains('show') || $('victoryOverlay').classList.contains('show')) return;
+    if (G.mode === 'pro4p') { handleProSlash(who); return; }
     if (G.phase === 'waiting') { foulSlash(who); return; }
     if ((G.phase === 'resolved' || G.phase === 'finished') && who === 'p1' && G.mode !== '2p' && G.mode !== 'qr' && G.p1Rt === null && G.last && !G.last.foul && G.signalAt > 0) {
       const rt = Math.max(1, Math.round(performance.now() - G.signalAt));
@@ -2532,6 +2960,167 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     st.textContent = who === 'p1' ? t('foulP1') : t('foulP2');
     if (G.mode === 'qr') { qrLocalFoul(who); return; }
     resolveRound(who === 'p1' ? 'p2' : 'p1', { foul: true, foulBy: who });
+  }
+
+  /* ---- 一斉早抜き：自由編成の判定 ---- */
+  function humanButtonId(part) {
+    if (!part) return null;
+    if (part.slot === 2) return 'p2SlashBtn';
+    return (G.line && G.line.humans === 2) ? 'p1SlashBtn' : 'singleSlashBtn';
+  }
+
+  // 人間が全員抜刀（またはお手付き）したら決着。人間2人のときは、先に抜刀した人から1.6秒だけ
+  // もう1人の記録を待つ（2人対戦と同じ手応え）。人間1人なら相手（CPU）の結果で即決着。
+  function proTick() {
+    if (G.mode !== 'pro4p' || (G.phase !== 'ready' && G.phase !== 'grace')) return;
+    const humans = G.parts.filter(p => p.kind === 'human');
+    if (humans.every(h => h.rt !== null)) { resolvePro(); return; }
+    if (G.line && G.line.humans === 1) { resolvePro(); return; }
+    if (G.phase === 'ready') G.phase = 'grace';
+    startMultiGrace();
+  }
+
+  function proFoul(part) {
+    if (!part || part.rt !== null) return;
+    part.rt = 'FOUL';
+    Audio1.foul(); Vib.foul();
+    const st = $('signalText');
+    st.className = 'signal-text foul';
+    st.textContent = t('foulNamed', { name: part.name });
+    const bid = humanButtonId(part);
+    if (bid) $(bid).classList.add('locked-out');
+    renderRoster();
+    // 合図前のお手付きは「その人が失格」。CPUがいれば合図後の抜刀で決着するので、
+    // ここでは止めない（CPUがいない2人対戦で両者がお手付きしたときだけ決着）。
+    const humans = G.parts.filter(p => p.kind === 'human');
+    const hasCpu = G.parts.some(p => p.kind === 'cpu');
+    if (!hasCpu && humans.every(h => h.rt !== null)) {
+      if (G.phase === 'waiting') G.phase = 'grace';
+      resolvePro();
+    }
+  }
+
+  function handleProSlash(who) {
+    const part = who === 'p2' ? G.parts.find(p => p.kind === 'human' && p.slot === 2) : G.parts[0];
+    if (!part) return;
+    if (G.phase === 'waiting') { proFoul(part); return; }
+    if (G.phase === 'resolved' || G.phase === 'finished') {
+      // 人間1人のときは、CPUに負けた後でもタップして自分のタイムを残せる
+      if (who === 'p1' && G.line && G.line.humans === 1 && G.parts[0].rt === null && G.last && !G.last.allFoul && G.signalAt > 0) {
+        const rt = Math.max(1, Math.round(performance.now() - G.signalAt));
+        G.parts[0].rt = rt;
+        G.p1Times.push(rt);
+        if (G.last.mrow && G.last.mrow[0]) G.last.mrow[0].rt = rt;
+        Audio1.tap(); Vib.tap();
+        $('singleSlashBtn').classList.add('locked-out');
+        renderRoster(); renderSpeedBoard();
+        if ($('victoryOverlay').classList.contains('show')) $('vicStats').innerHTML = renderVicStatsHtml();
+      }
+      return;
+    }
+    if (G.phase !== 'ready' && G.phase !== 'grace') return;
+    if (part.rt !== null) return;
+    const rt = Math.max(1, Math.round(performance.now() - G.signalAt));
+    part.rt = rt;
+    Audio1.tap(); Vib.tap();
+    const bid = humanButtonId(part);
+    if (bid) $(bid).classList.add('locked-out');
+    renderRoster();
+    proTick();
+  }
+
+  function resolvePro() {
+    if (G.mode !== 'pro4p' || (G.phase !== 'ready' && G.phase !== 'grace')) return;
+    clearMultiGrace();
+    T.clear();
+    CueClock.clear();
+    Audio1.cancelScheduled();
+    // まだ発火していないCPUも、決めていた抜刀時刻を記録として使う
+    G.parts.forEach(p => { if (p.kind === 'cpu' && p.rt === null && validReaction(p.target)) p.rt = p.target; });
+    const valid = G.parts.filter(p => validReaction(p.rt));
+    const winner = valid.length ? valid.reduce((a, b) => (b.rt < a.rt ? b : a)) : null;
+    const anyFoul = G.parts.some(p => p.rt === 'FOUL');
+    const allFoul = G.parts.every(p => p.rt === 'FOUL');
+
+    G.phase = 'resolved';
+    ['singleSlashBtn', 'p1SlashBtn', 'p2SlashBtn'].forEach(id => $(id).classList.remove('armed'));
+    $('arena').classList.remove('armed');
+    const mrow = G.parts.map(p => ({ id: p.id, name: p.name, role: partRoleText(p).trim(), icon: p.icon,
+      rt: p.rt, score: p.score, win: p === winner }));
+
+    if (!winner) {
+      // 点なし（全員お手付き／誰も抜刀せず）→ この一本はやり直し
+      ['singleSlashBtn', 'p1SlashBtn', 'p2SlashBtn'].forEach(id => $(id).classList.add('locked-out'));
+      const st = $('signalText');
+      st.className = 'signal-text foul';
+      st.textContent = allFoul ? t('roundAllFoul') : t('roundNoScore');
+      Audio1.foul();
+      G.last = { winner: 'p1', p1Rt: G.parts[0].rt, p2Rt: null, foul: anyFoul, foulBy: null, allFoul,
+        rivalName: null, round: G.round, proWinner: -1, proTimes: G.parts.map(p => p.rt), mrow,
+        winnerName: null, winnerArmor: null };
+      G.roundLogs.push(G.last);
+      renderDots(); renderRoster(); renderSpeedBoard();
+      $('speedBoard').classList.add('show');
+      G.round++;
+      T.set(startRound, 2400);
+      return;
+    }
+
+    winner.score++;
+    G.p1 = G.parts[0].score;
+    G.p2 = Math.max.apply(null, [0].concat(G.parts.slice(1).map(p => p.score)));
+    if (validReaction(G.parts[0].rt)) G.p1Times.push(G.parts[0].rt);
+    const isP1 = winner.id === 'p1';
+    const winnerName = winner.name;
+    const rivalName = isP1 ? null : winnerName;
+    G.last = { winner: isP1 ? 'p1' : 'p2', p1Rt: G.parts[0].rt, p2Rt: winner.rt, foul: anyFoul, foulBy: null,
+      rivalName, round: G.round, proWinner: G.parts.indexOf(winner), proTimes: G.parts.map(p => p.rt), mrow,
+      winnerName, winnerArmor: winner.armor || 'red', allFoul: false };
+    G.roundLogs.push(G.last);
+
+    if (!anyFoul) Audio1.slash();
+    const flash = $('slashFlash');
+    flash.style.transition = 'none'; flash.style.opacity = '0.72';
+    setTimeout(() => { flash.style.transition = 'opacity .18s ease'; flash.style.opacity = '0'; }, 70);
+    const impact = $('impact');
+    impact.classList.remove('hit'); void impact.offsetWidth; impact.classList.add('hit');
+    const arena = $('arena');
+    arena.classList.remove('shake'); void arena.offsetWidth; arena.classList.add('shake');
+    setTimeout(() => arena.classList.remove('shake'), 430);
+    IaiDiag.verdict.push({ role: 'local', round: G.round, winner: G.last.winner, p1Rt: G.last.p1Rt, p2Rt: G.last.p2Rt, foul: anyFoul, at: Date.now() });
+
+    if (isP1) {
+      $('samuraiLeft').classList.add('dash-right');
+      $('samuraiRight').classList.add('defeated');
+    } else {
+      $('samuraiRight').classList.add('dash-left');
+      $('samuraiLeft').classList.add('defeated');
+    }
+
+    const keepP1 = G.line && G.line.humans === 1 && !anyFoul && G.parts[0].rt === null;
+    $('singleSlashBtn').classList.toggle('locked-out', !keepP1);
+    $('p1SlashBtn').classList.add('locked-out');
+    $('p2SlashBtn').classList.add('locked-out');
+
+    renderDots(); renderRoster(); renderSpeedBoard(); renderSignalResult();
+    $('speedBoard').classList.add('show');
+    const chipEl = $('rtChip'); if (chipEl) chipEl.classList.remove('show');
+
+    const decided = G.parts.some(p => p.score >= 3);
+    if (decided) {
+      G.phase = 'finished';
+      $('roundLabel').textContent = t('roundN', { n: Math.min(G.round, 5) });
+      if (isP1) $('samuraiLeft').classList.add('victory'); else $('samuraiRight').classList.add('victory');
+      G.winnerName = winnerName;
+      Audio1.win(); Vib.win();
+      $('shobuBanner').textContent = (S.lang === 'en') ? 'MATCH POINT!' : '勝負あり！！';
+      $('shobuBanner').classList.add('show');
+      G.celebrating = true;
+      T.set(() => startVictoryDance(isP1 ? 'p1' : 'p2'), 1100);
+    } else {
+      G.round++;
+      T.set(startRound, 2250);
+    }
   }
 
   function resolveRound(winner, opts) {
@@ -2633,6 +3222,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     return '—';
   }
   function renderVicStatsHtml() {
+    if (G.mode === 'pro4p' && G.parts.length) return renderProVicStats();
     const best = G.p1Times.length ? (Math.min.apply(null, G.p1Times) / 1000).toFixed(3) + t('sec') : '-';
     const avg = G.p1Times.length ? (G.p1Times.reduce((a, b) => a + b, 0) / G.p1Times.length / 1000).toFixed(3) + t('sec') : '-';
     let html = t('vicScore', { a: G.p1, b: G.p2 }) + '<br>' + t('vicTimes', { p1: safeHtml(p1Name()), best: best, avg: avg });
@@ -2653,6 +3243,31 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
           '<span class="rt">' + p1Label + ' ' + safeHtml(t1) + ' vs ' + safeHtml(t2) + ' ' + rName + '</span>' +
           '<span class="rw ' + (isWin ? 'win' : 'lose') + '">' + (isWin ? winTxt : loseTxt) + '</span>' +
         '</div>';
+      }).join('') + '</div>';
+    }
+    return html;
+  }
+
+  function renderProVicStats() {
+    const sorted = G.parts.slice().sort((a, b) => b.score - a.score);
+    let html = '<div class="vic-standings">' + sorted.map((p, i) => {
+      return '<div class="vs-row' + (i === 0 && p.score > 0 ? ' top' : '') + '">' +
+        '<span class="vs-rank">' + (i + 1) + '</span>' +
+        '<span class="vs-name">' + p.icon + ' ' + safeHtml(p.name) + '<small style="opacity:.7"> ' + safeHtml(partRoleText(p).trim()) + '</small></span>' +
+        '<span class="vs-score">' + safeHtml(t('rosterScore', { n: p.score })) + '</span></div>';
+    }).join('') + '</div>';
+    const logs = Array.isArray(G.roundLogs) ? G.roundLogs : [];
+    if (logs.length) {
+      html += '<div class="vic-round-logs">' + logs.map((lg, idx) => {
+        const rn = t('roundN', { n: lg.round || (idx + 1) });
+        const cells = (lg.mrow || []).map(r => {
+          let val;
+          if (r.rt === 'FOUL') val = '<span class="mr foul">' + r.icon + ' ' + safeHtml(r.name) + ' ' + safeHtml(t('foul')) + '</span>';
+          else if (!validReaction(r.rt)) val = '<span class="mr">' + r.icon + ' ' + safeHtml(r.name) + ' ' + safeHtml(t('noResp')) + '</span>';
+          else val = '<span class="mr' + (r.win ? ' win' : '') + '">' + r.icon + ' ' + safeHtml(r.name) + ' ' + safeHtml(fmtTime(r.rt)) + '</span>';
+          return val;
+        }).join('');
+        return '<div class="vic-round-row pro"><span class="rn">' + safeHtml(rn) + '</span><span class="mr-list">' + cells + '</span></div>';
       }).join('') + '</div>';
     }
     return html;
@@ -2703,10 +3318,11 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
   }
   $('vicHomeBtn').addEventListener('click', () => { T.clear(); G.phase = 'idle'; $('victoryOverlay').classList.remove('show'); goTitle(); });
   $('vicRetryBtn').addEventListener('click', () => {
-    const m = G.mode === 'online' ? 'online' : G.mode;
+    const m = G.mode;
     const nm = G.onlineName;
+    const line = G.line ? Object.assign({}, G.line) : null;
     $('victoryOverlay').classList.remove('show');
-    startMatch(m, { onlineName: nm });
+    startMatch(m, { onlineName: nm, line: line });
   });
 
   /* CPU entitlement: never grant from browser storage or mock purchase. */
@@ -2892,7 +3508,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
   function stageDance(winner,seq,img) {
     const rival=G.mode==='pro4p' ? G.last?.proWinner : 1;
     const profile=winner==='p1' ? (G.profile || {fighter:'samurai',armor:'blue'})
-      : (G.mode==='cpu' && G.cpuProfile ? G.cpuProfile : {fighter:'samurai',armor:rival===2?'green':rival===3?'gold':'red'});
+      : (G.mode==='cpu' && G.cpuProfile ? G.cpuProfile : {fighter:'samurai',armor: G.mode==='pro4p' ? (G.last?.winnerArmor || 'red') : (rival===2?'green':rival===3?'gold':'red')});
     $('victoryDance').dataset.fighter=profile.fighter;
     poseTimes[profile.fighter].forEach((time,pose)=>{
       const src=fighterFrame(profile,pose);
@@ -2946,13 +3562,80 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     });
   });
 
+  /* ---- 一斉早抜きの編成UI（人間1〜2人＋CPU0〜3人） ---- */
+  function lineupBreakdown() {
+    const h = Lineup.humans === 1 ? t('lineupH1') : t('lineupH2');
+    if (!Lineup.cpus) return h + ' + CPU 0';
+    return h + ' + CPU ' + t('lineupCpuN', { n: Lineup.cpus }) + ' (' + t('d' + cap(Lineup.diff)) + ')';
+  }
+  function renderLineup() {
+    if (!$('lineupHumans')) return;
+    const L2 = normalizeLine(Lineup);
+    Lineup.humans = L2.humans; Lineup.cpus = L2.cpus; Lineup.diff = L2.diff;
+    $('lineupHumans').innerHTML = [[1, t('lineupH1')], [2, t('lineupH2')]].map(([n, label]) =>
+      '<button class="sm' + (Lineup.humans === n ? ' active' : '') + '" data-humans="' + n + '">' + escHtml(label) + '</button>').join('');
+    const minC = Lineup.humans === 1 ? 1 : 0, maxC = Lineup.humans === 1 ? 3 : 2;
+    $('lineupCpus').innerHTML = [0, 1, 2, 3].map(n => {
+      const dis = n < minC || n > maxC;
+      return '<button class="sm' + (Lineup.cpus === n ? ' active' : '') + '" data-cpus="' + n + '"' +
+        (dis ? ' disabled aria-disabled="true"' : '') + '>' + escHtml(t('lineupCpuN', { n: n })) + '</button>';
+    }).join('');
+    $('lineupLevel').innerHTML = ['easy', 'normal', 'master'].map(lv => {
+      const locked = Lineup.cpus === 0 || !cpuAllowed(lv);
+      return '<button class="sm' + (Lineup.diff === lv ? ' active' : '') + '" data-level="' + lv + '"' +
+        (locked ? ' disabled aria-disabled="true"' : '') + '>' + escHtml(t('diff' + cap(lv))) + '</button>';
+    }).join('');
+    $('lineupSummary').innerHTML = t('lineupSum', { n: Lineup.humans + Lineup.cpus }) +
+      '<div style="font-size:.86em;font-weight:700;margin-top:4px;opacity:.9">' + escHtml(lineupBreakdown()) + '</div>' +
+      (Lineup.cpus === 0 ? '<div style="font-size:.82em;font-weight:700;margin-top:3px;opacity:.82">' + escHtml(t('lineupLevelOff')) + '</div>' : '');
+  }
+  function openLineup() {
+    if (!proEntitled) { openModal('proModal'); return; }
+    Lineup.diff = (G.diff && cpuAllowed(G.diff)) ? G.diff : 'easy';
+    renderLineup();
+    openModal('lineupModal');
+  }
+  $('lineupHumans').addEventListener('click', e => {
+    const b = e.target.closest('[data-humans]');
+    if (!b) return;
+    Audio1.ensure(); Audio1.pop();
+    Lineup.humans = +b.getAttribute('data-humans') === 2 ? 2 : 1;
+    Lineup.cpus = Lineup.humans === 1 ? Math.max(1, Lineup.cpus) : Math.min(2, Lineup.cpus);
+    renderLineup();
+  });
+  $('lineupCpus').addEventListener('click', e => {
+    const b = e.target.closest('[data-cpus]');
+    if (!b || b.disabled) return;
+    Audio1.ensure(); Audio1.pop();
+    Lineup.cpus = Math.max(0, Math.min(3, +b.getAttribute('data-cpus') || 0));
+    renderLineup();
+  });
+  $('lineupLevel').addEventListener('click', e => {
+    const b = e.target.closest('[data-level]');
+    if (!b || b.disabled) return;
+    Audio1.ensure(); Audio1.pop();
+    Lineup.diff = b.getAttribute('data-level');
+    renderLineup();
+  });
+  $('lineupStartBtn').addEventListener('click', () => {
+    Audio1.ensure();
+    const line = { humans: Lineup.humans, cpus: Lineup.cpus, diff: Lineup.diff };
+    closeModal('lineupModal');
+    startMatch('pro4p', { line: line });
+  });
+
   $('startCpuBtn').addEventListener('click', () => { Audio1.ensure(); startMatch('cpu'); });
   $('startLocal2pBtn').addEventListener('click', () => { Audio1.ensure(); startMatch('2p'); });
-  $('startPro4pBtn').addEventListener('click', () => { Audio1.ensure(); startMatch('pro4p'); });
-  $('proTryBtn').addEventListener('click', () => { closeModal('proModal'); Audio1.ensure(); startMatch('pro4p'); });
+  $('startPro4pBtn').addEventListener('click', () => { Audio1.ensure(); openLineup(); });
+  $('proTryBtn').addEventListener('click', () => {
+    Audio1.ensure();
+    if (!proEntitled) { openModal('proModal'); return; }
+    closeModal('proModal');
+    openLineup();
+  });
 
   /* ============================================================
-     8) ロビー（通信・スタンプ・チャット 試作）
+     8) ロビー（AI相手の模擬オンライン対戦）
   ============================================================ */
   const L = { mode: 'quick', stage: 'idle', code: '', rival: null, timer: null, log: [] };
 
@@ -3269,6 +3952,12 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
 
   function roundComment(L) {
     if (!L) return '';
+    if (G.mode === 'pro4p' && L.mrow) {
+      const times = L.mrow.filter(r => validReaction(r.rt)).map(r => r.rt).sort((a, b) => a - b);
+      if (times.length > 1) return diffText(times[0], times[1]);
+      if (times.length === 1) return t('oneSided');
+      return t('foulDecided');
+    }
     const d = diffText(L.p1Rt, L.p2Rt);
     if (d) return d;
     if (L.foul) return t('foulDecided');
@@ -3378,6 +4067,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     }
     buildStamps($('lobbyStamps'));
     buildStamps($('battleStamps'));
+    renderLineup();
     renderChat();
     renderStats();
     if (!openingDone) { $('opSub').textContent = t('opSub'); $('opSkip').textContent = t('opSkip'); }

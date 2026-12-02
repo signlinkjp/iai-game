@@ -125,3 +125,49 @@ test('the QR room code fits the built-in QR (Version 4-L, 78 bytes)', () => {
   assert.ok(Buffer.byteLength(url, 'utf8') <= 78);
   assert.match(html, /qrNewCode\(6\)/);
 });
+
+test('the released build carries no prototype wording in the app or privacy policy', () => {
+  const html = fs.readFileSync('index.html', 'utf8');
+  assert.doesNotMatch(html, /試作/);
+  assert.doesNotMatch(html, /PROTOTYPE|prototype (lobby|demo)|\((P|p)rototype\)/);
+  assert.doesNotMatch(fs.readFileSync('docs/privacy.md', 'utf8'), /試作|prototype/i);
+});
+
+test('4-player rush opens a lineup: 1-2 humans + 0-3 CPU with a CPU level', () => {
+  const html = fs.readFileSync('index.html', 'utf8');
+  assert.match(html, /id="lineupModal"/);
+  assert.match(html, /data-humans="1"/);
+  assert.match(html, /data-humans="2"/);
+  for (const n of [0, 1, 2, 3]) assert.match(html, new RegExp(`data-cpus="${n}"`));
+  for (const lv of ['easy', 'normal', 'master']) assert.match(html, new RegExp(`data-level="${lv}"`));
+  assert.match(html, /function normalizeLine/);
+  assert.match(html, /humans === 1 \? 1 : 0/);
+  assert.match(html, /humans === 1 \? 3 : 2/);
+  assert.match(html, /function buildParts/);
+  assert.match(html, /G\.line = normalizeLine/);
+  assert.match(html, /function openLineup/);
+});
+
+test('the lineup drives the controls, roster and every participant\'s result', () => {
+  const html = fs.readFileSync('index.html', 'utf8');
+  assert.match(html, /const twoHumans = mode === 'pro4p' && G\.line\.humans === 2/);
+  assert.match(html, /G\.parts\.map\(\(p, i\)/);
+  assert.match(html, /function partRoleShort/);
+  assert.match(html, /function handleProSlash/);
+  assert.match(html, /function proFoul/);
+  assert.match(html, /function resolvePro/);
+  assert.match(html, /p\.score >= 3/);
+  assert.match(html, /function renderProVicStats/);
+});
+
+test('all 12 locales carry the lineup, role and foul wording', () => {
+  const html = fs.readFileSync('index.html', 'utf8');
+  for (const key of ['lineupTitle', 'lineupLead', 'lineupHumans', 'lineupCpus', 'lineupLevel',
+    'lineupSum', 'lineupStart', 'foulNamed', 'roundAllFoul', 'roundNoScore', 'rosterScore']) {
+    const n = (html.match(new RegExp(key + ':', 'g')) || []).length;
+    assert.ok(n >= 12, `${key} must be defined in all 12 locales (found ${n})`);
+  }
+  for (const lang of ['ja', 'en', 'zh-Hans', 'zh-Hant', 'ko', 'es', 'fr', 'de', 'pt', 'it', 'th', 'vi']) {
+    assert.ok(html.includes(`'${lang}':`) || html.includes(`${lang}:`), `missing locale ${lang}`);
+  }
+});
