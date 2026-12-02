@@ -25,3 +25,13 @@ https://supabase.com/docs/guides/realtime/settings
 - 現行IAI通信先は接続済みSupabaseアカウントのプロジェクト一覧に存在せず、直接照会も権限拒否。実行環境では対象ホストのDNS解決失敗。実通信は未合格。
 - tools/realtime-public-smoke.mjs: Node 22で実WebSocket2接続・双方向broadcastを確認する試験。環境変数 IAI_REALTIME_URL と IAI_REALTIME_PUBLISHABLE_KEY を設定したネットワーク接続可能な環境で node tools/realtime-public-smoke.mjs を実行。未実行。これは無料通信基盤の試験に過ぎず、別途PROの専用認証済みチャネルや実機試験が必要。
 - 正式配布保留。main、Build 12、共有サーバー設定、課金設定、TestFlight、Actionsは変更/実行なし。
+
+## 2026-12-03 管理接続回復後の実DB作業
+- games-realtime (siivncidktbuyqwsjeqd) ACTIVE_HEALTHY、管理API・SQL接続成功。
+- 既存 public テーブル、Edge Functions、realtime RLSポリシーは空。auth.users 0件。
+- iai_private の pro_grants / rooms / members と service_role 専用 RPC iai_admit_v1 / iai_record_grant_v1 を実DBに追加。SQLは server/iai-pro/ に保存。全3テーブルRLS有効、anon/authenticatedにschema使用・RPC実行権限なし。Realtimeポリシー・共有設定変更なし。
+- 実DBの service_role で合成fixtureを使った14検査グループ合格。未購入、購入ID使い回し、期限、環境、4人入場、5人目拒否、クイック2人上限、閉鎖、再入場等。全fixtureはトランザクションでrollbackし、auth.users/grants/rooms/members全0件を確認。
+- Security Advisor: INFO 3件（非公開テーブルにRLSポリシーなし）。意図したdeny-by-default。警告・重大指摘なし。
+- 購入検証結果から2 RPCを呼ぶ admission-handler.mjs を保存。模擬HTTP 10/10。実Apple SDK/認証セッション/秘密鍵/Edge Function未接続。自動クイックマッチのサーバー側実装、ルーム開始・終了・更新、セッション失効、private channel認可とクライアント接続は未完成。
+- 実行環境のDNSは依然として対象Realtimeホストを解決できない。管理APIと実DBの成功はWebSocket対戦の成功ではない。無料QR、クイック、4人の実通信試験未実施。
+- 既存Build 12、main、PRO配布ロック、既存共有Realtime設定を保持。正式配布なし。
