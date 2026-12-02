@@ -892,7 +892,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
       </div>
 
       <button class="online-btn" id="qrInviteBtn" style="border-style:solid;border-color:rgba(255,204,77,.45);background:linear-gradient(135deg,rgba(255,154,60,.16),rgba(56,189,248,.12));margin-bottom:8px;"><span aria-hidden="true">📱</span><span class="ob-text" data-i18n="bQrInvite" data-i18n-break="（(">QRコード招待対戦（相手はWebで参加）</span></button>
-      <button class="online-btn" id="onlineBtn"><span>🌐</span><span data-i18n="bOnline">オンライン練習ロビー（AI相手）</span></button>
+      <button class="online-btn" id="onlineBtn"><span>🌐 PRO</span><span data-i18n="bOnline">オンライン練習ロビー（AI相手）</span></button>
 
       <button class="btn ghost" id="wardrobeBtn" data-i18n="wardrobeTitle">👑 PRO キャラクター・名前設定</button>
       <div class="link-row">
@@ -1043,6 +1043,9 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
         <button class="sm" data-lmode="join" data-i18n="lmJoin">部屋に参加</button>
       </div>
 
+      <label id="roomSizeRow" style="display:none">2–4 P <select id="roomSize"><option>2</option><option>3</option><option>4</option></select></label>
+      <button class="btn gold" id="roomCreateGo" style="display:none" data-i18n="lmCreate">部屋を作る</button>
+      <div id="liveRoster" role="status" style="white-space:pre-line;line-height:1.6"></div>
       <div class="status-box">
         <div class="spinner" id="lobbySpinner" style="display:none;"></div>
         <div style="flex:1;min-width:0;">
@@ -1057,7 +1060,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
       </div>
 
       <div class="join-row" id="joinRow">
-        <input class="code-input" id="joinCode" inputmode="numeric" maxlength="4" placeholder="0000" />
+        <input class="code-input" id="joinCode" autocomplete="off" autocapitalize="characters" maxlength="8" placeholder="ABCDEFGH" />
         <button class="btn gold" id="joinGoBtn" style="width:auto;padding:0 16px;" data-i18n="join">参加</button>
       </div>
 
@@ -2629,12 +2632,14 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
   /* ---- 一斉早抜きの参加者（人間1〜2人＋CPU0〜3人） ---- */
   const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
   function partRoleText(p) {
+    if (P?.playing && p.kind==='human') return p.slot===1?t('p1You'):'P'+p.slot;
     if (p.kind === 'cpu') return t('cpuSuffix', { d: t('d' + cap(p.diff)) });
     if (p.slot === 1) return (G.line && G.line.humans === 2) ? t('p1P1') : t('p1You');
     return t('p2P2');
   }
   // チップは幅が狭いので括弧を外した短い役割（CPU 初級 / あなた / 1P / 2P）
   function partRoleShort(p) {
+    if (P?.playing && p.kind==='human') return p.slot===1?t('you'):'P'+p.slot;
     if (p.kind === 'cpu') return 'CPU ' + t('d' + cap(p.diff));
     if (p.slot === 1) return (G.line && G.line.humans === 2) ? '1P' : t('you');
     return '2P';
@@ -2742,7 +2747,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     G.mode = mode;
     G.profile = equippedProfile(); G.cpuProfile=mode==="cpu"?chooseCpuProfile():null; G.celebrating=false; G.resultRecorded=false; clearVictoryFx();
     clearMultiGrace();
-    G.parts = mode === 'pro4p' ? buildParts(G.line) : [];
+    G.parts = mode === 'pro4p' ? (opts.liveParts || buildParts(G.line)) : [];
     renderPlayerSprite();
     if (opts.onlineName !== undefined) G.onlineName = opts.onlineName;
     if (mode !== 'online' && mode !== 'qr') G.onlineName = null;
@@ -2758,7 +2763,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     $('proRoster').classList.toggle('show', mode === 'pro4p');
     $('speedBoard').classList.toggle('multi', mode === 'pro4p');
     $('speedMulti').innerHTML = '';
-    $('vicRetryBtn').style.display = mode === 'qr' ? 'none' : '';
+    $('vicRetryBtn').style.display = mode === 'qr' || opts.liveParts ? 'none' : '';
     const is2p = mode === '2p';
     const twoHumans = mode === 'pro4p' && G.line.humans === 2;
     $('singleSlashBtn').style.display = (is2p || twoHumans) ? 'none' : 'flex';
@@ -2830,6 +2835,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
       $('speedMulti').innerHTML = '';
       renderRoster();
     }
+    if (G.mode === 'pro4p' && P?.playing) { livePlan(); return; }
     if (G.mode === 'qr') { qrPlanRound(); return; }
     const delay = 1500 + Math.random() * 13500; // 1.5〜15秒（ランダム）
     T.set(cue, delay);
@@ -2851,7 +2857,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     if (!(opts && opts.audio === false)) Audio1.cue();
     Vib.cue();
 
-    if (G.mode === 'qr') return; // 合図と判定はQR側（同期タイマー）が回す
+    if (G.mode === 'qr' || P?.playing) return; // network host schedules/judges
     const cpuDiff = G.mode === 'pro4p' ? (G.line && G.line.diff) : G.diff;
     const [mn, mx] = CPU_RANGE[cpuDiff] || CPU_RANGE.easy;
     if (G.mode === 'cpu' || G.mode === 'online') {
@@ -2885,6 +2891,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
 
   function handleSlash(who) {
     if ($('victoryDance').classList.contains('show') || $('victoryOverlay').classList.contains('show')) return;
+    if (P?.playing && G.mode === 'pro4p') { if(who==='p1')liveTap(); return; }
     if (G.mode === 'pro4p') { handleProSlash(who); return; }
     if (G.phase === 'waiting') { foulSlash(who); return; }
     if ((G.phase === 'resolved' || G.phase === 'finished') && who === 'p1' && G.mode !== '2p' && G.mode !== 'qr' && G.p1Rt === null && G.last && !G.last.foul && G.signalAt > 0) {
@@ -3283,7 +3290,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     $('vicComment').textContent = roundComment(G.last);
     $('vicStats').innerHTML = renderVicStatsHtml();
     $('victoryOverlay').classList.add('show');
-    if (G.p2 >= 3 && G.mode !== 'qr') mockReply(true);
+    if (G.p2 >= 3 && G.mode !== 'qr' && !P?.playing) mockReply(true);
   }
 
   /* 入力 */
@@ -3304,7 +3311,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
 
   $('backTitleBtn').addEventListener('click', () => { T.clear(); goTitle(); });
   function goTitle() {
-    try { qrAutoLeave(); } catch (_) {}
+    try { liveClose(true); qrAutoLeave(); } catch (_) {}
     $('app').style.removeProperty('--match-scene');
     T.clear();
     G.phase = 'idle'; G.celebrating=false; clearVictoryFx(); G.profile=null;
@@ -3639,103 +3646,182 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
   ============================================================ */
   const L = { mode: 'quick', stage: 'idle', code: '', rival: null, timer: null, log: [] };
 
-  function lcode() { return String(Math.floor(1000 + Math.random() * 9000)); }
-
-  function renderLobby() {
-    const modes = $('lobbyModes').children;
-    for (let i = 0; i < modes.length; i++) {
-      modes[i].classList.toggle('active', modes[i].getAttribute('data-lmode') === L.mode);
-    }
-    const spinner = $('lobbySpinner');
-    const status = $('lobbyStatus'), sub = $('lobbySub');
-    const codeBox = $('lobbyCodeBox'), joinRow = $('joinRow'), rival = $('rivalCard');
-
-    const rm = (L.mode === 'create' || L.mode === 'join');
-    codeBox.classList.toggle('show', rm && L.stage !== 'idle' && L.stage !== 'searching');
-    joinRow.classList.toggle('show', L.mode === 'join' && L.stage === 'idle');
-    rival.classList.toggle('show', L.stage === 'matched');
-    spinner.style.display = (L.stage === 'searching' || L.stage === 'waiting') ? 'block' : 'none';
-
-    if (L.stage === 'idle') { status.textContent = t('lobbyIdle'); sub.textContent = t('lobbyIdleSub'); }
-    else if (L.stage === 'searching') { status.textContent = t('lobbySearching'); sub.textContent = t('lobbySearchingSub'); }
-    else if (L.stage === 'waiting') { status.textContent = t('lobbyWaiting'); sub.textContent = t('lobbyWaitingSub'); }
-    else if (L.stage === 'matched') {
-      status.textContent = t('lobbyMatched'); sub.textContent = t('lobbyMatchedSub');
-      $('rivalName').textContent = L.rival;
-      $('rivalPing').textContent = (rnd(18, 64)) + ' ms · ' + (S.lang === 'ja' ? '模擬プレイヤー' : 'simulated player');
-    }
-    $('startOnlineBtn').disabled = L.stage !== 'matched';
-    $('lobbyCode').textContent = L.code || '----';
+  // Human-only paid lobby. No AI fallback.
+  let P=null;
+  const liveId=()=>Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,'0')).join('');
+  const liveCode=()=>Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b%32]).join('');
+  const liveName=v=>String(v||'').slice(0,24);
+  const liveText=(ja,en)=>S.lang==='ja'?ja:en;
+  const liveValidId=x=>typeof x==='string'&&/^[a-f0-9]{24}$/.test(x);
+  const liveValidCode=x=>typeof x==='string'&&/^[A-HJ-NP-Z2-9]{8}$/.test(x);
+  const liveRoster=(r,n)=>Array.isArray(r)&&r.length<=n&&r.length>0&&r.every(x=>x&&liveValidId(x.id))&&new Set(r.map(x=>x.id)).size===r.length;
+  function liveSend(e,p={}){if(P?.net?.joined)P.net.broadcast(e,{...p,from:P.net.id});}
+  function liveClose(notify=false){
+    const a=P;if(!a)return;if(notify)liveSend('leave');P=null;
+    clearInterval(a.timer);clearTimeout(a.judge);clearTimeout(a.next);a.net.close();
+    if(a.playing){T.clear();CueClock.clear();Audio1.cancelScheduled();qrChip('');}
+  }
+  function liveFail(msg){liveClose(true);G.phase='idle';goTitle();$('titleScreen').classList.remove('active');$('lobbyScreen').classList.add('active');renderLobby();$('lobbyStatus').textContent=msg;}
+  function renderLobby(){
+    for(const b of $('lobbyModes').children)b.classList.toggle('active',b.dataset.lmode===L.mode);
+    const a=P;
+    $('roomSizeRow').style.display=L.mode==='create'&&!a?'block':'none';
+    $('roomCreateGo').style.display=L.mode==='create'&&!a?'block':'none';
+    $('joinRow').classList.toggle('show',L.mode==='join'&&!a);
+    $('lobbyCodeBox').classList.toggle('show',!!a&&a.mode==='room');
+    $('lobbyCode').textContent=a?.code||'----';
+    $('rivalCard').classList.remove('show');
+    $('lobbySpinner').style.display=a&&!a.ready?'block':'none';
+    $('lobbyStatus').textContent=t(a?.ready?'lobbyMatched':a?(a.mode==='quick'?'lobbySearching':'lobbyWaiting'):'lobbyIdle');
+    $('lobbySub').textContent=a?.ready?(a.role==='host'?liveText('全員接続済み。対戦開始を押してください。','All connected. Start the match.'):liveText('ホストの開始を待っています。','Waiting for host to start.')):t('lobbyIdleSub');
+    $('liveRoster').textContent=a?.roster?.length?a.roster.map((r,i)=>(i+1)+'P  '+r.name+(r.id===a.net.id?' ★':'')).join('\n')+'\n'+a.roster.length+'/'+a.count:'';
+    $('startOnlineBtn').disabled=!(a?.ready&&a.role==='host');
     renderChat();
   }
-
-  function setLobbyMode(mode) {
-    clearTimeout(L.timer);
-    L.mode = mode; L.stage = 'idle'; L.rival = null;
-    if (mode === 'create') {
-      L.code = lcode();
-      L.stage = 'waiting';
-      $('joinCode').value = '';
-      L.timer = setTimeout(() => matchFound(), 1700);
-    } else if (mode === 'quick') {
-      L.code = '';
-      L.stage = 'searching';
-      L.timer = setTimeout(() => matchFound(), 1900);
-    } else {
-      L.code = lcode();
-      $('joinCode').value = L.code;
+  function setLobbyMode(mode){liveClose(true);L.mode=mode;L.log=[];renderLobby();if(mode==='quick')liveQuick();}
+  function liveQuick(){
+    if(!proEntitled){openModal('proModal');return;}
+    const net=new IaiNet(),id=liveId();net.id=id;
+    const a={net,mode:'quick',role:'queue',count:2,code:'',roster:[],ready:false,seen:new Map(),born:Date.now()};P=a;
+    function propose(){
+      if(P!==a||a.proposal)return;
+      const ids=[id,...[...a.seen.keys()].filter(k=>Date.now()-a.seen.get(k)<3500)].sort();
+      const i=ids.indexOf(id),pair=ids.slice(i-i%2,i-i%2+2);
+      if(pair.length===2&&id===pair[0]){a.proposal={peer:pair[1],code:liveCode(),at:Date.now()};liveSend('offer',{to:pair[1],code:a.proposal.code});}
     }
+    net.onStatus=x=>{if(P===a&&x==='joined')liveSend('seek');};
+    net.onEvent=(e,m)=>{
+      if(P!==a||!m||!liveValidId(m.from)||m.from===id)return;
+      if(e==='seek'){a.seen.set(m.from,Date.now());propose();}
+      if(e==='offer'&&m.to===id&&m.from<id&&liveValidCode(m.code)&&!a.proposal){a.proposal={peer:m.from,code:m.code,at:Date.now()};liveSend('acceptOffer',{to:m.from,code:m.code});}
+      if(e==='acceptOffer'&&a.proposal&&m.from===a.proposal.peer&&m.to===id&&m.code===a.proposal.code&&id<m.from){liveSend('pair',{to:m.from,code:m.code});liveOpen('host','quick',m.code,2,m.from);}
+      if(e==='pair'&&a.proposal&&m.from===a.proposal.peer&&m.to===id&&m.code===a.proposal.code&&m.from<id)liveOpen('guest','quick',m.code,2,m.from);
+    };
+    net.open('iai-live-queue-v1');
+    a.timer=setInterval(()=>{if(P!==a)return;if(Date.now()-a.born>120000){liveFail(liveText('相手が見つかりませんでした。','No opponent found.'));return;}if(a.proposal&&Date.now()-a.proposal.at>5000)a.proposal=null;liveSend('seek');propose();},1000);
     renderLobby();
   }
-
-  function matchFound() {
-    L.stage = 'matched';
-    const pool = nz().rivals;
-    L.rival = pool[Math.floor(Math.random() * pool.length)];
-    Audio1.pop();
-    renderLobby();
-    if (!L.log.length) mockReply(true);
+  function liveOpen(role,mode,code,count,expected){
+    if(!proEntitled||!liveValidCode(code)||!Number.isInteger(count)||count<2||count>4)return;
+    const oldId=mode==='quick'?P?.net.id:null;liveClose(false);
+    const net=new IaiNet();net.id=oldId||liveId();const me={id:net.id,name:liveName(p1Name())};
+    const a={net,role,mode,code,count,expected,roster:role==='host'?[me]:[],host:role==='host'?net.id:null,ready:false,playing:false,started:Date.now(),last:new Map(),readyIds:new Set(),samples:[],offset:0,seq:0,inputs:new Map(),scores:{},lastResult:0,seenHost:Date.now()};P=a;
+    net.onStatus=x=>{if(P===a&&x==='joined'&&role==='guest')liveSend('hello',{name:me.name});};
+    net.onEvent=(e,m)=>{if(P===a)liveEvent(e,m);};
+    net.open('iai-live-v1:'+code);
+    a.timer=setInterval(()=>{
+      if(P!==a)return;const n=Date.now();
+      if(!a.playing&&n-a.started>120000){liveFail(liveText('待機時間終了。','Lobby timed out.'));return;}
+      if(role==='guest'){
+        if(!a.playing){liveSend('hello',{name:me.name});if(a.host){liveSend('ping',{to:a.host,t0:n});if(a.samples.length)liveSend('ready',{to:a.host});}}
+        else {liveSend('pulse',{to:a.host});if(n-a.seenHost>12000)liveFail(liveText('通信が切れました。','Connection lost.'));}
+      }else{
+        liveSend('pulse');const stale=a.roster.slice(1).filter(r=>n-(a.last.get(r.id)||a.started)>12000);
+        if(stale.length){if(a.playing){liveFail(liveText('相手との通信が切れました。','Connection lost.'));return;}a.roster=a.roster.filter(r=>!stale.includes(r));for(const r of stale)a.readyIds.delete(r.id);liveReady();}
+      }
+    },800);renderLobby();
   }
-
-  $('lobbyModes').addEventListener('click', e => {
-    const b = e.target.closest('[data-lmode]');
-    if (!b) return;
-    Audio1.ensure();
-    setLobbyMode(b.getAttribute('data-lmode'));
-  });
-  $('joinGoBtn').addEventListener('click', () => {
-    const v = ($('joinCode').value || '').replace(/\D/g, '');
-    if (v.length !== 4) { $('lobbyStatus').textContent = t('lobbyNoCode'); return; }
-    L.code = v; L.stage = 'searching'; renderLobby();
-    clearTimeout(L.timer);
-    L.timer = setTimeout(matchFound, 1500);
-  });
-  $('codeCopyBtn').addEventListener('click', async () => {
-    const btn = $('codeCopyBtn');
-    try {
-      await navigator.clipboard.writeText(L.code || '');
-      btn.textContent = t('copied');
-      setTimeout(() => { btn.textContent = t('copy'); }, 1200);
-    } catch (e) { btn.textContent = t('copied'); setTimeout(() => { btn.textContent = t('copy'); }, 1200); }
-  });
-  $('onlineBtn').addEventListener('click', () => {
-    Audio1.ensure();
-    $('titleScreen').classList.remove('active');
-    $('lobbyScreen').classList.add('active');
-    L.stage = 'idle'; L.mode = 'quick'; L.code = ''; L.rival = null;
-    L.log = [];
-    renderLobby();
-  });
-  $('lobbyBackBtn').addEventListener('click', () => {
-    clearTimeout(L.timer);
-    $('lobbyScreen').classList.remove('active');
-    $('titleScreen').classList.add('active');
-  });
-  $('startOnlineBtn').addEventListener('click', () => {
-    if (L.stage !== 'matched') return;
-    Audio1.ensure();
-    startMatch('online', { onlineName: L.rival });
-  });
+  function liveReady(){const a=P;if(!a)return;a.ready=a.roster.length===a.count&&a.roster.slice(1).every(r=>a.readyIds.has(r.id));renderLobby();}
+  function liveEvent(e,m){
+    const a=P;if(!a||!m||!liveValidId(m.from)||m.from===a.net.id)return;
+    if(e==='chat'&&a.roster.some(r=>r.id===m.from)){
+      const name=a.roster.find(r=>r.id===m.from).name;
+      if(m.kind==='stamp'&&STAMPS.some(st=>st.id===m.stamp))pushChat({side:'rival',kind:'stamp',stamp:m.stamp,name});
+      if(m.kind==='text'&&typeof m.text==='string')pushChat({side:'rival',kind:'text',text:m.text.slice(0,40),name});return;
+    }
+    if(a.role==='host'){
+      if(e==='hello'){
+        if(a.expected&&m.from!==a.expected)return;
+        if(!a.roster.some(r=>r.id===m.from)){
+          if(a.playing||a.roster.length>=a.count){liveSend('full',{to:m.from});return;}
+          a.roster.push({id:m.from,name:liveName(m.name)||'Player'});
+        }
+        a.last.set(m.from,Date.now());liveSend('welcome',{to:m.from,roster:a.roster,count:a.count});liveReady();return;
+      }
+      if(!a.roster.some(r=>r.id===m.from))return;a.last.set(m.from,Date.now());
+      if(e==='ping'&&m.to===a.net.id&&Number.isFinite(m.t0))liveSend('pong',{to:m.from,t0:m.t0,t1:Date.now()});
+      if(e==='ready'&&!a.playing&&m.to===a.net.id){a.readyIds.add(m.from);liveReady();}
+      if(e==='input'&&a.playing&&m.seq===a.seq)liveInput(m.from,m.rt);
+      if(e==='late'&&a.playing&&m.seq===a.seq&&G.phase==='waiting'){CueClock.clear();Audio1.cancelScheduled();livePlan();}
+      if(e==='leave'&&!a.finished){if(a.playing)liveFail(liveText('相手が退出しました。','Player left.'));else{a.roster=a.roster.filter(r=>r.id!==m.from);a.readyIds.delete(m.from);liveReady();}}
+    }else{
+      if(e==='full'&&m.to===a.net.id&&(!a.host||a.host===m.from)){liveFail(liveText('部屋が満員です。','Room is full.'));return;}
+      if(e==='welcome'&&!a.playing&&m.to===a.net.id&&(!a.host||a.host===m.from)&&(!a.expected||a.expected===m.from)&&Number.isInteger(m.count)&&m.count>=2&&m.count<=4&&liveRoster(m.roster,m.count)&&m.roster[0]?.id===m.from&&m.roster.some(r=>r.id===a.net.id)){
+        a.host=m.from;a.count=m.count;a.roster=m.roster.map(r=>({id:r.id,name:liveName(r.name)}));liveSend('ping',{to:a.host,t0:Date.now()});renderLobby();
+      }
+      if(m.from!==a.host)return;a.seenHost=Date.now();
+      if(e==='pong'&&m.to===a.net.id&&Number.isFinite(m.t0)&&Number.isFinite(m.t1)){
+        const now=Date.now(),rtt=now-m.t0;if(rtt>=0&&rtt<3000){a.samples.push({rtt,offset:m.t1-(m.t0+now)/2});a.samples=a.samples.slice(-8);a.offset=a.samples.reduce((x,y)=>x.rtt<=y.rtt?x:y).offset;liveSend('ready',{to:a.host});a.ready=a.roster.length===a.count;renderLobby();}
+      }
+      if(e==='start'&&!a.playing&&a.samples.length&&liveRoster(m.roster,a.count)&&m.roster.length===a.count&&m.roster[0]?.id===a.host&&m.roster.some(r=>r.id===a.net.id)){a.roster=m.roster.map(r=>({id:r.id,name:liveName(r.name)}));liveBegin();}
+      if(e==='plan'&&a.playing&&Number.isInteger(m.seq)&&m.seq>a.seq){a.seq=m.seq;a.inputs.clear();a.pending=m;if(G.phase!=='countdown')liveArmGuest(m);}
+      if(e==='result'&&a.playing)liveResult(m);
+      if(e==='leave'&&!a.finished)liveFail(liveText('ホストが退出しました。','Host left.'));
+    }
+  }
+  function liveStart(){if(!proEntitled||!P?.ready||P.role!=='host'||P.playing)return;liveSend('start',{roster:P.roster});liveBegin();}
+  function liveBegin(){
+    const a=P;if(!a||!proEntitled)return;a.playing=true;a.scores=Object.fromEntries(a.roster.map(r=>[r.id,0]));
+    const ordered=[...a.roster.filter(r=>r.id===a.net.id),...a.roster.filter(r=>r.id!==a.net.id)];
+    const parts=ordered.map((r,i)=>({id:i?'net'+i:'p1',peer:r.id,kind:'human',slot:i+1,icon:['🔵','🔴','🟢','🟡'][i],armor:['blue','red','green','gold'][i],name:r.name,score:0,rt:null}));
+    Audio1.ensure();startMatch('pro4p',{line:{humans:1,cpus:1,diff:'easy'},liveParts:parts});qrChip('🌐 '+a.roster.length+'P',true);
+  }
+  function livePlan(){
+    const a=P;if(!a?.playing)return;
+    if(a.role==='guest'){if(a.pending){const m=a.pending;a.pending=null;liveArmGuest(m,true);}return;}
+    clearTimeout(a.judge);a.seq++;a.inputs.clear();G.parts.forEach(p=>p.rt=null);G.phase='waiting';setWaitingSignal();$('singleSlashBtn').classList.remove('locked-out');
+    const target=Date.now()+2000+Math.random()*13000;liveSend('plan',{seq:a.seq,target});liveArm(target-Date.now(),a.seq);
+  }
+  function liveArmGuest(m,alreadyReset=false){
+    if(!alreadyReset){T.clear();CueClock.clear();Audio1.cancelScheduled();G.phase='waiting';G.signalAt=0;G.last=null;G.parts.forEach(p=>p.rt=null);setWaitingSignal();$('speedBoard').classList.remove('show');$('singleSlashBtn').classList.remove('locked-out','armed');$('samuraiLeft').className='samurai-wrap left';$('samuraiRight').className='samurai-wrap right';renderRoster();}
+    P.pending=null;const delta=m.target-P.offset-Date.now();if(!Number.isFinite(delta)||delta<600){liveSend('late',{seq:m.seq});return;}liveArm(delta,m.seq);
+  }
+  function liveArm(delta,seq){
+    const a=P;CueClock.clear();Audio1.cancelScheduled();const scheduled=Audio1.scheduleCueAt(Date.now()+delta);
+    CueClock.at(delta,()=>{if(P!==a||a.seq!==seq||G.phase!=='waiting')return;Audio1.releaseScheduled();cue({audio:!scheduled});if(a.role==='host'){if(a.inputs.size===a.count)liveJudge(false);else a.judge=setTimeout(()=>liveJudge(true),3900);}});
+  }
+  function liveTap(){
+    const a=P;if(!a?.playing||!a.seq||G.parts[0].rt!==null||!['waiting','ready'].includes(G.phase))return;
+    const rt=G.phase==='waiting'?'FOUL':Math.max(1,Math.round(performance.now()-G.signalAt));
+    G.parts[0].rt=rt;$('singleSlashBtn').classList.add('locked-out');
+    if(rt==='FOUL'){Audio1.foul();Vib.foul();}else{Audio1.slash();Vib.tap();$('rtChip').textContent=fmtTime(rt);$('rtChip').classList.add('show');}renderRoster();
+    if(a.role==='host')liveInput(a.net.id,rt);else liveSend('input',{seq:a.seq,rt});
+  }
+  function liveInput(id,rt){
+    const a=P;if(!a?.playing||a.role!=='host'||a.lastResult===a.seq||!a.seq||a.inputs.has(id)||!a.roster.some(r=>r.id===id)||!(rt==='FOUL'||Number.isInteger(rt)&&rt>=1&&rt<=3900))return;
+    a.inputs.set(id,rt);if(G.phase==='ready'&&a.inputs.size===a.count)liveJudge(false);
+  }
+  function liveJudge(deadline){
+    const a=P;if(!a?.playing||a.role!=='host'||a.lastResult===a.seq||G.phase!=='ready'||(!deadline&&a.inputs.size!==a.count))return;
+    clearTimeout(a.judge);const times=a.roster.map(r=>({id:r.id,rt:a.inputs.get(r.id)??null}));
+    const valid=times.filter(r=>validReaction(r.rt)).sort((x,y)=>x.rt-y.rt);
+    const winner=valid.length&&(!valid[1]||valid[0].rt!==valid[1].rt)?valid[0].id:null;
+    if(winner)a.scores[winner]++;const result={seq:a.seq,times,winner,scores:{...a.scores},end:!!winner&&a.scores[winner]>=3};
+    liveSend('result',result);liveResult(result);
+  }
+  function liveResult(m){
+    const a=P;if(!a?.playing||m.seq!==a.seq||a.lastResult===m.seq||!Array.isArray(m.times)||m.times.length!==a.count||!m.scores||m.winner!==null&&!a.roster.some(r=>r.id===m.winner))return;
+    if(m.times.some(r=>!r||!liveValidId(r.id))||new Set(m.times.map(r=>r.id)).size!==a.count||a.roster.some(r=>!m.times.some(v=>v.id===r.id)||!Number.isInteger(m.scores[r.id])||m.scores[r.id]<0||m.scores[r.id]>3)||m.times.some(r=>r.rt!==null&&r.rt!=='FOUL'&&(!Number.isInteger(r.rt)||r.rt<1||r.rt>3900)))return;
+    a.lastResult=m.seq;T.clear();CueClock.clear();Audio1.cancelScheduled();G.phase=m.end?'finished':'resolved';
+    G.parts.forEach(p=>{p.rt=m.times.find(r=>r.id===p.peer).rt;p.score=m.scores[p.peer];});
+    const winner=G.parts.find(p=>p.peer===m.winner),me=G.parts[0];G.p1=me.score;G.p2=Math.max(...G.parts.slice(1).map(p=>p.score));if(validReaction(me.rt))G.p1Times.push(me.rt);
+    G.last={winner:winner===me?'p1':'p2',p1Rt:me.rt,p2Rt:winner?.rt??null,foul:m.times.some(r=>r.rt==='FOUL'),allFoul:m.times.every(r=>r.rt==='FOUL'),round:G.round,winnerName:winner?.name||null,winnerArmor:winner?.armor,proWinner:G.parts.indexOf(winner),proTimes:G.parts.map(p=>p.rt),mrow:G.parts.map(p=>({id:p.id,name:p.name,role:partRoleText(p),icon:p.icon,rt:p.rt,score:p.score,win:p===winner}))};
+    G.roundLogs.push(G.last);G.winnerName=winner?.name||null;
+    $('singleSlashBtn').classList.add('locked-out');$('singleSlashBtn').classList.remove('armed');$('arena').classList.remove('armed');$('rtChip').classList.remove('show');
+    if(winner){$('samuraiLeft').classList.add(winner===me?'dash-right':'defeated');$('samuraiRight').classList.add(winner===me?'defeated':'dash-left');}
+    renderDots();renderRoster();renderSpeedBoard();renderSignalResult();$('speedBoard').classList.add('show');
+    if(m.end){a.finished=true;clearInterval(a.timer);Audio1.win();Vib.win();T.set(showVictory,1000);}
+    else {G.round++;if(a.role==='host')a.next=setTimeout(()=>{if(P===a)startRound();},2250);}
+  }
+  $('lobbyModes').addEventListener('click',e=>{const b=e.target.closest('[data-lmode]');if(b&&proEntitled){Audio1.ensure();setLobbyMode(b.dataset.lmode);}});
+  $('roomCreateGo').onclick=()=>{if(proEntitled)liveOpen('host','room',liveCode(),Number($('roomSize').value));};
+  $('joinGoBtn').onclick=()=>{const code=$('joinCode').value.trim().toUpperCase();if(!liveValidCode(code)){$('lobbyStatus').textContent=liveText('8文字の招待コードを入力してください。','Enter the 8-character invite code.');return;}liveOpen('guest','room',code,2);};
+  $('codeCopyBtn').onclick=async()=>{if(P?.code)try{await navigator.clipboard.writeText(P.code);$('codeCopyBtn').textContent=t('copied');}catch(_){toast(P.code);}};
+  $('onlineBtn').onclick=()=>{Audio1.ensure();if(!proEntitled){openModal('proModal');return;}liveClose(true);$('titleScreen').classList.remove('active');$('lobbyScreen').classList.add('active');L.mode='quick';L.log=[];renderLobby();};
+  $('lobbyBackBtn').onclick=()=>{liveClose(true);$('lobbyScreen').classList.remove('active');$('titleScreen').classList.add('active');};
+  $('startOnlineBtn').onclick=liveStart;
+  window.addEventListener('pagehide',()=>liveClose(true));
+  document.addEventListener('visibilitychange',()=>{if(document.hidden&&P?.playing&&!P.finished)liveFail(liveText('画面を離れたため対戦を終了しました。','Match ended when the app went to background.'));});
 
   /* ---- チャット/スタンプ（ロビーと対戦モーダルで共通データ） ---- */
   const chatRoots = [$('lobbyLog'), $('battleLog')];
@@ -3755,7 +3841,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
         let body;
         if (m.kind === 'stamp') body = (STAMPS.find(s => s.id === m.stamp) || {}).em + ' ' + t('s_' + m.stamp);
         else body = m.key ? t(m.key) : (m.text || '');
-        return '<div class="msg ' + side + (m.kind === 'stamp' ? ' stamp' : '') + '"><span class="who">' + who + '</span><span class="body">' + body + '</span></div>';
+        return '<div class="msg ' + side + (m.kind === 'stamp' ? ' stamp' : '') + '"><span class="who">' + safeHtml(who) + '</span><span class="body">' + safeHtml(body) + '</span></div>';
       }).join('');
       box.scrollTop = box.scrollHeight;
     });
@@ -3770,7 +3856,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
   function sendStamp(id) {
     Audio1.ensure(); Audio1.pop(); Vib.stamp();
     pushChat({ side: 'me', kind: 'stamp', stamp: id, name: t('you') });
-    mockReply(false);
+    if(P)liveSend('chat',{kind:'stamp',stamp:id});else if(G.mode!=='qr')mockReply(false);
   }
   function sendText(txt, inputEl) {
     txt = (txt || '').trim();
@@ -3778,11 +3864,12 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     Audio1.ensure(); Audio1.pop();
     pushChat({ side: 'me', kind: 'text', text: txt, name: t('you') });
     if (inputEl) inputEl.value = '';
-    mockReply(false);
+    if(P)liveSend('chat',{kind:'text',text:txt.slice(0,40)});else if(G.mode!=='qr')mockReply(false);
   }
 
   let replyTimer = null, lastReply = '';
   function mockReply(force) {
+    if(P||G.mode==='qr')return;
     if (!force && L.stage !== 'matched' && !$('battleScreen').classList.contains('active')) return;
     clearTimeout(replyTimer);
     replyTimer = setTimeout(() => {
