@@ -43,7 +43,7 @@ export function createPurchaseAuthorizer({authenticate,verifyApple,latestApple,e
       if(reason)return denied(reason);
       if(latest.transactionId!==t.transactionId||latest.originalTransactionId!==t.originalTransactionId)
         return denied('TRANSACTION_MISMATCH');
-      return {allowed:true,accountId:user.id,expiresAt:clock()+60000};
+      return {allowed:true,accountId:user.id,originalTransactionId:latest.originalTransactionId,environment,expiresAt:clock()+60000};
     } catch (_) {return denied('VERIFICATION_FAILED');}
   };
 }
