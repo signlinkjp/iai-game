@@ -3678,7 +3678,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
   function liveSend(e,p={}){if(P?.net?.joined)P.net.broadcast(e,{...p,from:P.net.id});}
   function liveClose(notify=false){
     const a=P;if(!a)return;if(notify)liveSend('leave');P=null;
-    clearInterval(a.timer);clearTimeout(a.judge);clearTimeout(a.next);a.net.close();
+    clearInterval(a.timer);clearTimeout(a.judge);clearTimeout(a.next);clearTimeout(a.planGuard);a.net.close();
     if(a.playing){T.clear();CueClock.clear();Audio1.cancelScheduled();qrChip('');}
   }
   function liveFail(msg){liveClose(true);G.phase='idle';goTitle();$('titleScreen').classList.remove('active');$('lobbyScreen').classList.add('active');renderLobby();$('lobbyStatus').textContent=msg;}
@@ -3717,7 +3717,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
       if(e==='acceptOffer'&&a.proposal&&m.from===a.proposal.peer&&m.to===id&&m.code===a.proposal.code&&id<m.from){liveSend('pair',{to:m.from,code:m.code});liveOpen('host','quick',m.code,2,m.from);}
       if(e==='pair'&&a.proposal&&m.from===a.proposal.peer&&m.to===id&&m.code===a.proposal.code&&m.from<id)liveOpen('guest','quick',m.code,2,m.from);
     };
-    net.open('iai-live-queue-v1');
+    net.open('iai-live-queue-v2');
     a.timer=setInterval(()=>{if(P!==a)return;if(Date.now()-a.born>120000){liveFail(liveText('相手が見つかりませんでした。','No opponent found.'));return;}if(a.proposal&&Date.now()-a.proposal.at>5000)a.proposal=null;liveSend('seek');propose();},1000);
     renderLobby();
   }
@@ -3725,18 +3725,26 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     if(!proEntitled||!liveValidCode(code)||!Number.isInteger(count)||count<2||count>4)return;
     const oldId=mode==='quick'?P?.net.id:null;liveClose(false);
     const net=new IaiNet();net.id=oldId||liveId();const me={id:net.id,name:liveName(names().p1)};
-    const a={net,role,mode,code,count,expected,roster:role==='host'?[me]:[],host:role==='host'?net.id:null,ready:false,playing:false,started:Date.now(),last:new Map(),readyIds:new Set(),samples:[],offset:0,seq:0,inputs:new Map(),scores:{},lastResult:0,seenHost:Date.now()};P=a;
+    const a={net,role,mode,code,count,expected,roster:role==='host'?[me]:[],host:role==='host'?net.id:null,ready:false,playing:false,started:Date.now(),last:new Map(),readyIds:new Set(),samples:[],offset:0,seq:0,inputs:new Map(),scores:{},lastResult:0,seenHost:Date.now(),result:null,resultAcks:new Set(),planAcks:new Set(),startAcks:new Set(),localInput:null};P=a;
     net.onStatus=x=>{if(P===a&&x==='joined'&&role==='guest')liveSend('hello',{name:me.name});};
     net.onEvent=(e,m)=>{if(P===a)liveEvent(e,m);};
-    net.open('iai-live-v1:'+code);
+    net.open('iai-live-v2:'+code);
     a.timer=setInterval(()=>{
       if(P!==a)return;const n=Date.now();
       if(!a.playing&&n-a.started>120000){liveFail(liveText('待機時間終了。','Lobby timed out.'));return;}
       if(role==='guest'){
-        if(!a.playing){liveSend('hello',{name:me.name});if(a.host){liveSend('ping',{to:a.host,t0:n});if(a.samples.length)liveSend('ready',{to:a.host});}}
-        else {liveSend('pulse',{to:a.host});if(n-a.seenHost>12000)liveFail(liveText('通信が切れました。','Connection lost.'));}
+        if(!a.playing){liveSend('hello',{name:me.name});if(a.host){liveSend('ping',{to:a.host,t0:n});if(a.samples.length>=3)liveSend('ready',{to:a.host});}}
+        else {liveSend('pulse',{to:a.host});if(a.localInput&&a.localInput.seq>a.lastResult)liveSend('input',a.localInput);if(a.lastResult)liveSend('resultAck',{to:a.host,seq:a.lastResult});if(a.finished&&n-a.finishedAt>12000){clearInterval(a.timer);a.net.close();return;}if(n-a.seenHost>12000&&!a.finished)liveFail(liveText('通信が切れました。','Connection lost.'));}
       }else{
-        liveSend('pulse');const stale=a.roster.slice(1).filter(r=>n-(a.last.get(r.id)||a.started)>12000);
+        liveSend('pulse');
+        if(a.playing&&!a.finished&&a.startAcks.size<a.count-1)liveSend('start',{roster:a.roster});
+        if(a.playing&&a.result&&a.resultAcks.size<a.count-1){
+          liveSend('result',a.result);
+          if(n-a.resultSent>12000){if(a.finished){liveClose(false);showVictory();}else liveFail(liveText('結果の同期ができませんでした。','Result synchronization failed.'));return;}
+        }
+        if(a.playing&&a.plan&&a.planAcks.size<a.count-1&&G.phase==='waiting')liveSend('plan',a.plan);
+        if(a.finished)return;
+        const stale=a.roster.slice(1).filter(r=>n-(a.last.get(r.id)||a.started)>12000);
         if(stale.length){if(a.playing){liveFail(liveText('相手との通信が切れました。','Connection lost.'));return;}a.roster=a.roster.filter(r=>!stale.includes(r));for(const r of stale)a.readyIds.delete(r.id);liveReady();}
       }
     },800);renderLobby();
@@ -3761,8 +3769,11 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
       if(!a.roster.some(r=>r.id===m.from))return;a.last.set(m.from,Date.now());
       if(e==='ping'&&m.to===a.net.id&&Number.isFinite(m.t0))liveSend('pong',{to:m.from,t0:m.t0,t1:Date.now()});
       if(e==='ready'&&!a.playing&&m.to===a.net.id){a.readyIds.add(m.from);liveReady();}
+      if(e==='startAck'&&a.playing&&m.to===a.net.id)a.startAcks.add(m.from);
+      if(e==='planAck'&&a.playing&&m.to===a.net.id&&m.seq===a.seq)a.planAcks.add(m.from);
+      if(e==='resultAck'&&a.playing&&m.to===a.net.id&&a.result?.seq===m.seq){a.resultAcks.add(m.from);liveAdvance();}
       if(e==='input'&&a.playing&&m.seq===a.seq)liveInput(m.from,m.rt);
-      if(e==='late'&&a.playing&&m.seq===a.seq&&G.phase==='waiting'){CueClock.clear();Audio1.cancelScheduled();livePlan();}
+      if(e==='late'&&a.playing&&m.seq===a.seq&&G.phase==='waiting'){liveFail(liveText('合図の同期が間に合いませんでした。','Cue synchronization timed out.'));return;}
       if(e==='leave'&&!a.finished){if(a.playing)liveFail(liveText('相手が退出しました。','Player left.'));else{a.roster=a.roster.filter(r=>r.id!==m.from);a.readyIds.delete(m.from);liveReady();}}
     }else{
       if(e==='full'&&m.to===a.net.id&&(!a.host||a.host===m.from)){liveFail(liveText('部屋が満員です。','Room is full.'));return;}
@@ -3771,11 +3782,12 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
       }
       if(m.from!==a.host)return;a.seenHost=Date.now();
       if(e==='pong'&&m.to===a.net.id&&Number.isFinite(m.t0)&&Number.isFinite(m.t1)){
-        const now=Date.now(),rtt=now-m.t0;if(rtt>=0&&rtt<3000){a.samples.push({rtt,offset:m.t1-(m.t0+now)/2});a.samples=a.samples.slice(-8);a.offset=a.samples.reduce((x,y)=>x.rtt<=y.rtt?x:y).offset;liveSend('ready',{to:a.host});a.ready=a.roster.length===a.count;renderLobby();}
+        const now=Date.now(),rtt=now-m.t0;if(rtt>=0&&rtt<=500){a.samples.push({rtt,offset:m.t1-(m.t0+now)/2});a.samples=a.samples.slice(-8);a.offset=a.samples.reduce((x,y)=>x.rtt<=y.rtt?x:y).offset;if(a.samples.length>=3)liveSend('ready',{to:a.host});a.ready=a.samples.length>=3&&a.roster.length===a.count;renderLobby();}
       }
-      if(e==='start'&&!a.playing&&a.samples.length&&liveRoster(m.roster,a.count)&&m.roster.length===a.count&&m.roster[0]?.id===a.host&&m.roster.some(r=>r.id===a.net.id)){a.roster=m.roster.map(r=>({id:r.id,name:liveName(r.name)}));liveBegin();}
-      if(e==='plan'&&a.playing&&Number.isInteger(m.seq)&&m.seq>a.seq){a.seq=m.seq;a.inputs.clear();a.pending=m;if(G.phase!=='countdown')liveArmGuest(m);}
-      if(e==='result'&&a.playing)liveResult(m);
+      if(e==='start'&&a.samples.length>=3&&liveRoster(m.roster,a.count)&&m.roster.length===a.count&&m.roster[0]?.id===a.host&&m.roster.some(r=>r.id===a.net.id)){if(!a.playing){a.roster=m.roster.map(r=>({id:r.id,name:liveName(r.name)}));liveBegin();}liveSend('startAck',{to:a.host});}
+      if(e==='plan'&&a.playing&&!a.finished&&Number.isInteger(m.seq)&&Number.isFinite(m.target)){if(m.seq===a.seq&&a.armedSeq===m.seq){liveSend('planAck',{to:a.host,seq:m.seq});return;}if(m.seq<=a.seq)return;a.seq=m.seq;a.localInput=null;a.inputs.clear();a.pending=m;if(G.phase!=='countdown')liveArmGuest(m);}
+      if(e==='result'&&a.playing){if(m.seq===a.lastResult&&a.lastResult){liveSend('resultAck',{to:a.host,seq:m.seq});return;}liveResult(m);}
+      if(e==='complete'&&a.finished&&m.seq===a.lastResult){clearInterval(a.timer);a.net.close();}
       if(e==='leave'&&!a.finished)liveFail(liveText('ホストが退出しました。','Host left.'));
     }
   }
@@ -3789,23 +3801,24 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
   function livePlan(){
     const a=P;if(!a?.playing||a.finished)return;
     if(a.role==='guest'){if(a.pending){const m=a.pending;a.pending=null;liveArmGuest(m,true);}return;}
-    clearTimeout(a.judge);a.seq++;a.inputs.clear();G.parts.forEach(p=>p.rt=null);G.phase='waiting';setWaitingSignal();$('singleSlashBtn').classList.remove('locked-out');
-    const target=Date.now()+2000+Math.random()*13000;liveSend('plan',{seq:a.seq,target});liveArm(target-Date.now(),a.seq);
+    if(a.startAcks.size<a.count-1){if(!a.startWait)a.startWait=Date.now();if(Date.now()-a.startWait>12000){liveFail(liveText('開始の同期ができませんでした。','Start synchronization failed.'));return;}a.next=setTimeout(livePlan,400);return;}
+    clearTimeout(a.judge);clearTimeout(a.planGuard);a.seq++;a.inputs.clear();a.planAcks.clear();a.localInput=null;G.parts.forEach(p=>p.rt=null);G.phase='waiting';setWaitingSignal();$('singleSlashBtn').classList.remove('locked-out');
+    const target=Date.now()+3000+Math.random()*12000;a.plan={seq:a.seq,target};liveSend('plan',a.plan);a.planGuard=setTimeout(()=>{if(P===a&&a.planAcks.size<a.count-1)liveFail(liveText('合図の同期が間に合いませんでした。','Cue synchronization timed out.'));},target-Date.now()-650);liveArm(target-Date.now(),a.seq);
   }
   function liveArmGuest(m,alreadyReset=false){
     if(!alreadyReset){T.clear();CueClock.clear();Audio1.cancelScheduled();G.phase='waiting';G.signalAt=0;G.last=null;G.parts.forEach(p=>p.rt=null);setWaitingSignal();$('speedBoard').classList.remove('show');$('singleSlashBtn').classList.remove('locked-out','armed');$('samuraiLeft').className='samurai-wrap left';$('samuraiRight').className='samurai-wrap right';renderRoster();}
-    P.pending=null;const delta=m.target-P.offset-Date.now();if(!Number.isFinite(delta)||delta<600){liveSend('late',{seq:m.seq});return;}liveArm(delta,m.seq);
+    P.pending=null;const delta=m.target-P.offset-Date.now();if(!Number.isFinite(delta)||delta<600){liveSend('late',{seq:m.seq});return;}P.armedSeq=m.seq;liveSend('planAck',{to:P.host,seq:m.seq});liveArm(delta,m.seq);
   }
   function liveArm(delta,seq){
     const a=P;CueClock.clear();Audio1.cancelScheduled();const scheduled=Audio1.scheduleCueAt(Date.now()+delta);
-    CueClock.at(delta,()=>{if(P!==a||a.seq!==seq||G.phase!=='waiting')return;Audio1.releaseScheduled();cue({audio:!scheduled});if(a.role==='host'){if(a.inputs.size===a.count)liveJudge(false);else a.judge=setTimeout(()=>liveJudge(true),3900);}});
+    CueClock.at(delta,()=>{if(P!==a||a.seq!==seq||G.phase!=='waiting')return;if(a.role==='host'&&a.planAcks.size<a.count-1){liveFail(liveText('合図の同期ができませんでした。','Cue synchronization failed.'));return;}Audio1.releaseScheduled();cue({audio:!scheduled});if(a.role==='host'){if(a.inputs.size===a.count)liveJudge(false);else a.judge=setTimeout(()=>liveJudge(true),3900);}});
   }
   function liveTap(){
     const a=P;if(!a?.playing||!a.seq||G.parts[0].rt!==null||!['waiting','ready'].includes(G.phase))return;
     const rt=G.phase==='waiting'?'FOUL':Math.max(1,Math.round(performance.now()-G.signalAt));
     G.parts[0].rt=rt;$('singleSlashBtn').classList.add('locked-out');
     if(rt==='FOUL'){Audio1.foul();Vib.foul();}else{Audio1.slash();Vib.tap();$('rtChip').textContent=fmtTime(rt);$('rtChip').classList.add('show');}renderRoster();
-    if(a.role==='host')liveInput(a.net.id,rt);else liveSend('input',{seq:a.seq,rt});
+    if(a.role==='host')liveInput(a.net.id,rt);else {a.localInput={seq:a.seq,rt};liveSend('input',a.localInput);}
   }
   function liveInput(id,rt){
     const a=P;if(!a?.playing||a.role!=='host'||a.lastResult===a.seq||!a.seq||a.inputs.has(id)||!a.roster.some(r=>r.id===id)||!(rt==='FOUL'||Number.isInteger(rt)&&rt>=1&&rt<=3900))return;
@@ -3817,12 +3830,14 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     const valid=times.filter(r=>validReaction(r.rt)).sort((x,y)=>x.rt-y.rt);
     const winner=valid.length&&(!valid[1]||valid[0].rt!==valid[1].rt)?valid[0].id:null;
     if(winner)a.scores[winner]++;const result={seq:a.seq,times,winner,scores:{...a.scores},end:!!winner&&a.scores[winner]>=3};
-    liveSend('result',result);liveResult(result);
+    a.result=result;a.resultAcks.clear();a.resultSent=Date.now();a.plan=null;liveSend('result',result);liveResult(result);
   }
   function liveResult(m){
     const a=P;if(!a?.playing||m.seq!==a.seq||a.lastResult===m.seq||!Array.isArray(m.times)||m.times.length!==a.count||!m.scores||m.winner!==null&&!a.roster.some(r=>r.id===m.winner))return;
     if(m.times.some(r=>!r||!liveValidId(r.id))||new Set(m.times.map(r=>r.id)).size!==a.count||a.roster.some(r=>!m.times.some(v=>v.id===r.id)||!Number.isInteger(m.scores[r.id])||m.scores[r.id]<0||m.scores[r.id]>3)||m.times.some(r=>r.rt!==null&&r.rt!=='FOUL'&&(!Number.isInteger(r.rt)||r.rt<1||r.rt>3900)))return;
-    a.lastResult=m.seq;T.clear();CueClock.clear();Audio1.cancelScheduled();G.phase=m.end?'finished':'resolved';
+    const ranked=m.times.filter(r=>validReaction(r.rt)).sort((x,y)=>x.rt-y.rt);const expected=ranked.length&&(!ranked[1]||ranked[0].rt!==ranked[1].rt)?ranked[0].id:null;
+    if(m.winner!==expected||typeof m.end!=='boolean'||m.end!==(!!expected&&m.scores[expected]===3)||G.parts.some(p=>m.scores[p.peer]!==p.score+(p.peer===expected?1:0)))return;
+    a.lastResult=m.seq;a.localInput=null;if(a.role==='guest')liveSend('resultAck',{to:a.host,seq:m.seq});T.clear();CueClock.clear();Audio1.cancelScheduled();G.phase=m.end?'finished':'resolved';
     G.parts.forEach(p=>{p.rt=m.times.find(r=>r.id===p.peer).rt;p.score=m.scores[p.peer];});
     const winner=G.parts.find(p=>p.peer===m.winner),me=G.parts[0];G.p1=me.score;G.p2=Math.max(...G.parts.slice(1).map(p=>p.score));if(validReaction(me.rt))G.p1Times.push(me.rt);
     G.last={winner:winner===me?'p1':'p2',p1Rt:me.rt,p2Rt:winner?.rt??null,foul:m.times.some(r=>r.rt==='FOUL'),allFoul:m.times.every(r=>r.rt==='FOUL'),round:G.round,winnerName:winner?.name||null,winnerArmor:winner?.armor,proWinner:G.parts.indexOf(winner),proTimes:G.parts.map(p=>p.rt),mrow:G.parts.map(p=>({id:p.id,name:p.name,role:partRoleText(p),icon:p.icon,rt:p.rt,score:p.score,win:p===winner}))};
@@ -3830,8 +3845,15 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     $('singleSlashBtn').classList.add('locked-out');$('singleSlashBtn').classList.remove('armed');$('arena').classList.remove('armed');$('rtChip').classList.remove('show');
     if(winner){$('samuraiLeft').classList.add(winner===me?'dash-right':'defeated');$('samuraiRight').classList.add(winner===me?'defeated':'dash-left');}
     renderDots();renderRoster();renderSpeedBoard();renderSignalResult();$('speedBoard').classList.add('show');
-    if(m.end){a.finished=true;clearInterval(a.timer);Audio1.win();Vib.win();a.next=setTimeout(()=>{if(P===a){a.net.close();showVictory();}},1000);}
-    else {G.round++;if(a.role==='host')a.next=setTimeout(()=>{if(P===a)startRound();},2250);}
+    if(m.end){a.finished=true;a.finishedAt=Date.now();Audio1.win();Vib.win();if(a.role==='guest')a.next=setTimeout(()=>{if(P===a)showVictory();},1000);}
+    else G.round++;
+    if(a.role==='host')liveAdvance();
+  }
+  function liveAdvance(){
+    const a=P;if(!a||a.role!=='host'||!a.result||a.resultAcks.size!==a.count-1||a.advanced===a.result.seq)return;
+    a.advanced=a.result.seq;clearTimeout(a.next);
+    if(a.finished){liveSend('complete',{seq:a.result.seq});a.next=setTimeout(()=>{if(P===a){clearInterval(a.timer);a.net.close();showVictory();}},1000);}
+    else a.next=setTimeout(()=>{if(P===a){a.result=null;startRound();}},2250);
   }
   $('lobbyModes').addEventListener('click',e=>{const b=e.target.closest('[data-lmode]');if(b&&proEntitled){Audio1.ensure();setLobbyMode(b.dataset.lmode);}});
   $('roomCreateGo').onclick=()=>{if(proEntitled)liveOpen('host','room',liveCode(),Number($('roomSize').value));};
@@ -4327,7 +4349,7 @@ function makeQrSvg(text) {
 
 /* ---- Supabase Realtime（broadcast + presence だけ／SDKなし・DBなし） ---- */
 const QR_BASE_URL = 'https://signlinkjp.github.io/iai-game/';
-const QR_CHANNEL_PREFIX = 'iai-duel:';
+const QR_CHANNEL_PREFIX = 'iai-duel-v2:';
 const QR_RT = {
   url: 'https://siivncidktbuyqwsjeqd.supabase.co',
   key: 'sb_publishable_lrs0ilfAGmibFiiP4DHYaA_Bk7lgzuZ',
@@ -4440,13 +4462,13 @@ class IaiNet {
   handle(raw) {
     let m;
     try { m = JSON.parse(typeof raw === 'string' ? raw : String(raw)); } catch (_) { return; }
-    if (!m || !m.topic) return;
+    if (!m || !m.topic || (m.topic!=='phoenix'&&m.topic!=='realtime:'+this.topic)) return;
     if (m.event === 'phx_reply') {
       if (m.ref == null || String(m.ref) !== this.joinRef) return;
       const ok = m.payload && m.payload.status === 'ok';
       this.joined = ok;
       if (ok) { this.track(); this.onStatus && this.onStatus('joined'); }
-      else this.onStatus && this.onStatus('error');
+      else {this.onStatus && this.onStatus('error');if(this.ws)try{this.ws.close();}catch(_){}}
       return;
     }
     if (m.event === 'presence_state') { this.presence = m.payload || {}; this.emitPresence(); return; }
@@ -4465,7 +4487,7 @@ class IaiNet {
     }
     if (m.event === 'phx_close' || m.event === 'phx_error') {
       this.joined = false;
-      this.onStatus && this.onStatus('closed');
+      this.onStatus && this.onStatus('closed');if(this.ws)try{this.ws.close();}catch(_){}
     }
   }
   close() {
@@ -4495,13 +4517,13 @@ const QRSync = {
   addSample(t0, t1, t2) {
     if (![t0, t1, t2].every(Number.isFinite)) return null;
     const rtt = t2 - t0;
-    if (rtt < 0 || rtt > 4000) return null;
+    if (rtt < 0 || rtt > 500) return null;
     this.samples.push({ rtt: rtt, offset: t1 - (t0 + t2) / 2 });
     if (this.samples.length > 12) this.samples.shift();
     // 往復が最短の標本は上り下りの偏りが最小＝時計ズレの推定が一番正確
     let best = this.samples[0];
     for (const s of this.samples) if (s.rtt < best.rtt) best = s;
-    this.offset = best.offset; this.rtt = best.rtt; this.ready = true;
+    this.offset = best.offset; this.rtt = best.rtt; this.ready = this.samples.length>=3;
     return best;
   },
 };
@@ -4521,7 +4543,7 @@ function qrNewCode(n) {
   for (const b of crypto.getRandomValues(new Uint8Array(n || 6))) s += A[b % A.length];
   return s;
 }
-function qrUrl(code) { return QR_BASE_URL + '?room=' + encodeURIComponent(code || QR.code) + '&guest=1'; }
+function qrUrl(code) { return QR_BASE_URL + '?room=' + encodeURIComponent(code || QR.code) + '&guest=1&pv=2'; }
 function qrSetStatus(txt) { const el = $('qrStatus'); if (el) el.textContent = txt; }
 function qrChip(txt, live) {
   const el = $('netChip');
@@ -4549,7 +4571,7 @@ function qrShutdown() {
   Audio1.cancelScheduled();
   QRSync.reset();
   if (QR.net) { QR.net.close(); QR.net = null; }
-  QR.matchStarted = false; QR.ended = false; QR.peerKey = ''; QR.peerName = '';
+  QR.matchStarted = false; QR.localStarted=false; QR.ended = false; QR.peerKey = ''; QR.peerName = '';
   QR.seq = 0; QR.judgedSeq = 0; QR.hostRt = null; QR.guestRt = null;
   QR.targetTime = 0; QR.cueSeq = 0; QR.cueAt = 0; QR.localFxSeq = 0; QR.pendingPlan = null;
   if (QR.replanTimer) { clearTimeout(QR.replanTimer); QR.replanTimer = null; }
@@ -4590,11 +4612,7 @@ function qrPresence(members) {
     const guest = others.find(m => m.role === 'guest' && (!QR.peerKey || m.key === QR.peerKey));
     if(guest&&QR.leaveTimer){clearTimeout(QR.leaveTimer);QR.leaveTimer=null;}
     if (guest) {
-      if (!QR.matchStarted && !QR.peerKey) {
-        QR.peerKey = guest.key;
-        QR.peerName = String(guest.name || 'ゲスト').slice(0,24);
-        qrHostGuestArrived();
-      }
+      // Admission is by explicit hello, not presence alone.
     } else if (QR.matchStarted && QR.peerKey && !QR.ended) {
       qrHostPeerGoneSoon();
     }
@@ -4642,7 +4660,7 @@ function qrHostGuestArrived() {
 
 function qrBeginLocal(role) {
   QR.role = role;
-  QR.starting = true;
+  QR.starting = true; QR.localStarted=true;
   if (role === 'guest') {
     qrGuestChrome();
     closeModal('qrInviteModal');
@@ -4696,7 +4714,7 @@ function qrPlanRound() {
   QR.hostRt = null; QR.guestRt = null; QR.localFxSeq = 0;
   // 合図そのものではなく「未来の発火時刻」を先に配る。
   // これでゲストは通信の往復を待たず、指定時刻ちょうどに自分で鳴らせる。
-  const delay = 1500 + Math.random() * 13500;
+  const delay = 3000 + Math.random() * 12000;
   const targetTime = Date.now() + delay;
   QR.targetTime = targetTime;
   qrSend('next', { seq: QR.seq, targetTime: targetTime, round: G.round });
@@ -5039,7 +5057,7 @@ function qrEvent(ev, p) {
       return;
     }
     if (ev === 'hello') {
-      if (QR.matchStarted) qrSend('welcome', { name: QR.name, to: QR.peerKey });
+      if (QR.matchStarted) {qrSend('welcome', { name: QR.name, to: QR.peerKey });if(QR.localStarted&&!QR.ended)qrSend('start',{name:QR.name,to:QR.peerKey});}
       else qrHostGuestArrived();
       return;
     }
@@ -5084,11 +5102,8 @@ function qrEvent(ev, p) {
     if (!QR.matchStarted || QR.ended) return;
     const seq = Number(p.seq) || QR.seq;
     if (QR.cueSeq === seq) return; // 同期タイマーで既に鳴らし済み
-    QR.seq = seq;
-    QR.cueAt = Date.now();
-    QR.cueSeq = seq;
-    qrGuestCue();
-    IaiDiag.cue.push({ role: 'guest', seq: seq, at: QR.cueAt, scheduled: false, fallback: true, offset: Math.round(QRSync.offset), rtt: QRSync.rtt });
+    if(seq!==QR.seq)return;
+    qrSend('bye',{});qrGuestEnded('同期エラー','合図が同期できませんでした。新しい招待で再試行してください。');
     return;
   }
   if (ev === 'pong') {
@@ -5202,7 +5217,7 @@ if (qrPrevBtn) qrPrevBtn.addEventListener('click', () => {
 });
 
 /* --- ゲストとして起動（?room=XXXX&guest=1） --- */
-function qrGuestEnter(room) {
+function qrGuestEnter(room, version) {
   QR.role = 'guest';
   QR.code = room || '';
   QR.tag = qrNewCode(4);
@@ -5216,7 +5231,8 @@ function qrGuestEnter(room) {
   const gt = $('guestWaitTitle'); if (gt) gt.textContent = S.lang === 'en' ? 'Connecting to the host…' : 'ホストに接続中…';
   const gn = $('guestWaitNote'); if (gn) gn.textContent = S.lang === 'en' ? 'Joining the room in this QR code. Please wait.' : 'QRコードのルームに接続しています。そのままお待ちください。';
   qrChip('');
-  if (!QR.code) {
+  if (version!=='2') {qrGuestEnded('バージョンが異なります','ホストのアプリを最新版に更新し、新しいQRコードを読み込んでください。');return;}
+  if (!/^[A-HJ-NP-Z2-9]{6}$/.test(QR.code)) {
     qrGuestEnded('ルームが指定されていません', 'QRコードのURLをそのまま開いてください。');
     return;
   }
@@ -5234,7 +5250,7 @@ function qrGuestEnter(room) {
 const qrParams = new URLSearchParams(location.search);
 if (qrParams.get('guest') === '1') {
   const room = String(qrParams.get('room') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
-  setTimeout(() => qrGuestEnter(room), 30);
+  setTimeout(() => qrGuestEnter(room, qrParams.get('pv')), 30);
 }
 
 /* ===================== 筆文字バナー（IAI ロゴと同じ筆致） ===================== */
