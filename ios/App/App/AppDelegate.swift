@@ -127,6 +127,7 @@ public class StoreKitPlugin: CAPPlugin, CAPBridgedPlugin {
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "getProducts", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "entitlement", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "onlinePurchaseEvidence", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "purchase", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "restore", returnType: CAPPluginReturnPromise)
     ]
@@ -205,6 +206,27 @@ public class StoreKitPlugin: CAPPlugin, CAPBridgedPlugin {
         Task {
             let owned = await StoreKitPlugin.owns(id)
             call.resolve(["entitled": owned])
+        }
+    }
+
+    // Online authorization evidence only. Never grant server access from this local result.
+    // Only IAI's verified, non-revoked purchase may leave the StoreKit bridge.
+    @objc public func onlinePurchaseEvidence(_ call: CAPPluginCall) {
+        guard #available(iOS 15.0, *), Bundle.main.bundleIdentifier == "jp.signlink.Iai" else {
+            call.resolve(["available": false])
+            return
+        }
+        Task {
+            for await result in Transaction.currentEntitlements {
+                guard case .verified(let transaction) = result,
+                      transaction.productID == "jp.signlink.Iai.pro",
+                      transaction.productType == .nonConsumable,
+                      transaction.revocationDate == nil,
+                      !transaction.isUpgraded else { continue }
+                call.resolve(["available": true, "signedTransaction": result.jwsRepresentation])
+                return
+            }
+            call.resolve(["available": false])
         }
     }
 
