@@ -90,11 +90,14 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--headed', action='store_true')
     ap.add_argument('--timeout', type=float, default=120.0)
+    ap.add_argument('--url', default=None, help='デプロイ済みのURLで検査する（省略時はローカルの index.html）')
     args = ap.parse_args()
 
     port = free_port()
-    server = start_server(port)
-    base = f'http://127.0.0.1:{port}/index.html'
+    server = start_server(port) if not args.url else None
+    base = args.url or f'http://127.0.0.1:{port}/index.html'
+    if args.url and '?' not in base:
+        base = base.rstrip('/') + '/'
     errors = {'host': [], 'guest': []}
     result = {'ok': False}
     deadline = time.time() + args.timeout
@@ -114,7 +117,7 @@ def main():
             guest.on('pageerror', lambda e: errors['guest'].append(str(e)))
 
             print('[1/6] ホストがQRルームを発行')
-            host.goto(base, wait_until='domcontentloaded')
+            host.goto(base, wait_until='load')
             host.wait_for_selector('#qrInviteBtn', state='visible', timeout=30000)
             host.click('#qrInviteBtn')
             host.wait_for_function(
@@ -126,7 +129,6 @@ def main():
 
             print('[2/6] ゲストが招待URLから参加')
             guest.goto(f'{base}?room={code}&guest=1', wait_until='domcontentloaded')
-            # 1本目はゲストが反応しない（ホストの手応えがネットワーク非依存であることを測る）
             guest.wait_for_selector('#singleSlashBtn', state='attached', timeout=30000)
             set_auto_tap(guest, 5000, True)
 
@@ -219,7 +221,8 @@ def main():
             host_br.close()
             guest_br.close()
     finally:
-        server.terminate()
+        if server:
+            server.terminate()
 
     print(json.dumps(result, ensure_ascii=False, indent=2))
     print('RESULT:', 'PASS' if result.get('ok') else 'FAIL')
