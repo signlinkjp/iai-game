@@ -35,3 +35,11 @@ https://supabase.com/docs/guides/realtime/settings
 - 購入検証結果から2 RPCを呼ぶ admission-handler.mjs を保存。模擬HTTP 10/10。実Apple SDK/認証セッション/秘密鍵/Edge Function未接続。自動クイックマッチのサーバー側実装、ルーム開始・終了・更新、セッション失効、private channel認可とクライアント接続は未完成。
 - 実行環境のDNSは依然として対象Realtimeホストを解決できない。管理APIと実DBの成功はWebSocket対戦の成功ではない。無料QR、クイック、4人の実通信試験未実施。
 - 既存Build 12、main、PRO配布ロック、既存共有Realtime設定を保持。正式配布なし。
+
+## 継続作業: サーバー側クイック・ルーム管理
+- 実DBの iai_private.quick_queue、service_role 専用 iai_quick_v1 / iai_room_state_v1 を追加。SQLは server/iai-pro/iai_quick_lifecycle_v1.sql。共有Realtime設定、他ゲームのテーブル・ポリシーは未変更。
+- クイックは購入権利が有効な待機者を先着順で2人組にする。相手の指定なし、CPU補充なし。IAI専用のトランザクションロックで二重割当を抑止。待機期限30秒、ルーム期限10分。現状はDB入場管理のみ、WebSocketには未接続。
+- ルームは所属者のみ状態取得、ホストのみ開始、定員全員の有効購入権利を確認、所属者による中断、開始後の新規参加拒否。実際の端末準備/合図の確認は別途必要。
+- 実DBの合成fixtureによる19検査グループPASS（未購入拒否、自分とのマッチ拒否、4人を独立した2組へ割当、同じ部屋の取得、無関係者拒否、ホスト限定開始、退出、期限切れ、4人開始、途中参加拒否など）。同時実行負荷試験は未実施。rollback後に auth.users / grants / rooms / members / queue 全0件を確認。
+- admission-handler.mjs を room / quick / state の実DB RPC契約へ更新。クライアントが送った user_id / environment は無視。認証結果のみを使用。模擬HTTP 16/16 PASS、tests/iai-admission-routing.test.mjsに保存。実HTTPデプロイではない。
+- Apple SDK・App Store Server APIの鍵・Authの実セッション・既存購入の移行・private channel・クライアント接続・期限切れの継続管理/掃除は未完成。直接ネットワーク接続はDNS失敗を再確認。QR・クイック・4人の実WebSocket試験は未合格。全合格までPRO配布ロックを維持する。
