@@ -892,7 +892,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
       </div>
 
       <button class="online-btn" id="qrInviteBtn" style="border-style:solid;border-color:rgba(255,204,77,.45);background:linear-gradient(135deg,rgba(255,154,60,.16),rgba(56,189,248,.12));margin-bottom:8px;"><span aria-hidden="true">📱</span><span class="ob-text" data-i18n="bQrInvite" data-i18n-break="（(">QRコード招待対戦（相手はWebで参加）</span></button>
-      <button class="online-btn" id="onlineBtn"><span>🌐 PRO</span><span data-i18n="bOnline">オンライン練習ロビー（AI相手）</span></button>
+      <button class="online-btn" id="onlineBtn"><span>🌐 PRO</span><span data-i18n="bOnline">オンライン対戦 · PRO</span></button>
 
       <button class="btn ghost" id="wardrobeBtn" data-i18n="wardrobeTitle">👑 PRO キャラクター・名前設定</button>
       <div class="link-row">
@@ -1033,7 +1033,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
   <!-- ===================== ロビー ===================== -->
   <section id="lobbyScreen" class="screen">
     <div class="lobby-head">
-      <h2 data-i18n="lobbyTitle">オンライン練習（AI相手）</h2>
+      <h2 data-i18n="lobbyTitle">オンライン対戦</h2>
       <button class="back-arrow" id="lobbyBackBtn"><span aria-hidden="true">←</span><span data-i18n="back">戻る</span></button>
     </div>
     <div class="card lobby-panel">
@@ -1050,7 +1050,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
         <div class="spinner" id="lobbySpinner" style="display:none;"></div>
         <div style="flex:1;min-width:0;">
           <div class="status-text" id="lobbyStatus">モードを選んで対戦相手を探しましょう</div>
-          <div class="status-sub" id="lobbySub">現在はAI相手との模擬対戦です</div>
+          <div class="status-sub" id="lobbySub">実際のプレイヤーと通信対戦します。</div>
         </div>
       </div>
 
@@ -1068,7 +1068,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
         <div class="avatar">👹</div>
         <div class="rival-meta">
           <div class="rival-name" id="rivalName">紅侍</div>
-          <div class="rival-ping" id="rivalPing">32 ms · 模擬プレイヤー</div>
+          <div class="rival-ping" id="rivalPing"></div>
         </div>
         <span style="font-size:var(--t13);">🌐</span>
       </div>
@@ -1085,7 +1085,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
 
       <button class="btn gold" id="startOnlineBtn" disabled data-i18n="startOnline">対戦開始（2人戦）</button>
     </div>
-    <div class="footer" data-i18n="lobbyNote">※ 現在はAI相手との模擬オンライン対戦です。実際の通信対戦は「QRコード招待対戦」をご利用ください</div>
+    <div class="footer" data-i18n="lobbyNote">無料QRは1招待につき1試合。クイックと部屋はPRO。</div>
   </section>
 
   <!-- ===================== 勝利 ===================== -->
@@ -1948,6 +1948,25 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
   }
   let S = loadSettings();
   function saveSettings() { try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch (e) {} }
+  // IAI online v1: replace practice text with live mode rules across 12 locales.
+  const liveCopy = {
+    ja:['オンライン対戦','オンライン対戦（人間同士）','実際のプレイヤーと通信対戦します。','無料QRは招待1回につき1試合（3本先取）。クイック・部屋対戦はPRO。','QRコード招待対戦（無料・1試合）','クイックマッチ（2人）','フレンド部屋（最大4人）','対戦開始','CPU戦（初級）','QRコード招待（無料・1試合）','クイックマッチとフレンド部屋はPROです。'],
+    en:['Online matches','Online matches','Play against real people online.','Free QR: one first-to-three match per invite. Quick and rooms require PRO.','QR Invite Duel (free, one match)','Quick match (2 players)','Friend rooms (up to 4)','Start match','CPU (easy)','Free QR invite (one match)','Quick matches and friend rooms require PRO.'],
+    'zh-CN':['联机对战','联机对战','与真人联机对战。','免费QR每次邀请限一场（三胜）。快速与房间需PRO。','QR邀请对战（免费一场）','快速匹配（2人）','好友房间（最多4人）','开始对战','CPU初级','免费QR邀请（1场）','快速匹配与好友房间需PRO。'],
+    'zh-TW':['連線對戰','連線對戰','與真人連線對戰。','免費QR每次邀請限一場（三勝）。快速與房間需PRO。','QR邀請對戰（免費一場）','快速配對（2人）','好友房間（最多4人）','開始對戰','CPU初級','免費QR邀請（1場）','快速配對與好友房間需PRO。'],
+    ko:['온라인 대전','온라인 대전','실제 플레이어와 대전합니다.','무료 QR은 초대당 1경기(3선승). 빠른 대전과 방은 PRO.','QR 초대 대전 (무료 1경기)','빠른 대전 (2명)','친구 방 (최대 4명)','대전 시작','CPU 초급','무료 QR 초대 (1경기)','빠른 대전과 친구 방은 PRO입니다.'],
+    es:['Duelo online','Duelo online','Juega contra personas reales.','QR gratis: una partida a 3 victorias por invitación. Rápida y salas: PRO.','Invitación QR (gratis, una partida)','Partida rápida (2)','Sala de amigos (hasta 4)','Empezar','CPU fácil','QR gratis (una partida)','Las partidas rápidas y salas requieren PRO.'],
+    fr:['Duel en ligne','Duel en ligne','Affrontez de vrais joueurs.','QR gratuit : un match en 3 points par invitation. Rapide et salons : PRO.','Invitation QR (gratuite, un match)','Match rapide (2)','Salon amis (jusqu’à 4)','Démarrer','CPU facile','Invitation QR gratuite (un match)','Match rapide et salons : PRO.'],
+    de:['Online-Duell','Online-Duell','Spiele gegen echte Menschen.','Gratis-QR: ein Match bis 3 Siege pro Einladung. Schnellspiel und Räume: PRO.','QR-Einladung (gratis, ein Match)','Schnellspiel (2)','Freundesraum (bis 4)','Starten','CPU leicht','Gratis-QR (ein Match)','Schnellspiel und Räume benötigen PRO.'],
+    pt:['Duelo online','Duelo online','Jogue contra pessoas reais.','QR grátis: uma partida até 3 vitórias por convite. Rápida e salas: PRO.','Convite QR (grátis, uma partida)','Partida rápida (2)','Sala de amigos (até 4)','Iniciar','CPU fácil','QR grátis (uma partida)','Partidas rápidas e salas exigem PRO.'],
+    it:['Duello online','Duello online','Sfida giocatori reali.','QR gratis: una partita a 3 vittorie per invito. Rapida e stanze: PRO.','Invito QR (gratis, una partita)','Partita rapida (2)','Stanza amici (fino a 4)','Inizia','CPU facile','QR gratis (una partita)','Partite rapide e stanze richiedono PRO.'],
+    th:['ดวลออนไลน์','ดวลออนไลน์','เล่นกับผู้เล่นจริง','QR ฟรีหนึ่งแมตช์ต่อคำเชิญ ชนะ 3 ครั้ง โหมดเร็วและห้องต้อง PRO','เชิญ QR (ฟรี 1 แมตช์)','จับคู่ด่วน (2 คน)','ห้องเพื่อน (สูงสุด 4)','เริ่ม','CPU ง่าย','เชิญ QR ฟรี 1 แมตช์','จับคู่ด่วนและห้องต้อง PRO'],
+    vi:['Đấu online','Đấu online','Đấu với người thật.','QR miễn phí một trận thắng 3 mỗi lời mời. Đấu nhanh và phòng cần PRO.','Mời QR (miễn phí 1 trận)','Đấu nhanh (2 người)','Phòng bạn bè (tối đa 4)','Bắt đầu','CPU dễ','Mời QR miễn phí (1 trận)','Đấu nhanh và phòng cần PRO.']
+  };
+  for(const [lang,d] of Object.entries(I18N)){
+    const a=liveCopy[lang]||liveCopy.en;
+    Object.assign(d,{bOnline:a[0]+' · PRO',lobbyTitle:a[1],lobbyIdleSub:a[2],lobbyNote:a[3],bQrInvite:a[4],lmQuick:a[5],proPro2:a[5],proPro3:a[6],startOnline:a[7],proFree1:a[8],proFree3:a[9],h6step:a[3],howtoNote:a[10],lobbyNoCode:'8 characters / ABCDEFGH'});
+  }
   function t(key, params) {
     const dict = I18N[S.lang] || I18N.ja;
     let v = dict[key];
@@ -2272,8 +2291,8 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     const D = {
       ja: [
         ['取得する情報', '本アプリは、氏名・メールアドレス・電話番号・連絡先などの個人情報を一切取得しません。アカウント登録もありません。'],
-        ['端末内の保存', '設定（効果音・BGM・バイブ・文字サイズ・言語・オープニング・キャラクター・衣装色・任意のユーザー名）および戦績を、お使いの端末のブラウザ内（localStorage）に保存します。外部への送信は行いません。'],
-        ['通信対戦について', 'QRコード招待対戦では、試合の進行に必要なルームID・キャラクター名（任意）・反応タイム・勝敗のみを対戦用サーバー（Supabase Realtime）へ送信します。氏名・メール・電話番号・連絡先・位置情報は送信しません。CPU戦・1台2人戦・4人一斉早抜きは通信せず、端末内だけで動作します。'],
+        ['端末内の保存', '設定（効果音・BGM・バイブ・文字サイズ・言語・オープニング・キャラクター・衣装色・任意のユーザー名）および戦績を、お使いの端末のブラウザ内（localStorage）に保存します。通信対戦で送信する情報は次の項目のとおりです。'],
+        ['通信対戦について', 'QR・クイック・部屋対戦では、ルームID・一時プレイヤーID・ゲーム内表示名・時計同期情報・反応タイム・勝敗を対戦用サーバー（Supabase Realtime）へ送信します。クイック・部屋では送信したチャットやスタンプも相手に届きます。個人情報をチャットに入力しないでください。CPU戦・同一端末対戦は端末内だけで動作します。'],
         ['解析・広告', 'アクセス解析SDK・広告SDK・トラッキングは使用していません。'],
         ['端末の機能', 'バイブレーションは対応端末の振動のみに使用します。カメラ・マイク・位置情報・写真へのアクセスは行いません。'],
         ['お子さまの利用', '個人情報を取得しないため、年齢を問わず安心してご利用いただけます。'],
@@ -2282,8 +2301,8 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
       ],
       en: [
         ['Information we collect', 'This app collects no personal information — no name, email, phone number, contacts, or account registration.'],
-        ['Storage on your device', 'Your settings (sound, BGM, vibration, text size, language, opening, character, outfit color and optional username) and match records are stored in this browser via localStorage. Nothing is sent anywhere.'],
-        ['Online play', 'QR-invite duels send only the room ID, character name (optional), reaction times and the result needed to run the match, through a match server (Supabase Realtime). Real name, email, phone number, contacts and location are never sent. CPU, one-device 2P and 4-player rush modes run entirely on the device with no networking.'],
+        ['Storage on your device', 'Your settings (sound, BGM, vibration, text size, language, opening, character, outfit color and optional username) and match records are stored in this browser via localStorage. See Online play for match data sent over the network.'],
+        ['Online play', 'QR, quick and room matches send room and temporary player IDs, game display names, clock synchronization, reaction times and results through Supabase Realtime. Quick and room matches also transmit sent chat and stamps. Do not enter personal information in chat. Local modes do not use match networking.'],
         ['Analytics and ads', 'No analytics SDKs, ad SDKs, or tracking are used.'],
         ['Device features', 'Vibration is used only to buzz supported devices. No access to camera, microphone, location, or photos.'],
         ['Children', 'Because no personal data is collected, the app is safe for all ages.'],
@@ -2736,10 +2755,11 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
 
   function startMatch(mode, opts) {
     opts = opts || {};
+    if(mode==='online')return;
     if (openingTimer) { /* noop */ }
     if (mode === 'pro4p') {
       if (!proEntitled) { openModal('proModal'); return; }
-      G.line = normalizeLine(opts.line || Lineup);
+      G.line = opts.liveParts ? {humans:1,cpus:0,diff:'easy'} : normalizeLine(opts.line || Lineup);
     }
     if ((mode === 'cpu' && !cpuAllowed(G.diff)) || (mode === 'pro4p' && !proEntitled)) { openModal('proModal'); return; }
     chooseMatchScene();
@@ -2860,8 +2880,8 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     if (G.mode === 'qr' || P?.playing) return; // network host schedules/judges
     const cpuDiff = G.mode === 'pro4p' ? (G.line && G.line.diff) : G.diff;
     const [mn, mx] = CPU_RANGE[cpuDiff] || CPU_RANGE.easy;
-    if (G.mode === 'cpu' || G.mode === 'online') {
-      const ms = G.mode === 'online' ? rnd(210, 330) : rnd(mn, mx);
+    if (G.mode === 'cpu') {
+      const ms = rnd(mn, mx);
       G.targets.r1 = ms;
       T.set(() => {
         if (G.phase === 'ready') { G.p2Rt = ms; resolveRound('p2'); }
@@ -3704,7 +3724,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
   function liveOpen(role,mode,code,count,expected){
     if(!proEntitled||!liveValidCode(code)||!Number.isInteger(count)||count<2||count>4)return;
     const oldId=mode==='quick'?P?.net.id:null;liveClose(false);
-    const net=new IaiNet();net.id=oldId||liveId();const me={id:net.id,name:liveName(p1Name())};
+    const net=new IaiNet();net.id=oldId||liveId();const me={id:net.id,name:liveName(names().p1)};
     const a={net,role,mode,code,count,expected,roster:role==='host'?[me]:[],host:role==='host'?net.id:null,ready:false,playing:false,started:Date.now(),last:new Map(),readyIds:new Set(),samples:[],offset:0,seq:0,inputs:new Map(),scores:{},lastResult:0,seenHost:Date.now()};P=a;
     net.onStatus=x=>{if(P===a&&x==='joined'&&role==='guest')liveSend('hello',{name:me.name});};
     net.onEvent=(e,m)=>{if(P===a)liveEvent(e,m);};
@@ -3764,7 +3784,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     const a=P;if(!a||!proEntitled)return;a.playing=true;a.scores=Object.fromEntries(a.roster.map(r=>[r.id,0]));
     const ordered=[...a.roster.filter(r=>r.id===a.net.id),...a.roster.filter(r=>r.id!==a.net.id)];
     const parts=ordered.map((r,i)=>({id:i?'net'+i:'p1',peer:r.id,kind:'human',slot:i+1,icon:['🔵','🔴','🟢','🟡'][i],armor:['blue','red','green','gold'][i],name:r.name,score:0,rt:null}));
-    Audio1.ensure();startMatch('pro4p',{line:{humans:1,cpus:1,diff:'easy'},liveParts:parts});qrChip('🌐 '+a.roster.length+'P',true);
+    Audio1.ensure();startMatch('pro4p',{liveParts:parts});qrChip('🌐 '+a.roster.length+'P',true);
   }
   function livePlan(){
     const a=P;if(!a?.playing)return;
@@ -3810,7 +3830,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     $('singleSlashBtn').classList.add('locked-out');$('singleSlashBtn').classList.remove('armed');$('arena').classList.remove('armed');$('rtChip').classList.remove('show');
     if(winner){$('samuraiLeft').classList.add(winner===me?'dash-right':'defeated');$('samuraiRight').classList.add(winner===me?'defeated':'dash-left');}
     renderDots();renderRoster();renderSpeedBoard();renderSignalResult();$('speedBoard').classList.add('show');
-    if(m.end){a.finished=true;clearInterval(a.timer);Audio1.win();Vib.win();T.set(showVictory,1000);}
+    if(m.end){a.finished=true;clearInterval(a.timer);Audio1.win();Vib.win();a.next=setTimeout(()=>{if(P===a){a.net.close();showVictory();}},1000);}
     else {G.round++;if(a.role==='host')a.next=setTimeout(()=>{if(P===a)startRound();},2250);}
   }
   $('lobbyModes').addEventListener('click',e=>{const b=e.target.closest('[data-lmode]');if(b&&proEntitled){Audio1.ensure();setLobbyMode(b.dataset.lmode);}});
@@ -4498,7 +4518,7 @@ const QR = {
 function qrNewCode(n) {
   const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   let s = '';
-  for (let i = 0; i < (n || 6); i++) s += A[Math.floor(Math.random() * A.length)];
+  for (const b of crypto.getRandomValues(new Uint8Array(n || 6))) s += A[b % A.length];
   return s;
 }
 function qrUrl(code) { return QR_BASE_URL + '?room=' + encodeURIComponent(code || QR.code) + '&guest=1'; }
@@ -4567,18 +4587,18 @@ function qrPresence(members) {
   if (!QR.net || !QR.code) return;
   const others = (members || []).filter(m => m && m.key && m.key !== QR.net.id);
   if (QR.role === 'host') {
-    const guest = others.find(m => m.role === 'guest');
+    const guest = others.find(m => m.role === 'guest' && (!QR.peerKey || m.key === QR.peerKey));
     if (guest) {
       if (!QR.matchStarted && !QR.peerKey) {
         QR.peerKey = guest.key;
-        QR.peerName = guest.name || 'ゲスト';
+        QR.peerName = String(guest.name || 'ゲスト').slice(0,24);
         qrHostGuestArrived();
       }
     } else if (QR.matchStarted && QR.peerKey && !QR.ended) {
       qrHostPeerGoneSoon();
     }
   } else if (QR.role === 'guest') {
-    const host = others.find(m => m.role === 'host');
+    const host = others.find(m => m.role === 'host' && (!QR.peerKey || m.key === QR.peerKey));
     if (host) {
       if (!QR.peerKey) {
         QR.peerKey = host.key;
@@ -4601,7 +4621,7 @@ function qrHostGuestArrived() {
   QR.matchStarted = true;
   if (QR.leaveTimer) { clearTimeout(QR.leaveTimer); QR.leaveTimer = null; }
   qrSetStatus('ゲストが参加しました！ まもなく対戦開始…');
-  qrSend('welcome', { name: QR.name });
+  qrSend('welcome', { name: QR.name, to: QR.peerKey });
   setTimeout(() => {
     if (!QR.matchStarted || QR.ended) return;
     const modal = $('qrInviteModal');
@@ -4612,7 +4632,7 @@ function qrHostGuestArrived() {
       qrChip('');
       return;
     }
-    qrSend('start', { name: QR.name });
+    qrSend('start', { name: QR.name, to: QR.peerKey });
     qrBeginLocal('host');
   }, 800);
 }
@@ -4995,9 +5015,13 @@ function qrGuestChrome() {
 
 /* --- イベント受信 --- */
 function qrEvent(ev, p) {
+  if (!p || typeof p.from !== 'string' || !QR.net || p.from===QR.net.id || (p.to && p.to!==QR.net.id)) return;
   if (QR.role === 'host') {
+    if (ev==='hello' && !QR.peerKey && !QR.matchStarted && !QR.ended) { QR.peerKey=p.from; QR.peerName=String(p.name||'Guest').slice(0,24); }
+    if (!QR.peerKey || p.from!==QR.peerKey) { if(ev==='hello')qrSend('full',{to:p.from}); return; }
+    if(QR.ended)return;
     if (ev === 'tap') {
-      if (p.seq !== QR.seq || QR.hostRt === 'FOUL') return;
+      if (!QR.matchStarted || !QR.seq || p.seq !== QR.seq || QR.hostRt === 'FOUL' || QR.guestRt !== null) return;
       const rt = Number(p.rt);
       if (!isFinite(rt) || rt < 1 || rt > 5000) return;
       QR.guestRt = Math.round(rt);
@@ -5005,13 +5029,13 @@ function qrEvent(ev, p) {
       return;
     }
     if (ev === 'foul') {
-      if (p.seq !== QR.seq) return;
+      if (!QR.matchStarted || !QR.seq || p.seq !== QR.seq || QR.guestRt !== null) return;
       QR.guestRt = 'FOUL';
       qrHostJudge(true);
       return;
     }
     if (ev === 'hello') {
-      if (QR.matchStarted) qrSend('welcome', { name: QR.name });
+      if (QR.matchStarted) qrSend('welcome', { name: QR.name, to: QR.peerKey });
       else qrHostGuestArrived();
       return;
     }
@@ -5029,8 +5053,11 @@ function qrEvent(ev, p) {
     return;
   }
   if (QR.role !== 'guest') return;
+  if(ev==='full' && p.to===QR.net.id && (!QR.peerKey||p.from===QR.peerKey)){qrGuestEnded('対戦に参加できません','この招待は使用中です。新しい招待を受け取ってください。');return;}
+  if (!QR.peerKey && ev==='welcome' && p.to===QR.net.id) QR.peerKey=p.from;
+  if (!QR.peerKey || p.from!==QR.peerKey) return;
   if (ev === 'welcome') {
-    QR.peerName = p.name || QR.peerName || 'ホスト';
+    QR.peerName = String(p.name || QR.peerName || 'ホスト').slice(0,24);
     if (!QR.matchStarted) qrGuestHostSeen();
     return;
   }
@@ -5072,7 +5099,7 @@ function qrEvent(ev, p) {
     if (st) { st.className = 'signal-text net-wait'; st.textContent = S.lang === 'en' ? 'Re-aligning…' : '見合い直し…'; }
     return;
   }
-  if (ev === 'round') { qrGuestRound(p); return; }
+  if (ev === 'round' && QR.matchStarted && p.seq===QR.seq) { qrGuestRound(p); return; }
   if (ev === 'replay') {
     if (QR.ended) return;
     const st = $('signalText');
@@ -5090,7 +5117,7 @@ function qrResetInvite() {
   QR.role = 'host';
   QR.code = qrNewCode(6);
   QR.tag = qrNewCode(4);
-  QR.name = p1Name();
+  QR.name = names().p1;
   QR.matchStarted = false; QR.ended = false;
   renderQrInvite();
 }
@@ -5107,7 +5134,7 @@ function renderQrInvite() {
 
 function qrOpenHostModal() {
   if (qrIsGuest()) return;
-  if (QR.role === 'host' && QR.net && QR.code && !QR.ended) {
+  if (QR.role === 'host' && QR.net && QR.code && !QR.ended && !QR.matchStarted) {
     renderQrInvite();
     openModal('qrInviteModal');
     return;
@@ -5175,7 +5202,7 @@ function qrGuestEnter(room) {
   QR.role = 'guest';
   QR.code = room || '';
   QR.tag = qrNewCode(4);
-  QR.name = p1Name();
+  QR.name = names().p1;
   qrGuestChrome();
   $('titleScreen').classList.remove('active');
   $('lobbyScreen').classList.remove('active');
