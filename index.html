@@ -4720,9 +4720,6 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
   function onlJudge(deadline) {
     if (ONL.role !== 'host' || G.mode !== 'onl' || ONL.ended) return;
     if (!ONL.seq || ONL.judgedSeq === ONL.seq) return;
-    if (G.phase !== 'ready' && G.phase !== 'grace' && !deadline) {
-      // 合図前のお手付きだけはすぐ拾う
-    }
     const n = ONL.seats.length;
     const vals = [];
     for (let i = 0; i < n; i++) vals.push(ONL.times[i] === undefined ? null : ONL.times[i]);
@@ -4991,7 +4988,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
       if (st) { st.className = 'signal-text net-wait'; st.textContent = (S.lang === 'en' ? 'Re-aligning…' : '見合い直し…'); }
       return;
     }
-    if (ev === 'rematch') { onlStartRematch(false); return; }
+    if (ev === 'rematch') { onlApplyRematch(p); return; }
   }
 
   /* ---- 退出・再戦 ---- */
@@ -5048,6 +5045,17 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     toast(t('onlRetrySent'));
   }
 
+  function onlApplyRematch(p) {
+    if (G.mode !== 'onl' || ONL.state !== 'done') return;
+    if (Array.isArray(p.seats) && p.seats.length >= 2) {
+      ONL.seats = p.seats.map((s, i) => ({ key: s.key, name: onlCleanName(s.name, i + 1), icon: s.icon || ['🔵', '🔴', '🟢', '🟡'][i], armor: s.armor || ['blue', 'red', 'green', 'gold'][i] }));
+      const idx = ONL.seats.findIndex(s => s.key === ONL.net.id);
+      if (idx < 0) { goTitle(); return; }
+      ONL.mySeat = idx;
+    }
+    onlStartRematch(false);
+  }
+
   function onlStartRematch(broadcast) {
     if (G.mode !== 'onl' || ONL.state !== 'done') return;
     const alive = ONL.seats.filter(s => !ONL.left[s.key]);
@@ -5056,7 +5064,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     ONL.scores = alive.map(() => 0);
     ONL.mySeat = Math.max(0, alive.findIndex(s => s.key === ONL.net.id));
     ONL.left = {}; ONL.ended = false; ONL.seq = 0; ONL.judgedSeq = 0; ONL.times = []; ONL.myTime = null; ONL.state = 'playing';
-    if (broadcast) onlSend('rematch', {});
+    if (broadcast) onlSend('rematch', { seats: alive });
     const b = $('vicRetryBtn'); if (b) b.textContent = t('vicRetry');
     startMatch('onl', {});
   }
