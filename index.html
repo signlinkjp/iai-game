@@ -4834,7 +4834,7 @@ function qrResolve(winner, foulBy) {
 function qrDeliver(result,winner){
   const net=QR.net, began=Date.now();QR.delivery=result;QR.deliveryAck=0;
   const tick=()=>{if(QR.net!==net||QR.delivery!==result)return;
-    if(QR.deliveryAck===result.seq){if(result.end){qrSend('complete',{seq:result.seq});QR.ended=true;qrChip('');QR.delivery=null;QR.deliveryNext=setTimeout(()=>{if(QR.net===net){net.close();QR.net=null;startVictoryDance(winner==='host'?'p1':'p2');}},1100);}else{QR.delivery=null;QR.deliveryNext=setTimeout(()=>{if(QR.net===net&&!QR.ended)startRound();},2250);}return;}
+    if(QR.deliveryAck===result.seq){if(result.end){QR.ended=true;qrChip('');QR.delivery=null;const until=Date.now()+4000;const complete=()=>{if(QR.net!==net)return;qrSend('complete',{seq:result.seq});if(Date.now()>=until){net.close();QR.net=null;startVictoryDance(winner==='host'?'p1':'p2');}else QR.deliveryNext=setTimeout(complete,600);};complete();}else{QR.delivery=null;QR.deliveryNext=setTimeout(()=>{if(QR.net===net&&!QR.ended)startRound();},2250);}return;}
     if(Date.now()-began>12000){qrSend('bye',{});qrEndHost('結果の同期ができませんでした');return;}
     qrSend('round',result);QR.deliveryTimer=setTimeout(tick,600);
   };tick();
@@ -4877,11 +4877,11 @@ function qrHostPeerGoneSoon() {
 
 function qrEndHost(reason) {
   QR.ended = true;
-  qrClearTimers();
+  qrClearTimers();T.clear();CueClock.clear();Audio1.cancelScheduled();
   qrChip('');
   if (typeof toast === 'function') toast(reason);
   if (QR.net) { QR.net.close(); QR.net = null; }
-  setTimeout(() => { T.clear(); G.phase = 'idle'; goTitle(); }, 700);
+  G.phase='idle';setTimeout(() => { if(QR.ended&&G.phase==='idle') {T.clear();goTitle();} }, 700);
 }
 
 /* --- ゲスト側 --- */
@@ -5080,7 +5080,7 @@ function qrEvent(ev, p) {
       if (isFinite(t0)) qrSend('pong', { t0: t0, t1: Date.now() });
       return;
     }
-    if (ev === 'late') { qrHostReplan(Number(p.seq)); return; }
+    if (ev === 'late') { if(Number(p.seq)===QR.seq&&!QR.delivery){qrSend('bye',{});qrEndHost('合図の同期が間に合いませんでした');} return; }
     return;
   }
   if (QR.role !== 'guest') return;
@@ -5101,8 +5101,8 @@ function qrEvent(ev, p) {
     return;
   }
   if (ev === 'next') {
-    if (!QR.matchStarted || QR.ended) return;
-    if (G.phase === 'countdown' || G.phase === 'idle') { QR.pendingPlan = p; return; }
+    if (!QR.matchStarted || QR.ended || !Number.isSafeInteger(p.seq) || p.seq<=QR.seq) return;
+    if (G.phase === 'countdown' || G.phase === 'idle') { if(!QR.pendingPlan||p.seq>QR.pendingPlan.seq)QR.pendingPlan = p; return; }
     if (G.phase === 'finished') return;
     qrGuestApplyPlan(p);
     return;
