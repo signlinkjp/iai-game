@@ -14,3 +14,14 @@ https://developer.apple.com/documentation/AppStoreServerAPI
 https://supabase.com/docs/guides/realtime/authorization
 https://supabase.com/docs/guides/realtime/settings
 本ファイルは設計のみ。認証バックエンド、ネイティブブリッジ、RLSは未実装・未配備。
+
+## 2026-12-03 追加実装と検証
+- ios/App/App/AppDelegate.swift: onlinePurchaseEvidence を追加。IAIのbundle・商品ID、非消耗型、端末で検証済み、失効なしの取引に限定してJWSを取得する。既存購入・復元処理は変更しない。iOS正式コンパイル未実施。
+- server/iai-pro/purchase-authorizer.mjs: サーバー側認証済みアカウント、Apple署名検証、対象アプリ/商品/環境、非消耗型、アカウントトークン一致、App Store Server APIでの再照会、失効/返金拒否を組み合わせた購入適格性判定。60秒の判定期限。ルーム入場トークンは未発行。
+- server/iai-pro/apple-adapter.mjs: Apple公式SignedDataVerifierのアダプター。信頼済みAppleルート、オンライン検証、環境を固定。SDKの依存導入、実Apple認証、Authセッション取得、専用RLS/private channel、ルーム入場認可は未接続。実購入JWSは取得・送信していない。
+- tests/pro-purchase-authorizer.test.mjs: 18ケースを模擬依存で検証し18/18合格。暗号署名自体の実検証ではない。
+- 旧購入でappAccountTokenがない場合とファミリー共有は安全側でオンライン判定を拒否。購入済みユーザーの既存ローカル機能は維持。移行とアカウント紐づけの正当な実装が正式配布の必須条件。追加購入を要求しない。
+- index.html: IAI_PRO_ONLINE_RELEASE_READY=falseでドラフトのPRO通信を停止。無料QRおよびCPU・同一端末対戦にはこのゲートを適用しない。構文検査と無料/購入済み双方の配布ロック2/2合格。単に定数をtrueへ変えるだけでは認証完了にならない。
+- 現行IAI通信先は接続済みSupabaseアカウントのプロジェクト一覧に存在せず、直接照会も権限拒否。実行環境では対象ホストのDNS解決失敗。実通信は未合格。
+- tools/realtime-public-smoke.mjs: Node 22で実WebSocket2接続・双方向broadcastを確認する試験。環境変数 IAI_REALTIME_URL と IAI_REALTIME_PUBLISHABLE_KEY を設定したネットワーク接続可能な環境で node tools/realtime-public-smoke.mjs を実行。未実行。これは無料通信基盤の試験に過ぎず、別途PROの専用認証済みチャネルや実機試験が必要。
+- 正式配布保留。main、Build 12、共有サーバー設定、課金設定、TestFlight、Actionsは変更/実行なし。
