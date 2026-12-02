@@ -3667,6 +3667,9 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
   const L = { mode: 'quick', stage: 'idle', code: '', rival: null, timer: null, log: [] };
 
   // Human-only paid lobby. No AI fallback.
+  // Release blocker: never open a public paid channel without deployed server admission.
+  const IAI_PRO_ONLINE_RELEASE_READY = false;
+  function liveServerGate(){if(!proEntitled){openModal('proModal');return false;}if(!IAI_PRO_ONLINE_RELEASE_READY){toast(S.lang==='ja'?'通信対戦は認証システムの検証中です。':'Online authorization is not ready.');return false;}return true;}
   let P=null;
   const liveId=()=>Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,'0')).join('');
   const liveCode=()=>Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b%32]).join('');
@@ -3700,7 +3703,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
   }
   function setLobbyMode(mode){liveClose(true);L.mode=mode;L.log=[];renderLobby();if(mode==='quick')liveQuick();}
   function liveQuick(){
-    if(!proEntitled){openModal('proModal');return;}
+    if(!liveServerGate())return;
     const net=new IaiNet(),id=liveId();net.id=id;
     const a={net,mode:'quick',role:'queue',count:2,code:'',roster:[],ready:false,seen:new Map(),born:Date.now()};P=a;
     function propose(){
@@ -3722,7 +3725,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     renderLobby();
   }
   function liveOpen(role,mode,code,count,expected){
-    if(!proEntitled||!liveValidCode(code)||!Number.isInteger(count)||count<2||count>4)return;
+    if(!liveServerGate()||!liveValidCode(code)||!Number.isInteger(count)||count<2||count>4)return;
     const oldId=mode==='quick'?P?.net.id:null;liveClose(false);
     const net=new IaiNet();net.id=oldId||liveId();const me={id:net.id,name:liveName(names().p1)};
     const a={net,role,mode,code,count,expected,roster:role==='host'?[me]:[],host:role==='host'?net.id:null,ready:false,playing:false,started:Date.now(),last:new Map(),readyIds:new Set(),samples:[],offset:0,seq:0,inputs:new Map(),scores:{},lastResult:0,seenHost:Date.now(),result:null,resultAcks:new Set(),planAcks:new Set(),startAcks:new Set(),localInput:null};P=a;
@@ -3791,9 +3794,9 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
       if(e==='leave'&&!a.finished)liveFail(liveText('ホストが退出しました。','Host left.'));
     }
   }
-  function liveStart(){if(!proEntitled||!P?.ready||P.role!=='host'||P.playing)return;liveSend('start',{roster:P.roster});liveBegin();}
+  function liveStart(){if(!liveServerGate()||!P?.ready||P.role!=='host'||P.playing)return;liveSend('start',{roster:P.roster});liveBegin();}
   function liveBegin(){
-    const a=P;if(!a||!proEntitled)return;a.playing=true;a.scores=Object.fromEntries(a.roster.map(r=>[r.id,0]));
+    const a=P;if(!a||!liveServerGate())return;a.playing=true;a.scores=Object.fromEntries(a.roster.map(r=>[r.id,0]));
     const ordered=[...a.roster.filter(r=>r.id===a.net.id),...a.roster.filter(r=>r.id!==a.net.id)];
     const parts=ordered.map((r,i)=>({id:i?'net'+i:'p1',peer:r.id,kind:'human',slot:i+1,icon:['🔵','🔴','🟢','🟡'][i],armor:['blue','red','green','gold'][i],name:r.name,score:0,rt:null}));
     Audio1.ensure();startMatch('pro4p',{liveParts:parts});qrChip('🌐 '+a.roster.length+'P',true);
@@ -3859,7 +3862,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
   $('roomCreateGo').onclick=()=>{if(proEntitled)liveOpen('host','room',liveCode(),Number($('roomSize').value));};
   $('joinGoBtn').onclick=()=>{const code=$('joinCode').value.trim().toUpperCase();if(!liveValidCode(code)){$('lobbyStatus').textContent=liveText('8文字の招待コードを入力してください。','Enter the 8-character invite code.');return;}liveOpen('guest','room',code,2);};
   $('codeCopyBtn').onclick=async()=>{if(P?.code)try{await navigator.clipboard.writeText(P.code);$('codeCopyBtn').textContent=t('copied');}catch(_){toast(P.code);}};
-  $('onlineBtn').onclick=()=>{Audio1.ensure();if(!proEntitled){openModal('proModal');return;}liveClose(true);$('titleScreen').classList.remove('active');$('lobbyScreen').classList.add('active');L.mode='quick';L.log=[];renderLobby();};
+  $('onlineBtn').onclick=()=>{Audio1.ensure();if(!liveServerGate())return;liveClose(true);$('titleScreen').classList.remove('active');$('lobbyScreen').classList.add('active');L.mode='quick';L.log=[];renderLobby();};
   $('lobbyBackBtn').onclick=()=>{liveClose(true);$('lobbyScreen').classList.remove('active');$('titleScreen').classList.add('active');};
   $('startOnlineBtn').onclick=liveStart;
   window.addEventListener('pagehide',()=>liveClose(true));
