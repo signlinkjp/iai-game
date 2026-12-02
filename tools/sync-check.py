@@ -91,6 +91,7 @@ def main():
     ap.add_argument('--headed', action='store_true')
     ap.add_argument('--timeout', type=float, default=120.0)
     ap.add_argument('--url', default=None, help='デプロイ済みのURLで検査する（省略時はローカルの index.html）')
+    ap.add_argument('--gskew', type=int, default=0, help='ゲスト端末の時計をわざとずらす（ミリ秒）')
     args = ap.parse_args()
 
     port = free_port()
@@ -115,6 +116,11 @@ def main():
             guest.add_init_script(AUTO_TAP)
             host.on('pageerror', lambda e: errors['host'].append(str(e)))
             guest.on('pageerror', lambda e: errors['guest'].append(str(e)))
+            if args.gskew:
+                # 端末の時計が数秒〜数分ずれている人でも遊べるか（時計合わせの検査）
+                guest.add_init_script(
+                    '(() => { const real = Date.now.bind(Date); const skew = %d;'
+                    ' Date.now = () => real() + skew; })();' % args.gskew)
 
             print('[1/6] ホストがQRルームを発行')
             host.goto(base, wait_until='load')
@@ -181,7 +187,8 @@ def main():
                     'seq': seq,
                     'hostAt': hc['at'],
                     'guestAt': gc['at'],
-                    'deltaMs': gc['at'] - hc['at'],
+                    # ゲストの時計をわざとずらした場合は、その分を引いて比べる
+                    'deltaMs': gc['at'] - args.gskew - hc['at'],
                     'hostScheduled': hc.get('scheduled'),
                     'guestScheduled': gc.get('scheduled'),
                     'guestFallback': gc.get('fallback', False),
@@ -217,6 +224,7 @@ def main():
                 and result['noFallbackCue']
                 and not errors['host'] and not errors['guest']
             )
+            result['guestClockSkewMs'] = args.gskew
 
             host_br.close()
             guest_br.close()
