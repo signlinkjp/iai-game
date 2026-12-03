@@ -1,4 +1,4 @@
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.js';
 import { createRenderer, buildWorld } from './scene.js';
 import { loadCharacter } from './character.js';
 import { makeMaterials, buildKatana, buildSaya, buildSparks, burstSparks, updateSparks } from './props.js';
@@ -395,6 +395,7 @@ function startMatch() {
   resetMatch();
   ui.hide('result');
   ui.hide('title');
+  document.querySelector('.score').style.opacity = '1';
   setPhase('ready');
   ui.showBrush('miai', true);
   ui.hint('合図が出たらタップ');
@@ -655,6 +656,7 @@ async function boot() {
   setPhase('title');
   $('loading').classList.add('hidden');
   $('title').classList.remove('hidden');
+  document.querySelector('.score').style.opacity = '0';
   setCam(V(2.35, 1.85, 4.2), V(0, 1.15, -0.05), 42, 0);
   cam.speed = 1.2;
   // pre-warm one frame so the first tap is instant

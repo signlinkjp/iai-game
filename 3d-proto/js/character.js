@@ -1,6 +1,6 @@
-import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+import * as THREE from '../vendor/three.module.js';
+import { GLTFLoader } from '../vendor/addons/loaders/GLTFLoader.js';
+import { DRACOLoader } from '../vendor/addons/loaders/DRACOLoader.js';
 import { buildRig } from './rig.js';
 
 const draco = new DRACOLoader().setDecoderPath('vendor/draco/');
