@@ -1,0 +1,20 @@
+// Pose library. Degrees added on top of the rest (A-pose) bone rotation, in bone local space: [x,y,z].
+export const POSES = {
+  rest: {},
+  t_armX: { RightArm: [60, 0, 0] },
+  t_armXn: { RightArm: [-60, 0, 0] },
+  t_armZ: { RightArm: [0, 0, 60] },
+  t_armZn: { RightArm: [0, 0, -60] },
+  t_armY: { RightArm: [0, 60, 0] },
+  t_foreX: { RightForeArm: [80, 0, 0] },
+  t_foreZ: { RightForeArm: [0, 0, 80] },
+  t_spineX: { Spine: [20, 0, 0] },
+  t_spineY: { Spine: [0, 25, 0] },
+  t_spineZ: { Spine: [0, 0, 20] },
+  t_hipsY: { Hips: [0, 30, 0] },
+  t_legX: { RightUpLeg: [30, 0, 0] },
+  t_legZ: { RightUpLeg: [0, 0, 25] },
+  t_knee: { RightLeg: [60, 0, 0] },
+  t_headX: { Head: [25, 0, 0] },
+  t_headY: { Head: [0, 25, 0] },
+};
