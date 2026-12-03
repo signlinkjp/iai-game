@@ -397,7 +397,7 @@ function startMatch() {
   setPhase('ready');
   ui.showBrush('miai', true);
   ui.hint('合図が出たらタップ');
-  setCam(V(1.15, 1.55, 2.9), V(0, 1.30, -0.10), 40, 0);
+  setCam(V(0.92, 1.58, 2.85), V(0.0, 1.26, -0.30), 42, 0);
   cam.speed = 1.5;
   sfx.breath();
   const delay = CFG.idleReady[0] + Math.random() * (CFG.idleReady[1] - CFG.idleReady[0]);
@@ -416,7 +416,7 @@ function cue() {
   ui.hint('');
   sfx.cue();
   cam.shake = 0.05;
-  setCam(V(0.62, 1.47, 1.95), V(0, 1.28, -0.35), 34, 0);
+  setCam(V(0.78, 1.62, 2.35), V(0.0, 1.22, -0.40), 36, 0);
   cam.speed = 6;
   G.animT = 0;
   // opponent reaction
@@ -464,7 +464,7 @@ function resolve(playerMs, foul) {
 
   setPhase('strike');
   G.animT = Math.min(P.react, O.react) * 0.9;
-  setCam(V(1.85, 1.32, 1.25), V(0.10, 1.16, -0.45), 37, -0.045);
+  setCam(V(1.75, 1.52, 2.75), V(0.0, 1.05, -0.45), 46, -0.03);
   cam.speed = 2.6;
   ui.showTimes(G.playerMs, G.oppMs, G.foul);
 }
@@ -507,7 +507,8 @@ const ui = {
 // ------------------------------------------------------------------ loop
 function frame(ts) {
   requestAnimationFrame(frame);
-  const dt = Math.min((ts - (G.lastTs || ts)) / 1000, 0.05);
+  const rawDt = (ts - (G.lastTs || ts - 16)) / 1000;
+  const dt = Math.min(rawDt, 0.05);
   G.lastTs = ts;
   const now = ts / 1000;
 
@@ -534,7 +535,7 @@ function frame(ts) {
       }
       if (!DBG && T > G.cutT + 0.1) {
         // camera drifts down to the fallen fighter
-        setCam(V(1.55, 1.55, 1.95), V(0.05, 0.95, -0.55), 40, -0.02);
+        setCam(V(1.95, 1.72, 3.05), V(0.0, 0.85, -0.50), 46, -0.012);
         cam.speed = 1.2;
       }
     }
@@ -551,7 +552,7 @@ function frame(ts) {
     if (!DBG && G.fx.trailT > 0.9) { scene.remove(G.fx.trail); G.fx.trail = null; }
   }
   world.update(now);
-  updateCam(dt);
+  updateCam(Math.max(dt, Math.min(rawDt, 0.2)));
   renderer.render(scene, camera);
 }
 
@@ -562,7 +563,7 @@ function showResultNow() {
   const diff = (G.playerMs != null && G.oppMs != null) ? G.playerMs - G.oppMs : null;
   ui.showResult(win, G.playerMs, G.oppMs, G.foul, diff);
   setPhase('result');
-  setCam(V(1.35, 1.6, 2.6), V(0.05, 1.05, -0.4), 40, 0);
+  setCam(V(1.95, 1.78, 3.2), V(0.0, 0.92, -0.45), 46, 0);
   cam.speed = 1.4;
 }
 
