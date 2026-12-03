@@ -379,7 +379,8 @@ function resetMatch() {
     a.katana.visible = true;
   });
   G.animT = 0; G.playerMs = null; G.oppMs = null; G.foul = false;
-  G.winner = null; G.cutT = null; G.timeScale = 1; G.resultShown = false;
+  G.winner = null; G.cutT = null; G.timeScale = 1; G.resultShown = false; G.cutDone = false;
+  clearTimeout(G.resultTimer);
   if (G.fx.trail) { scene.remove(G.fx.trail); G.fx.trail.geometry.dispose(); G.fx.trail = null; }
   // reset feet
   [P, O].forEach((a) => {
@@ -529,10 +530,7 @@ function frame(ts) {
     animate(O, T, now);
     if (G.phase === 'strike' && G.cutT != null) {
       if (T > G.cutT && !G.cutDone) { onCut(); G.cutDone = true; }
-      if (!DBG && T > G.cutT + 1.7 && !G.resultShown) {
-        G.resultShown = true;
-        showResultNow();
-      }
+
       if (!DBG && T > G.cutT + 0.1) {
         // camera drifts down to the fallen fighter
         setCam(V(1.95, 1.72, 3.05), V(0.0, 0.85, -0.50), 46, -0.012);
@@ -577,6 +575,9 @@ function onCut() {
   const l = G.winner === 'p' ? O : P;
   sfx.cut();
   setTimeout(() => sfx.hit(), 60);
+  // real-time (not animation-clock) so slow devices still reach the result
+  clearTimeout(G.resultTimer);
+  G.resultTimer = setTimeout(() => { if (!G.resultShown) { G.resultShown = true; showResultNow(); } }, 1900);
   cam.shake = 0.09;
   // impact point: the loser's chest
   const lp = l.root.localToWorld(V(0, 1.25, 0));
