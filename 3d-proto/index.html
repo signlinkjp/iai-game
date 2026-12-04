@@ -845,9 +845,24 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
   body.iai3d-title #stage3dLayer{opacity:1;visibility:visible;}
   /* while the opening plays, the stage covers the (already active) title screen */
   body.iai3d-opening #stage3dLayer{z-index:55;}
+  /* …and the title itself waits until the logo has gone */
+  body.iai3d-opening #titleScreen{opacity:0;pointer-events:none;}
   body.iai3d-title #stage3d{display:block;}
   body.iai3d-title #app{background:#05080f;}
   body.iai3d-title #opening{background:transparent;}
+  /* the 2D animated ground must never peek around the live stage */
+  body.iai3d #bgCanvas,body.iai3d-title #bgCanvas{visibility:hidden;}
+  /* before the stage exists: the same dark ground, no old 2D art at all
+     (html.iai3d-boot is set in the boot script and cleared when the stage is
+     ready, or when WebGL is unavailable and the 2D display takes over) */
+  html.iai3d-boot #app{background:#05080f;}
+  html.iai3d-boot #bgCanvas{visibility:hidden;}
+  html.iai3d-boot #titleScreen{visibility:hidden;}
+  html.iai3d-boot #startupNotice{display:block;}
+  html.iai3d-boot #opening{background:transparent;}
+  html.iai3d-boot #opening .op-bg-img{background:radial-gradient(125% 72% at 50% 32%,rgba(4,7,14,0) 0%,rgba(4,7,14,.16) 46%,rgba(3,5,11,.74) 100%);
+    filter:none;}
+  html.iai3d-boot #opening .op-samurai{display:none;}
   body.iai3d-title .op-bg-img{background:radial-gradient(125% 72% at 50% 32%,rgba(4,7,14,0) 0%,rgba(4,7,14,.16) 46%,rgba(3,5,11,.74) 100%);
     filter:none;}
   body.iai3d-title .op-samurai{display:none;}
@@ -952,7 +967,6 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
 
       <button class="online-btn" id="onlineRealBtn" style="border-style:solid;border-color:rgba(255,204,77,.6);background:linear-gradient(135deg,rgba(255,154,60,.22),rgba(56,189,248,.16));margin-bottom:8px;"><span aria-hidden="true">🌐</span><span class="ob-text" data-i18n="bOnlineReal" data-i18n-break="（(">オンライン対戦（クイック1vs1 / 4人対戦）</span><span class="pro-badge" id="onlineRealPro">PRO</span></button>
       <button class="online-btn" id="qrInviteBtn" style="border-style:solid;border-color:rgba(255,204,77,.45);background:linear-gradient(135deg,rgba(255,154,60,.16),rgba(56,189,248,.12));margin-bottom:8px;"><span aria-hidden="true">📱</span><span class="ob-text" data-i18n="bQrInvite" data-i18n-break="（(">QRコード招待対戦（相手はWebで参加）</span></button>
-      <button class="online-btn" id="onlineBtn"><span>🤖</span><span data-i18n="bOnline">オンライン練習ロビー（AI相手）</span></button>
 
       <button class="btn ghost" id="wardrobeBtn" data-i18n="wardrobeTitle">👑 PRO キャラクター・名前設定</button>
       <div class="link-row">
@@ -1089,61 +1103,6 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
 
     <button class="btn gold" id="statsShareBtn2" data-i18n="shareBtn">📣 戦績をシェア</button>
     <div class="footer" data-i18n="statsFooter">試合結果は自動で保存されます（localStorage）</div>
-  </section>
-
-  <!-- ===================== ロビー ===================== -->
-  <section id="lobbyScreen" class="screen">
-    <div class="lobby-head">
-      <h2 data-i18n="lobbyTitle">オンライン練習（AI相手）</h2>
-      <button class="back-arrow" id="lobbyBackBtn"><span aria-hidden="true">←</span><span data-i18n="back">戻る</span></button>
-    </div>
-    <div class="card lobby-panel">
-      <div class="seg-mode" id="lobbyModes">
-        <button class="sm active" data-lmode="quick" data-i18n="lmQuick">クイックマッチ</button>
-        <button class="sm" data-lmode="create" data-i18n="lmCreate">部屋を作る</button>
-        <button class="sm" data-lmode="join" data-i18n="lmJoin">部屋に参加</button>
-      </div>
-
-      <div class="status-box">
-        <div class="spinner" id="lobbySpinner" style="display:none;"></div>
-        <div style="flex:1;min-width:0;">
-          <div class="status-text" id="lobbyStatus">モードを選んで対戦相手を探しましょう</div>
-          <div class="status-sub" id="lobbySub">現在はAI相手との模擬対戦です</div>
-        </div>
-      </div>
-
-      <div class="code-box" id="lobbyCodeBox">
-        <div><div class="code-label" data-i18n="roomCode">参加コード</div><div class="code-val" id="lobbyCode">----</div></div>
-        <button class="back-mini" id="codeCopyBtn" data-i18n="copy">コピー</button>
-      </div>
-
-      <div class="join-row" id="joinRow">
-        <input class="code-input" id="joinCode" inputmode="numeric" maxlength="4" placeholder="0000" />
-        <button class="btn gold" id="joinGoBtn" style="width:auto;padding:0 16px;" data-i18n="join">参加</button>
-      </div>
-
-      <div class="rival-card" id="rivalCard">
-        <div class="avatar">👹</div>
-        <div class="rival-meta">
-          <div class="rival-name" id="rivalName">紅侍</div>
-          <div class="rival-ping" id="rivalPing">32 ms · 模擬プレイヤー</div>
-        </div>
-        <span style="font-size:var(--t13);">🌐</span>
-      </div>
-
-      <div class="chat-block">
-        <div class="group-t" data-i18n="chatTitle">スタンプ・短文チャット</div>
-        <div class="chat-log" id="lobbyLog"></div>
-        <div class="stamps" id="lobbyStamps"></div>
-        <div class="chat-input-row">
-          <input class="chat-input" id="lobbyInput" maxlength="40" data-i18n-ph="chatPh" placeholder="ひとこと送る（40文字）" />
-          <button class="chat-send" id="lobbySend" data-i18n="send">送信</button>
-        </div>
-      </div>
-
-      <button class="btn gold" id="startOnlineBtn" disabled data-i18n="startOnline">対戦開始（2人戦）</button>
-    </div>
-    <div class="footer" data-i18n="lobbyNote">※ 現在はAI相手との模擬オンライン対戦です。実際の通信対戦は「QRコード招待対戦」をご利用ください</div>
   </section>
 
   <!-- ===================== 勝利 ===================== -->
@@ -3046,7 +3005,6 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     G.p1Times = []; G.p2Times = []; G.roundLogs = []; G.last = null; G.lastRival = null; G.winnerName = null;
     G.phase = 'idle';
     $('titleScreen').classList.remove('active');
-    $('lobbyScreen').classList.remove('active');
     $('battleScreen').classList.add('active');
     $('victoryOverlay').classList.remove('show');
     $('battleScreen').classList.remove('prematch');
@@ -3681,7 +3639,6 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     G.phase = 'idle'; G.celebrating=false; clearVictoryFx(); G.profile=null;
     $('victoryOverlay').classList.remove('show');
     $('battleScreen').classList.remove('active');
-    $('lobbyScreen').classList.remove('active');
     $('titleScreen').classList.add('active');
     $('speedBoard').classList.remove('show');
     if (Audio1.master) Audio1.master.gain.value = 0.9;
@@ -4029,123 +3986,21 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
   });
 
   /* ============================================================
-     8) ロビー（AI相手の模擬オンライン対戦）
+     8) チャット/スタンプ（対戦中のスタンプ）
   ============================================================ */
-  const L = { mode: 'quick', stage: 'idle', code: '', rival: null, timer: null, log: [] };
-
-  function lcode() { return String(Math.floor(1000 + Math.random() * 9000)); }
-
-  function renderLobby() {
-    const modes = $('lobbyModes').children;
-    for (let i = 0; i < modes.length; i++) {
-      modes[i].classList.toggle('active', modes[i].getAttribute('data-lmode') === L.mode);
-    }
-    const spinner = $('lobbySpinner');
-    const status = $('lobbyStatus'), sub = $('lobbySub');
-    const codeBox = $('lobbyCodeBox'), joinRow = $('joinRow'), rival = $('rivalCard');
-
-    const rm = (L.mode === 'create' || L.mode === 'join');
-    codeBox.classList.toggle('show', rm && L.stage !== 'idle' && L.stage !== 'searching');
-    joinRow.classList.toggle('show', L.mode === 'join' && L.stage === 'idle');
-    rival.classList.toggle('show', L.stage === 'matched');
-    spinner.style.display = (L.stage === 'searching' || L.stage === 'waiting') ? 'block' : 'none';
-
-    if (L.stage === 'idle') { status.textContent = t('lobbyIdle'); sub.textContent = t('lobbyIdleSub'); }
-    else if (L.stage === 'searching') { status.textContent = t('lobbySearching'); sub.textContent = t('lobbySearchingSub'); }
-    else if (L.stage === 'waiting') { status.textContent = t('lobbyWaiting'); sub.textContent = t('lobbyWaitingSub'); }
-    else if (L.stage === 'matched') {
-      status.textContent = t('lobbyMatched'); sub.textContent = t('lobbyMatchedSub');
-      $('rivalName').textContent = L.rival;
-      $('rivalPing').textContent = (rnd(18, 64)) + ' ms · ' + (S.lang === 'ja' ? '模擬プレイヤー' : 'simulated player');
-    }
-    $('startOnlineBtn').disabled = L.stage !== 'matched';
-    $('lobbyCode').textContent = L.code || '----';
-    renderChat();
-  }
-
-  function setLobbyMode(mode) {
-    clearTimeout(L.timer);
-    L.mode = mode; L.stage = 'idle'; L.rival = null;
-    if (mode === 'create') {
-      L.code = lcode();
-      L.stage = 'waiting';
-      $('joinCode').value = '';
-      L.timer = setTimeout(() => matchFound(), 1700);
-    } else if (mode === 'quick') {
-      L.code = '';
-      L.stage = 'searching';
-      L.timer = setTimeout(() => matchFound(), 1900);
-    } else {
-      L.code = lcode();
-      $('joinCode').value = L.code;
-    }
-    renderLobby();
-  }
-
-  function matchFound() {
-    L.stage = 'matched';
-    const pool = nz().rivals;
-    L.rival = pool[Math.floor(Math.random() * pool.length)];
-    Audio1.pop();
-    renderLobby();
-    if (!L.log.length) mockReply(true);
-  }
-
-  $('lobbyModes').addEventListener('click', e => {
-    const b = e.target.closest('[data-lmode]');
-    if (!b) return;
-    Audio1.ensure();
-    setLobbyMode(b.getAttribute('data-lmode'));
-  });
-  $('joinGoBtn').addEventListener('click', () => {
-    const v = ($('joinCode').value || '').replace(/\D/g, '');
-    if (v.length !== 4) { $('lobbyStatus').textContent = t('lobbyNoCode'); return; }
-    L.code = v; L.stage = 'searching'; renderLobby();
-    clearTimeout(L.timer);
-    L.timer = setTimeout(matchFound, 1500);
-  });
-  $('codeCopyBtn').addEventListener('click', async () => {
-    const btn = $('codeCopyBtn');
-    try {
-      await navigator.clipboard.writeText(L.code || '');
-      btn.textContent = t('copied');
-      setTimeout(() => { btn.textContent = t('copy'); }, 1200);
-    } catch (e) { btn.textContent = t('copied'); setTimeout(() => { btn.textContent = t('copy'); }, 1200); }
-  });
-  $('onlineBtn').addEventListener('click', () => {
-    Audio1.ensure();
-    $('titleScreen').classList.remove('active');
-    $('lobbyScreen').classList.add('active');
-    L.stage = 'idle'; L.mode = 'quick'; L.code = ''; L.rival = null;
-    L.log = [];
-    renderLobby();
-  });
-  $('lobbyBackBtn').addEventListener('click', () => {
-    clearTimeout(L.timer);
-    $('lobbyScreen').classList.remove('active');
-    $('titleScreen').classList.add('active');
-  });
-  $('startOnlineBtn').addEventListener('click', () => {
-    if (L.stage !== 'matched') return;
-    Audio1.ensure();
-    startMatch('online', { onlineName: L.rival });
-  });
-
-  /* ---- チャット/スタンプ（ロビーと対戦モーダルで共通データ） ---- */
-  const chatRoots = [$('lobbyLog'), $('battleLog')];
-  function chatRootOf(el) { return el && el.id === 'battleLog' ? 'battle' : 'lobby'; }
-
+  const CHAT = { log: [], rival: null };
+  /* ---- チャット/スタンプ（対戦中のスタンプ） ---- */
   function renderChat() {
-    ['lobbyLog', 'battleLog'].forEach(id => {
+    ['battleLog'].forEach(id => {
       const box = $(id);
       if (!box) return;
-      if (!L.log.length) {
+      if (!CHAT.log.length) {
         box.innerHTML = '<div class="chat-empty">' + t('chatEmpty') + '</div>';
         return;
       }
-      box.innerHTML = L.log.map(m => {
+      box.innerHTML = CHAT.log.map(m => {
         const side = m.side === 'me' ? 'me' : 'rival';
-        const who = m.side === 'me' ? t('you') : (m.name || L.rival || names().rivals[0]);
+        const who = m.side === 'me' ? t('you') : (m.name || CHAT.rival || names().rivals[0]);
         let body;
         if (m.kind === 'stamp') body = (STAMPS.find(s => s.id === m.stamp) || {}).em + ' ' + t('s_' + m.stamp);
         else body = m.key ? t(m.key) : (m.text || '');
@@ -4156,8 +4011,8 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
   }
 
   function pushChat(entry) {
-    L.log.push(entry);
-    if (L.log.length > 40) L.log.shift();
+    CHAT.log.push(entry);
+    if (CHAT.log.length > 40) CHAT.log.shift();
     renderChat();
   }
 
@@ -4177,10 +4032,10 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
 
   let replyTimer = null, lastReply = '';
   function mockReply(force) {
-    if (!force && L.stage !== 'matched' && !$('battleScreen').classList.contains('active')) return;
+    if (!force && !$('battleScreen').classList.contains('active')) return;
     clearTimeout(replyTimer);
     replyTimer = setTimeout(() => {
-      const rivalName = L.rival || (G.mode === 'online' ? G.onlineName : null) || nz().rivals[0];
+      const rivalName = (G.mode === 'online' || G.mode === 'onl' ? G.onlineName : null) || CHAT.rival || nz().rivals[0];
       const stampIds = ['nice', 'close', 'gg', 'again', 'come'];
       const useStamp = Math.random() < 0.55;
       let entry;
@@ -4207,7 +4062,6 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
       '<button class="stamp-btn" data-stamp="' + s.id + '"><span class="em">' + s.em + '</span><span>' + t('s_' + s.id) + '</span></button>'
     ).join('');
   }
-  buildStamps($('lobbyStamps'));
   buildStamps($('battleStamps'));
 
   document.addEventListener('click', e => {
@@ -4215,8 +4069,6 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     if (!b) return;
     sendStamp(b.getAttribute('data-stamp'));
   });
-  $('lobbySend').addEventListener('click', () => sendText($('lobbyInput').value, $('lobbyInput')));
-  $('lobbyInput').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); sendText($('lobbyInput').value, $('lobbyInput')); } });
   $('battleSend').addEventListener('click', () => sendText($('battleInput').value, $('battleInput')));
   $('battleInput').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); sendText($('battleInput').value, $('battleInput')); } });
 
@@ -4401,7 +4253,6 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
 
   function openStats() {
     $('titleScreen').classList.remove('active');
-    $('lobbyScreen').classList.remove('active');
     $('battleScreen').classList.remove('active');
     $('statsScreen').classList.add('active');
     renderStats();
@@ -4449,7 +4300,6 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
   ============================================================ */
   function refreshDynamic() {
     renderCpuAccess();
-    if ($('lobbyScreen').classList.contains('active')) renderLobby();
     if ($('battleScreen').classList.contains('active')) {
       updateBattleLabels(); renderDots(); renderRoster();
       if (G.last) { renderSpeedBoard(); renderSignalResult(); }
@@ -4459,7 +4309,6 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
       $('vicTitle').textContent = t('vicWin', { name: G.winnerName || (p1w ? p1Name() : p2Name()) });
       $('vicStats').innerHTML = renderVicStatsHtml();
     }
-    buildStamps($('lobbyStamps'));
     buildStamps($('battleStamps'));
     renderLineup();
     renderOnl();
@@ -5286,9 +5135,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
   applyFontScale();
   applyI18n();
   renderStats();
-  renderLobby();
   renderCpuAccess(); refreshPro();
-  document.documentElement.dataset.gameReady = "1";
   try { playOpening(false); } catch (e) { endOpening(); }
 
   // The 3D build waits (briefly) for the moonlit stage before the opening, so the
@@ -5299,12 +5146,21 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     const startOpening = () => {
       if (started) return;
       started = true;
+      document.documentElement.dataset.gameReady = '1';
       try { playOpening(false); } catch (e) { endOpening(); }
     };
-    if (window.IAI3D_READY) startOpening();
+    const giveUp = () => {
+      // WebGL (or the models) never arrived: hand the opening back to the 2D art
+      document.documentElement.classList.remove('iai3d-boot');
+      document.documentElement.dataset.gameReady = '1';
+      startOpening();
+    };
+    if (window.IAI3D_READY) { document.documentElement.classList.remove('iai3d-boot'); startOpening(); }
     else {
       window.addEventListener('iai3d-ready', startOpening, { once: true });
-      setTimeout(startOpening, 3500);
+      window.addEventListener('iai3d-failed', giveUp, { once: true });
+      // a slow first load must not keep the screen blank for ever
+      setTimeout(() => { if (!window.IAI3D_READY) giveUp(); }, 15000);
     }
   }
 
@@ -5323,7 +5179,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
   try { navigator.audioSession?.addEventListener('statechange',()=>{if(navigator.audioSession.state!=='interrupted')Audio1.recover();}); } catch(_) {}
 
   // デバッグ用（検証スクリプトが未定義キーを確認）
-  window.__iaido = { S: S, G: G, L: L, missing: missingKeys, t: t };
+  window.__iaido = { S: S, G: G, CHAT: CHAT, missing: missingKeys, t: t };
 
 /* ===================== プレイ中の設定 & QRコード招待（リアルタイム1対1） ===================== */
 const bSet = document.getElementById('battleSettingsBtn');
@@ -6127,8 +5983,6 @@ function qrGuestChrome() {
   if (vic) vic.style.display = 'none';
   const d = $('dualControls');
   if (d) d.classList.remove('show');
-  const lb = $('lobbyScreen');
-  if (lb) lb.classList.remove('active');
 }
 
 /* --- イベント受信 --- */
@@ -6316,7 +6170,6 @@ function qrGuestEnter(room) {
   QR.name = p1Name();
   qrGuestChrome();
   $('titleScreen').classList.remove('active');
-  $('lobbyScreen').classList.remove('active');
   const gw = $('guestWait');
   if (gw) gw.style.display = 'flex';
   const gc = $('guestWaitCode'); if (gc) gc.textContent = QR.code || '----';
@@ -6388,6 +6241,9 @@ updateSignalBrush();
 
 </script>
 <script>
+  // From the first painted frame this page is the 3D build: the old 2D shrine
+  // ground and the 2D opening figures stay hidden until WebGL proves unavailable.
+  document.documentElement.classList.add('iai3d-boot');
   // The 3D build ships no per-colour sprite sheets; the fallback is one drawing.
   window.IAI3D_SPRITES = false;
   // The 3D stage is optional: if WebGL or the models fail, the app keeps a
@@ -6397,12 +6253,15 @@ updateSignalBrush();
     window.IAI_STAGE = stage;
     return stage.load().then(() => {
       window.IAI3D_READY = true;
+      document.documentElement.classList.remove('iai3d-boot');
       try { window.dispatchEvent(new Event('iai3d-ready')); } catch (_) {}
       return stage;
     });
   }).catch((err) => {
     console.warn('[IAI3D] 3D stage unavailable, keeping the 2D display:', err && err.message);
     window.IAI3D_READY = false;
+    window.IAI3D_FAILED = true;
+    try { window.dispatchEvent(new Event('iai3d-failed')); } catch (_) {}
     return null;
   });
 </script>

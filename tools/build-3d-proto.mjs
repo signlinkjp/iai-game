@@ -79,9 +79,24 @@ replaceOnce('style', '</style>\n</head>', `
   body.iai3d-title #stage3dLayer{opacity:1;visibility:visible;}
   /* while the opening plays, the stage covers the (already active) title screen */
   body.iai3d-opening #stage3dLayer{z-index:55;}
+  /* …and the title itself waits until the logo has gone */
+  body.iai3d-opening #titleScreen{opacity:0;pointer-events:none;}
   body.iai3d-title #stage3d{display:block;}
   body.iai3d-title #app{background:#05080f;}
   body.iai3d-title #opening{background:transparent;}
+  /* the 2D animated ground must never peek around the live stage */
+  body.iai3d #bgCanvas,body.iai3d-title #bgCanvas{visibility:hidden;}
+  /* before the stage exists: the same dark ground, no old 2D art at all
+     (html.iai3d-boot is set in the boot script and cleared when the stage is
+     ready, or when WebGL is unavailable and the 2D display takes over) */
+  html.iai3d-boot #app{background:#05080f;}
+  html.iai3d-boot #bgCanvas{visibility:hidden;}
+  html.iai3d-boot #titleScreen{visibility:hidden;}
+  html.iai3d-boot #startupNotice{display:block;}
+  html.iai3d-boot #opening{background:transparent;}
+  html.iai3d-boot #opening .op-bg-img{background:radial-gradient(125% 72% at 50% 32%,rgba(4,7,14,0) 0%,rgba(4,7,14,.16) 46%,rgba(3,5,11,.74) 100%);
+    filter:none;}
+  html.iai3d-boot #opening .op-samurai{display:none;}
   body.iai3d-title .op-bg-img{background:radial-gradient(125% 72% at 50% 32%,rgba(4,7,14,0) 0%,rgba(4,7,14,.16) 46%,rgba(3,5,11,.74) 100%);
     filter:none;}
   body.iai3d-title .op-samurai{display:none;}
@@ -137,6 +152,8 @@ after('bridge-qr-guest', "  IaiDiag.verdict.push({ role: 'guest', round: Number(
 `);
 
 // ---------------------------------------------------------------- the opening starts on the stage
+// The startup notice stays up until the stage (or its 2D fallback) is on screen.
+replaceOnce('boot-ready', '  document.documentElement.dataset.gameReady = "1";\n', '');
 after('bridge-boot-opening', "  try { playOpening(false); } catch (e) { endOpening(); }\n", `
   // The 3D build waits (briefly) for the moonlit stage before the opening, so the
   // swords cross on the 3D ground instead of the still picture. Without WebGL the
@@ -146,12 +163,21 @@ after('bridge-boot-opening', "  try { playOpening(false); } catch (e) { endOpeni
     const startOpening = () => {
       if (started) return;
       started = true;
+      document.documentElement.dataset.gameReady = '1';
       try { playOpening(false); } catch (e) { endOpening(); }
     };
-    if (window.IAI3D_READY) startOpening();
+    const giveUp = () => {
+      // WebGL (or the models) never arrived: hand the opening back to the 2D art
+      document.documentElement.classList.remove('iai3d-boot');
+      document.documentElement.dataset.gameReady = '1';
+      startOpening();
+    };
+    if (window.IAI3D_READY) { document.documentElement.classList.remove('iai3d-boot'); startOpening(); }
     else {
       window.addEventListener('iai3d-ready', startOpening, { once: true });
-      setTimeout(startOpening, 3500);
+      window.addEventListener('iai3d-failed', giveUp, { once: true });
+      // a slow first load must not keep the screen blank for ever
+      setTimeout(() => { if (!window.IAI3D_READY) giveUp(); }, 15000);
     }
   }
 `);
@@ -257,6 +283,9 @@ replaceOnce('helpers', "  function goTitle() {\n",
 
 replaceOnce('module-boot', '</body>',
 `<script>
+  // From the first painted frame this page is the 3D build: the old 2D shrine
+  // ground and the 2D opening figures stay hidden until WebGL proves unavailable.
+  document.documentElement.classList.add('iai3d-boot');
   // The 3D build ships no per-colour sprite sheets; the fallback is one drawing.
   window.IAI3D_SPRITES = false;
   // The 3D stage is optional: if WebGL or the models fail, the app keeps a
@@ -266,12 +295,15 @@ replaceOnce('module-boot', '</body>',
     window.IAI_STAGE = stage;
     return stage.load().then(() => {
       window.IAI3D_READY = true;
+      document.documentElement.classList.remove('iai3d-boot');
       try { window.dispatchEvent(new Event('iai3d-ready')); } catch (_) {}
       return stage;
     });
   }).catch((err) => {
     console.warn('[IAI3D] 3D stage unavailable, keeping the 2D display:', err && err.message);
     window.IAI3D_READY = false;
+    window.IAI3D_FAILED = true;
+    try { window.dispatchEvent(new Event('iai3d-failed')); } catch (_) {}
     return null;
   });
 </script>

@@ -98,21 +98,22 @@ function loserBody(u, hitAge, flinch = 1) {
   }
   const h = smoothstep(0, 0.12, hitAge);
   const k = smoothstep(0.08, 0.62, hitAge);
-  b.hipDrop = -0.075 - 0.03 * h - 0.42 * k;
-  b.hipPitch = 2 - 12 * h + 34 * k;
-  b.hipYaw = 4 - 22 * h + 26 * k;
-  b.hipRoll = 3 * h - 3 * k;
-  b.s2P = 1 - 7 * h + 18 * k;
-  b.s2Y = 2 - 7 * h + 8 * k;
-  b.s1P = 1 - 9 * h + 20 * k;
-  b.s1Y = 2 - 7 * h + 9 * k;
-  b.sP = 0 - 10 * h + 22 * k;
-  b.sY = 0 - 8 * h + 10 * k;
-  b.sR = 3 * h - 3 * k;
-  b.chestP = -9 * h + 15 * k;
+  // 斬られた後は腰から崩れ落ち、膝が折れて床に沈む（足だけが立って残らない）
+  b.hipDrop = -0.075 - 0.03 * h - 0.575 * k;
+  b.hipPitch = 2 - 12 * h + 32 * k;
+  b.hipYaw = 4 - 22 * h + 30 * k;
+  b.hipRoll = 3 * h - 8 * k;
+  b.s2P = 1 - 7 * h + 11 * k;
+  b.s2Y = 2 - 7 * h + 9 * k;
+  b.s1P = 1 - 9 * h + 13 * k;
+  b.s1Y = 2 - 7 * h + 10 * k;
+  b.sP = 0 - 10 * h + 15 * k;
+  b.sY = 0 - 8 * h + 11 * k;
+  b.sR = 3 * h - 6 * k;
+  b.chestP = -9 * h + 13 * k;
   b.chestY = -4 * h + 5 * k;
-  b.neckP = 9 * h + 10 * k;
-  b.headP = 11 * h + 12 * k;
+  b.neckP = 9 * h + 14 * k;
+  b.headP = 11 * h + 16 * k;
   b.shL = 3 * h;
   b.shR = -5 * h;
   b.breath = 1 - h;
@@ -236,6 +237,10 @@ class Actor {
       L: this.root.localToWorld(feetLocal.L.clone()),
       R: this.root.localToWorld(feetLocal.R.clone()),
     };
+    // 見合いは「気をつけ」ではなく、足を開いて腰を落とした構えから始まる。
+    this.stance = (FIGHTERS[this.fighter] && FIGHTERS[this.fighter].stance)
+      || { width: 0, front: 0, drop: 0, pitch: 0, yaw: 0, leftHand: 'saya' };
+    this.applyStanceFeet();
     this.feet = { L: this.feetHome.L.clone(), R: this.feetHome.R.clone() };
 
     this.saya = model.saya;
@@ -263,6 +268,28 @@ class Actor {
     this.dropFrom = null;
     this.sword = null;
     this.outcome = 'lose';
+  }
+
+  /** Widen and stagger the resting feet; every step and IK solve starts here. */
+  applyStanceFeet() {
+    const st = this.stance || {};
+    const half = (st.width || 0) / 2;
+    const front = (st.front || 0) / 2;
+    // keep the model's own foot spacing and open it further, left foot forward.
+    // Which way "outwards" is depends on the model's left/right, so ask the feet.
+    const spread = this.feetHome.R.clone().sub(this.feetHome.L);
+    const out = spread.dot(this.side) >= 0 ? 1 : -1;
+    const L = this.feetHome.L.clone().addScaledVector(this.forward, front).addScaledVector(this.side, -half * out);
+    const R = this.feetHome.R.clone().addScaledVector(this.forward, -front).addScaledVector(this.side, half * out);
+    L.y = this.footY;
+    R.y = this.footY;
+    this.stanceFeet = { L, R };
+    this.feetHome.L.copy(L);
+    this.feetHome.R.copy(R);
+    // つま先を少し外へ向ける（がに股ではなく、自然な踏ん張り）
+    const toeOut = (st.yaw || 0) * 0.30 * DEG;
+    this.footQ.L.premultiply(new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), toeOut));
+    this.footQ.R.premultiply(new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), -toeOut));
   }
 
   bond(foe) { this.foe = foe; }
@@ -797,9 +824,9 @@ export class Stage3D {
     } else if (a.mode === 'target') {
       Object.assign(b, loserBody(u, hitAge));
       if (hitAge > 0.03) {
-        const k = smoothstep(0.03, 0.5, hitAge);
-        a.feet.R.addScaledVector(a.forward, -0.52 * k);
-        a.feet.L.addScaledVector(a.forward, -0.16 * k);
+        const f = collapseFeet(a, hitAge);
+        a.feet.L.copy(f.L);
+        a.feet.R.copy(f.R);
       }
     } else if (a.mode === 'flinch') {
       Object.assign(b, loserBody(u, -1, 1.0));
@@ -813,6 +840,19 @@ export class Stage3D {
       }
     } else {
       Object.assign(b, loserBody(u, -1, 0.6));
+    }
+
+    // The stand-off is a sword stance: feet apart, hips low, body bladed.
+    const st = a.stance || {};
+    const settled = isWinner ? (1 - smoothstep(0.0, 0.12, u)) : (1 - smoothstep(0.02, 0.16, u));
+    if (settled > 0.001) {
+      const turn = a.left ? 1 : -1;
+      b.hipDrop -= (st.drop || 0) * settled;
+      b.hipPitch += (st.pitch || 0) * settled;
+      b.hipYaw += (st.yaw || 0) * turn * settled;
+      b.s2P += (st.pitch || 0) * 0.30 * settled;
+      b.chestP += (st.pitch || 0) * 0.15 * settled;
+      b.chestY += (st.yaw || 0) * 0.25 * turn * settled;
     }
 
     // breathing overlay while calm
@@ -913,7 +953,10 @@ export class Stage3D {
       leftTarget.lerp(a.root.localToWorld(V(0.16, 0.40, 0.34)), smoothstep(0.3, 0.9, hitAge));
     } else {
       rightTarget = sword ? sword.p.clone() : s.pos.clone().addScaledVector(s.dir, GRIP);
-      leftTarget = sayaMouth;
+      // 忍者は鞘が背中なので左手は前へ添える（両手を背中に回さない）
+      leftTarget = st.leftHand === 'guard'
+        ? a.root.localToWorld(V(-0.14, 1.05, 0.30))
+        : sayaMouth;
     }
 
     const reach = (sh, t, maxD = 0.555) => {
@@ -937,10 +980,16 @@ export class Stage3D {
     if (B.RightUpLeg) twoBoneIK(B.RightUpLeg, B.RightLeg, B.RightFoot, a.feet.R.clone(), a.feet.R.clone().add(frontPole));
     const liftL = clamp01((a.feet.L.y - a.footY) / 0.14);
     const liftR = clamp01((a.feet.R.y - a.footY) / 0.14);
+    // a fallen body no longer stands on flat feet: the heels lift as it crumples
+    const fallF = a.mode === 'target' && hitAge > 0 ? smoothstep(0.06, 0.55, hitAge) : 0;
     const toe = (side, bone, lift) => {
       const q = a.footQ[side].clone();
       if (lift > 0.02) {
         const rot = new THREE.Quaternion().setFromAxisAngle(a.side.clone(), -0.35 * lift);
+        q.premultiply(rot);
+      }
+      if (fallF > 0.01) {
+        const rot = new THREE.Quaternion().setFromAxisAngle(a.side.clone(), (side === 'L' ? -1 : 1) * 0.85 * fallF);
         q.premultiply(rot);
       }
       setWorldQuat(bone, q);
@@ -1218,15 +1267,28 @@ function footAt(a, side, u) {
   return pos;
 }
 
+/** Where the feet end up when the loser crumples: under and behind the body. */
+function collapseFeet(a, hitAge) {
+  const fall = smoothstep(0.06, 0.55, hitAge);
+  const back = a.forward.clone().negate();
+  const anchor = V(a.base.x, a.footY, a.base.z);
+  const L = anchor.clone().addScaledVector(back, 0.30).addScaledVector(a.side, -0.07);
+  const R = anchor.clone().addScaledVector(back, 0.46).addScaledVector(a.side, 0.06);
+  return {
+    L: a.feetHome.L.clone().lerp(L, fall),
+    R: a.feetHome.R.clone().lerp(R, fall),
+  };
+}
+
 function rootPosAt(a, u, hitAge, bp) {
   let feet = { L: a.feetHome.L.clone(), R: a.feetHome.R.clone() };
   if (a.mode === 'winner') {
     feet.L = footAt(a, 'L', u);
     feet.R = footAt(a, 'R', u);
   } else if (a.mode === 'target' && hitAge > 0.03) {
-    const k = smoothstep(0.03, 0.5, hitAge);
-    feet.R.addScaledVector(a.forward, -0.52 * k);
-    feet.L.addScaledVector(a.forward, -0.16 * k);
+    const f = collapseFeet(a, hitAge);
+    feet.L.copy(f.L);
+    feet.R.copy(f.R);
   }
   const mid = feet.L.clone().add(feet.R).multiplyScalar(0.5);
   let lean = 0;

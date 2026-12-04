@@ -10,13 +10,25 @@ const app = fs.readFileSync('index.html', 'utf8');
 
 test('the 3D build really is the shipping app plus a stage', () => {
   // same screens and modes as the app
-  for (const id of ['titleScreen', 'battleScreen', 'statsScreen', 'lobbyScreen', 'victoryOverlay',
+  for (const id of ['titleScreen', 'battleScreen', 'statsScreen', 'victoryOverlay',
     'settingsModal', 'howtoModal', 'privacyModal', 'wardrobeModal', 'qrInviteModal', 'lineupModal']) {
     assert.ok(html.includes(`id="${id}"`), id);
   }
   // all twelve languages came along
   assert.equal((app.match(/^\s*'zh-Hans':/gm) || []).length, (html.match(/^\s*'zh-Hans':/gm) || []).length);
   assert.ok(html.includes("bOnlineReal"));
+});
+
+test('the AI practice lobby is gone from the home screen and the 3D build', () => {
+  for (const page of [app, html]) {
+    assert.ok(!page.includes('id="onlineBtn"'), 'practice lobby button');
+    assert.ok(!page.includes('id="lobbyScreen"'), 'practice lobby screen');
+    assert.ok(!page.includes('id="startOnlineBtn"'), 'practice lobby start');
+    assert.ok(!page.includes("renderLobby"), 'practice lobby code');
+  }
+  // the real online duel and the QR invite stay
+  assert.ok(html.includes('id="onlineRealBtn"'));
+  assert.ok(html.includes('id="qrInviteBtn"'));
 });
 
 test('every rule and timing hook is wired to the 3D stage', () => {
