@@ -211,7 +211,7 @@ replaceOnce('module-boot', '</body>',
       return stage;
     });
   }).catch((err) => {
-    console.error('[IAI3D] 3D stage unavailable, keeping 2D art:', err);
+    console.warn('[IAI3D] 3D stage unavailable, keeping the 2D display:', err && err.message);
     window.IAI3D_READY = false;
     return null;
   });
