@@ -9,19 +9,21 @@ const loader = new GLTFLoader().setDRACOLoader(draco);
 export const CHAR_CFG = {
   samurai: {
     url: 'assets/samurai.glb',
-    // original sheathed sword line, measured from the mesh (rest pose, model faces +Z)
-    sword: { a: [0.069, 1.102, 0.323], b: [0.321, 0.663, -0.264], cut: false, cutR: 0.032 },
-    tint: null,
+    // The scabbard welded into this mesh (measured in rest pose).
+    cut: null,
+    // Where our own saya sits (root-local, model faces +Z, left hip = +X).
+    saya: { a: [0.085, 1.075, 0.315], b: [0.315, 0.625, -0.285] },
+    envInt: 1.0,
   },
   kunoichi: {
     url: 'assets/kunoichi.glb',
-    // she has no sword at the hip: we place our own saya on her left hip
-    sword: { a: [0.075, 1.02, 0.30], b: [0.315, 0.60, -0.25], cut: false },
-    tint: null,
+    cut: null,
+    saya: { a: [0.085, 1.040, 0.300], b: [0.305, 0.600, -0.270] },
+    envInt: 0.9,
   },
 };
 
-function basisFromDir(dir, refUp = new THREE.Vector3(0, 0, 1)) {
+function basisFromDir(dir, refUp = new THREE.Vector3(0, 1, 0)) {
   const y = dir.clone().normalize();
   let x = new THREE.Vector3().crossVectors(refUp, y);
   if (x.lengthSq() < 1e-6) x = new THREE.Vector3(1, 0, 0).cross(y);
@@ -47,22 +49,19 @@ export function loadCharacter(name, mats, opts = {}) {
           const m = o.material;
           if (m && m.isMeshStandardMaterial) {
             m.envMap = mats.env;
-            m.envMapIntensity = name === 'kunoichi' ? 0.9 : 1.0;
-            m.roughness = Math.min(1, (m.roughness ?? 0.6) * 1.0);
-            if (cfg.tint) m.color = new THREE.Color(cfg.tint);
+            m.envMapIntensity = cfg.envInt;
+            m.roughness = Math.min(1, (m.roughness ?? 0.6));
           }
         }
       });
       root.updateMatrixWorld(true);
 
-      // ---- sword placement (root-local, rest pose) ----
-      const A = new THREE.Vector3(...cfg.sword.a);
-      const B = new THREE.Vector3(...cfg.sword.b);
+      // ---- our saya on the left hip, parented to the Hips bone
+      const A = new THREE.Vector3(...cfg.saya.a);
+      const B = new THREE.Vector3(...cfg.saya.b);
       const dir = B.clone().sub(A).normalize();
       const quat = basisFromDir(dir);
-
       const hips = rig.bones.Hips;
-      // holder parented to the Hips bone so the saya follows the body
       const holder = new THREE.Object3D();
       hips.add(holder);
       hips.updateMatrixWorld(true);
@@ -70,20 +69,19 @@ export function loadCharacter(name, mats, opts = {}) {
       const desired = new THREE.Matrix4().compose(A, quat, new THREE.Vector3(1, 1, 1));
       const local = new THREE.Matrix4().multiplyMatrices(inv, desired);
       local.decompose(holder.position, holder.quaternion, holder.scale);
+      holder.updateMatrixWorld(true);
 
-      // ---- remove the original sheathed sword from the body mesh ----
-      // The scabbard is welded into the body geometry, so we drop every triangle whose
-      // rendered (skinned) rest position lies inside a thin cylinder around the sword axis.
-      // Baking it into the index buffer keeps the cut correct in every pose.
-      if (cfg.sword.cut && bodyMesh) {
+      // ---- drop the welded scabbard from the body mesh (rest-pose skinning test)
+      if (cfg.cut && bodyMesh) {
         const geo = bodyMesh.geometry;
         const pos = geo.attributes.position;
-        const ab = B.clone().sub(A);
+        const cA = new THREE.Vector3(...cfg.cut.a);
+        const cB = new THREE.Vector3(...cfg.cut.b);
+        const ab = cB.clone().sub(cA);
         const len = ab.length();
         const u = ab.clone().divideScalar(len);
-        const rad = cfg.sword.cutR || 0.045;
+        const rad = cfg.cut.r || 0.045;
         const flag = new Uint8Array(pos.count);
-        // manual skinning so the test matches exactly what the vertex shader draws
         const sk = bodyMesh.skeleton;
         const bonesMW = sk.bones.map((b, i) => new THREE.Matrix4().multiplyMatrices(b.matrixWorld, sk.boneInverses[i]));
         const si = geo.attributes.skinIndex;
@@ -93,7 +91,6 @@ export function loadCharacter(name, mats, opts = {}) {
         const acc = new THREE.Vector3();
         const tmp = new THREE.Vector3();
         const d = new THREE.Vector3();
-        const idxArr = [];
         for (let i = 0; i < pos.count; i++) {
           v.fromBufferAttribute(pos, i);
           acc.set(0, 0, 0);
@@ -110,9 +107,9 @@ export function loadCharacter(name, mats, opts = {}) {
           }
           if (total < 1e-4) acc.copy(v);
           acc.applyMatrix4(mw);
-          acc.sub(A);
+          acc.sub(cA);
           const t = acc.dot(u);
-          if (t < -0.04 || t > len + 0.04) continue;
+          if (t < -0.05 || t > len + 0.05) continue;
           d.copy(acc).addScaledVector(u, -t);
           if (d.length() < rad) flag[i] = 1;
         }
@@ -130,21 +127,24 @@ export function loadCharacter(name, mats, opts = {}) {
         const IndexArray = pos.count > 65535 ? Uint32Array : Uint16Array;
         geo.setIndex(new THREE.BufferAttribute(new IndexArray(keep), 1));
         geo.computeBoundingSphere();
-        console.log(`[${name}] sword cut: removed ${dropped} of ${tri} triangles`);
+        console.log(`[${name}] welded scabbard: removed ${dropped}/${tri} tris`);
       }
 
-      // ---- fake contact shadow ----
+      // ---- fake contact shadow
       const shadow = new THREE.Mesh(
-        new THREE.PlaneGeometry(1.5, 1.5),
-        new THREE.MeshBasicMaterial({ map: mats.shadowTex, transparent: true, depthWrite: false, opacity: 0.85 }),
+        new THREE.PlaneGeometry(1.06, 1.06),
+        new THREE.MeshBasicMaterial({
+          map: mats.shadowTex, transparent: true, depthWrite: false, opacity: 0.62,
+          blending: THREE.NormalBlending,
+        }),
       );
       shadow.rotation.x = -Math.PI / 2;
-      shadow.position.y = 0.012;
+      shadow.position.y = 0.014;
+      shadow.renderOrder = 2;
 
       resolve({
         name, root, rig, bodyMesh, holder, shadow,
-        swordRest: { a: A, dir, quat, len: A.distanceTo(B) },
-        hipsRest: { pos: new THREE.Vector3(...[0, 0, 0]) },
+        saya: { a: A, b: B, dir, quat, len: A.distanceTo(B) },
       });
     }, undefined, reject);
   });

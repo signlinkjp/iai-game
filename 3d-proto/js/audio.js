@@ -57,6 +57,25 @@ function tone(freq, dur, gain, type = 'sine', slideTo = null, delay = 0) {
   o.start(t0); o.stop(t0 + dur + 0.02);
 }
 
+let ambienceOn = false;
+export function startAmbience() {
+  if (!ctx || ambienceOn) return;
+  ambienceOn = true;
+  // night wind through the grove
+  const src = ctx.createBufferSource();
+  src.buffer = noiseBuf; src.loop = true;
+  const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 460; f.Q.value = 0.55;
+  const g = ctx.createGain(); g.gain.value = 0.040;
+  const lfo = ctx.createOscillator(); lfo.frequency.value = 0.085;
+  const lg = ctx.createGain(); lg.gain.value = 0.020;
+  lfo.connect(lg); lg.connect(g.gain);
+  const f2 = ctx.createBiquadFilter(); f2.type = 'lowpass'; f2.frequency.value = 180;
+  const g2 = ctx.createGain(); g2.gain.value = 0.025;
+  src.connect(f); f.connect(g); g.connect(master);
+  src.connect(f2); f2.connect(g2); g2.connect(master);
+  src.start(); lfo.start();
+}
+
 export const sfx = {
   tap() { if (!ctx) return; tone(880, 0.05, 0.15, 'triangle'); },
   ui() { if (!ctx) return; tone(1320, 0.07, 0.12, 'sine'); },

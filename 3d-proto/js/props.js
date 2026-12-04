@@ -4,13 +4,13 @@ import * as THREE from '../vendor/three.module.js';
 export function makeMaterials(env) {
   const steel = new THREE.MeshStandardMaterial({
     color: 0xeaf2ff, metalness: 0.85, roughness: 0.2, envMap: env, envMapIntensity: 2.6,
-    emissive: new THREE.Color(0x2b4a6b), emissiveIntensity: 0.55,
+    emissive: new THREE.Color(0x3f6288), emissiveIntensity: 0.75,
   });
   const gold = new THREE.MeshStandardMaterial({
     color: 0xffc76a, metalness: 1.0, roughness: 0.3, envMap: env, envMapIntensity: 1.3,
   });
   const lacquer = new THREE.MeshStandardMaterial({
-    color: 0x0a0b10, metalness: 0.55, roughness: 0.22, envMap: env, envMapIntensity: 1.0,
+    color: 0x120d0c, metalness: 0.5, roughness: 0.3, envMap: env, envMapIntensity: 1.0,
   });
   const tsuka = new THREE.MeshStandardMaterial({
     color: 0xffffff, map: tsukaTexture(), metalness: 0.15, roughness: 0.72, envMap: env, envMapIntensity: 0.5,
@@ -140,13 +140,13 @@ export function sayaGeometry(len = 0.58, mouthY = 0.245, w = 0.04, thick = 0.026
 
 /** Full katana: origin at the kashira (pommel), +Y toward the tip, edge +Z. */
 export function buildKatana(mats, opt = {}) {
-  const bladeLen = opt.bladeLen ?? 0.575;
+  const bladeLen = opt.bladeLen ?? 0.60;
   const tsukaLen = opt.tsukaLen ?? 0.225;
-  const sori = opt.sori ?? 0.028;
+  const sori = opt.sori ?? 0.035;
   const g = new THREE.Group();
   g.name = 'katana';
 
-  const blade = new THREE.Mesh(bladeGeometry(bladeLen, 0.032, 0.0075, sori), mats.steel);
+  const blade = new THREE.Mesh(bladeGeometry(bladeLen, 0.050, 0.009, sori), mats.steel);
   blade.position.y = tsukaLen;
   blade.frustumCulled = false;
   g.add(blade);
@@ -187,19 +187,20 @@ export function buildKatana(mats, opt = {}) {
 }
 
 export function buildSaya(mats, opt = {}) {
-  const bladeLen = opt.bladeLen ?? 0.575;
+  const bladeLen = opt.bladeLen ?? 0.60;
   const tsukaLen = opt.tsukaLen ?? 0.225;
-  const sori = opt.sori ?? 0.028;
+  const sori = opt.sori ?? 0.035;
   const g = new THREE.Group();
   g.name = 'saya';
-  const body = new THREE.Mesh(sayaGeometry(bladeLen, tsukaLen + 0.01, 0.042, 0.028, sori), mats.lacquer);
+  const body = new THREE.Mesh(sayaGeometry(bladeLen, tsukaLen + 0.01, 0.058, 0.034, sori), mats.lacquer);
   g.add(body);
   const mouth = new THREE.Mesh(new THREE.BoxGeometry(0.046, 0.02, 0.032), mats.gold);
   mouth.position.y = tsukaLen + 0.018;
   g.add(mouth);
   const endZ = bladeCurveZ(1, sori);
-  const end = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.024, 0.028), mats.gold);
+  const end = new THREE.Mesh(new THREE.SphereGeometry(0.030, 8, 6), mats.lacquer);
   end.position.set(0, tsukaLen + 0.01 + bladeLen + 0.012, endZ);
+  end.scale.set(1.0, 1.3, 0.7);
   g.add(end);
   g.traverse((o) => { if (o.isMesh) o.frustumCulled = false; });
   return g;
@@ -261,7 +262,7 @@ export function buildSparks(count = 90) {
   const pos = new Float32Array(count * 3);
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   const mat = new THREE.PointsMaterial({
-    color: 0xffe6b0, size: 0.028, transparent: true, depthWrite: false,
+    color: 0xffe6b0, size: 0.045, transparent: true, depthWrite: false,
     blending: THREE.AdditiveBlending, sizeAttenuation: true, opacity: 0,
   });
   const pts = new THREE.Points(geo, mat);

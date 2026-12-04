@@ -20,7 +20,10 @@
     overflow:hidden;background:#05060a;touch-action:none;}
   canvas#gl{position:absolute;inset:0;width:100%;height:100%;display:block;}
   .vignette{position:absolute;inset:0;pointer-events:none;
-    background:radial-gradient(120% 80% at 50% 45%,transparent 45%,rgba(0,0,0,.55) 100%);}
+    background:radial-gradient(125% 85% at 50% 42%,transparent 42%,rgba(2,3,7,.62) 100%);}
+  #dim{position:absolute;inset:0;pointer-events:none;z-index:8;opacity:0;transition:opacity .9s ease;
+    background:radial-gradient(120% 80% at 50% 52%,rgba(3,4,9,.30),rgba(2,3,7,.82) 78%);}
+  #dim.on{opacity:1;}
   .grain{position:absolute;inset:0;pointer-events:none;opacity:.05;mix-blend-mode:overlay;
     background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");}
 
@@ -38,8 +41,8 @@
 
   .tapzone{position:absolute;left:0;right:0;bottom:0;height:100%;}
 
-  #brush{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%) scale(.86);opacity:0;
-    width:min(62vw,300px);filter:drop-shadow(0 8px 26px rgba(0,0,0,.8));transition:opacity .18s,transform .26s cubic-bezier(.2,1.5,.4,1);
+  #brush{position:absolute;left:50%;top:35%;transform:translate(-50%,-50%) scale(.86);opacity:0;
+    width:min(54vw,262px);filter:drop-shadow(0 8px 26px rgba(0,0,0,.8));transition:opacity .18s,transform .26s cubic-bezier(.2,1.5,.4,1);
     pointer-events:none;z-index:6;}
   #brush.show{opacity:1;transform:translate(-50%,-50%) scale(1);}
   #brush.big{width:min(78vw,400px);}
@@ -92,6 +95,7 @@
   #startBtn:active{transform:scale(.97);}
   .title-foot{margin-top:22px;font-size:10px;letter-spacing:.1em;color:rgba(255,248,236,.42);line-height:1.8;}
   #loading{background:#05060a;}
+  #loading.hidden{display:none;}
   .load-bar{width:180px;height:3px;border-radius:2px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:18px;}
   .load-bar i{display:block;height:100%;width:12%;background:linear-gradient(90deg,var(--gold),var(--gold2));transition:width .3s;}
   .load-txt{font-size:12px;letter-spacing:.18em;color:rgba(255,248,236,.6);margin-top:12px;}
@@ -104,6 +108,7 @@
   <canvas id="gl"></canvas>
   <div class="vignette"></div>
   <div class="grain"></div>
+  <div id="dim"></div>
 
   <div class="hud">
     <div class="topbar">
@@ -131,9 +136,9 @@
   <div id="title" class="hidden">
     <img class="title-logo" src="assets/title-brush.webp" alt="IAI!!">
     <div class="title-sub">居合早抜きバトル</div>
-    <div class="title-tag">A-PLAN ・ REAL 3D PROTOTYPE</div>
+    <div class="title-tag">月夜の決闘場 ・ 3D PROTOTYPE</div>
     <div class="title-body">
-      見合い、気迫、一閃。<br>
+      月下、見合い、気迫、一閃。<br>
       合図「斬」で <b>0.001秒</b> を競え。
     </div>
     <button id="startBtn">はじめる ⚔</button>
