@@ -305,6 +305,9 @@ export class Stage3D {
     this.ready = false;
     this.active = false;
     this.phase = 'idle';
+    this.mode = 'battle';      // 'battle' | 'title' (title + opening share the stage)
+    this.titleT = 0;
+    this.lastTitleAt = 0;
     this.actors = [];
     this.cast = [];
     this.T = 0;
@@ -400,8 +403,14 @@ export class Stage3D {
     try { this.renderer.compile(this.scene, this.camera); } catch (e) { /* shader prewarm is best effort */ }
   }
 
+  /** The element the canvas fills: the arena in a duel, the whole app on the title. */
+  sizeTarget() {
+    if (this.mode === 'title') return this.layer || this.canvas;
+    return this.stageEl || this.canvas;
+  }
+
   resize(force) {
-    const el = this.stageEl || this.canvas;
+    const el = this.sizeTarget() || this.canvas;
     const r = el.getBoundingClientRect();
     const w = Math.max(1, Math.round(r.width));
     const h = Math.max(1, Math.round(r.height));
@@ -451,7 +460,7 @@ export class Stage3D {
     this.cast = list;
     this.resetFx();
     this.idle();
-    this.setCamForCount();
+    if (this.mode !== 'title') this.setCamForCount();
   }
 
   closestFoe(a) {
@@ -475,10 +484,11 @@ export class Stage3D {
     this.cam.speed = speed;
   }
 
-  setCamForCount() {
+  /** The neutral stand-off shot: both fighters, symmetrical, centred. */
+  setCamForCount(speed = 1.4) {
     const n = this.actors.length;
-    if (n > 2) this.setCam(V(0.2, 1.66, 7.8), V(0, 1.08, 0), 45, 0, 1.2);
-    else this.setCam(V(0.05, 1.28, 5.9), V(0.0, 1.13, 0), 42, 0, 1.4);
+    if (n > 2) this.setCam(V(0.2, 1.66, 7.8), V(0, 1.08, 0), 45, 0, speed);
+    else this.setCam(V(0.05, 1.28, 5.9), V(0.0, 1.13, 0), 42, 0, speed);
   }
 
   updateCam(dt) {
@@ -501,6 +511,8 @@ export class Stage3D {
   // ---------------------------------------------------------------- state
   show(cast) {
     if (!this.ready) return false;
+    document.body.classList.remove('iai3d-opening');
+    if (this.mode === 'title') this.leaveTitle();
     this.active = true;
     document.body.classList.add('iai3d');
     this.phase = 'idle';
@@ -518,8 +530,121 @@ export class Stage3D {
 
   hide() {
     this.active = false;
+    document.body.classList.remove('iai3d-opening');
+    this.leaveTitle();
     document.body.classList.remove('iai3d');
     this.clearTrail();
+  }
+
+  // ---------------------------------------------------------------- title / opening
+  /**
+   * The title and the opening are the same moonlit ground: the two fighters wait
+   * in kamae while the camera drifts slowly. The app keeps drawing its own title
+   * text and buttons on top; this only replaces the still background.
+   */
+  async title(cast) {
+    if (!this.ready) return false;
+    const list = (cast && cast.length) ? cast.slice(0, 4) : [
+      { fighter: 'samurai', armor: 'blue' }, { fighter: 'samurai', armor: 'red' },
+    ];
+    this.mode = 'title';
+    this.active = true;
+    this.phase = 'title';
+    this.titleT = 0;
+    this.lastTitleAt = 0;
+    document.body.classList.remove('iai3d-opening');
+    document.body.classList.add('iai3d-title');
+    this.placeCanvas('title');
+    this.resize(true);
+    const token = (this.castToken || 0) + 1;
+    this.castToken = token;
+    if (!this.sameCast(list)) {
+      await this.castActors(list);
+      if (token !== this.castToken) return false;
+    } else {
+      this.idle();
+    }
+    this.resize(true);
+    this.titleCam(true);
+    return true;
+  }
+
+  /** Replay the opening: the title scene from its first frame. */
+  opening(cast) {
+    this.titleT = 0;
+    const p = this.title(cast);
+    // the stage sits above the title screen until the logo finishes
+    document.body.classList.add('iai3d-opening');
+    return p;
+  }
+
+  /**
+   * The opening's 斬: the same draw the duel uses, played on the title stage so
+   * the blades cross when the logo's flash lands.
+   */
+  clash() {
+    if (!this.active || this.mode !== 'title' || !this.actors.length) return false;
+    this.round({ winner: 0, times: [0.085, 0.135], foulBy: -1, final: false });
+    return true;
+  }
+
+  sameCast(list) {
+    if (!this.actors.length || !this.cast || this.cast.length !== list.length) return false;
+    return list.every((p, i) => (
+      normalizeFighter(p.fighter) === normalizeFighter(this.cast[i].fighter)
+      && normalizeColor(p.armor) === normalizeColor(this.cast[i].armor)
+    ));
+  }
+
+  ensureLayer() {
+    if (this.layer && this.layer.isConnected) return this.layer;
+    const app = document.getElementById('app') || document.body;
+    let layer = document.getElementById('stage3dLayer');
+    if (!layer) {
+      layer = document.createElement('div');
+      layer.id = 'stage3dLayer';
+      layer.setAttribute('aria-hidden', 'true');
+      app.insertBefore(layer, app.firstChild);
+    }
+    this.layer = layer;
+    if (this.resizeObserver) this.resizeObserver.observe(layer);
+    return layer;
+  }
+
+  /** The one canvas follows the screen it is needed on. */
+  placeCanvas(where) {
+    if (!this.canvas) return;
+    if (where === 'title') {
+      const layer = this.ensureLayer();
+      if (this.canvas.parentElement !== layer) layer.appendChild(this.canvas);
+      return;
+    }
+    const arena = document.getElementById('arena');
+    if (arena && this.canvas.parentElement !== arena) arena.insertBefore(this.canvas, arena.firstChild);
+  }
+
+  leaveTitle() {
+    if (this.mode !== 'title') return;
+    this.mode = 'battle';
+    document.body.classList.remove('iai3d-title');
+    this.placeCanvas('battle');
+    this.resize(true);
+  }
+
+  /** Slow, endless crane on the stand-off — never still, never busy. */
+  titleCam(instant) {
+    if (!this.cam) return;
+    const t = this.titleT;
+    const sway = Math.sin(t * 0.16) * 0.42;
+    const push = Math.sin(t * 0.11 + 1.1) * 0.30;
+    const rise = Math.sin(t * 0.075 + 0.4) * 0.045;
+    this.setCam(V(sway, 1.34 + rise, 6.6 + push), V(0, 0.98, 0), 38, Math.sin(t * 0.06) * 0.006, 0.7);
+    if (instant) {
+      this.cam.pos.copy(this.cam.goal.pos);
+      this.cam.target.copy(this.cam.goal.target);
+      this.cam.fov = this.cam.goal.fov;
+      this.cam.roll = this.cam.goal.roll;
+    }
   }
 
   idle() {
@@ -535,6 +660,10 @@ export class Stage3D {
     this.clearTrail();
     this.dustRing.t = 99;
     this.dustRing.mesh.material.opacity = 0;
+    // Every round opens on the same symmetric stand-off: the winner close-up of
+    // the previous round must never survive into "見合い…" of the next one.
+    if (this.mode === 'title') this.titleCam(false);
+    else this.setCamForCount(3.4);
   }
 
   cue() {
@@ -939,6 +1068,14 @@ export class Stage3D {
     if (!this.active) return;
     if (document.hidden || this.paused || this.contextLost) return;
     const now = ts / 1000;
+
+    if (this.phase === 'title') {
+      // The title only drifts, so 30 fps is plenty and kinder to the battery.
+      if (this.lastTitleAt && ts - this.lastTitleAt < 30) return;
+      this.lastTitleAt = ts;
+      this.titleT += Math.min(rawDt, 0.1);
+      this.titleCam(false);
+    }
 
     if (this.phase === 'round') {
       if (this.holdAt != null) {

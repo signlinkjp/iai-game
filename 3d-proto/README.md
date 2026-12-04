@@ -34,6 +34,13 @@
   背中に刀がある忍者は、抜刀の開始位置を肩口に置いています（腰の鞘は非表示）。
 - **演出**: 見合いの呼吸 →「斬」で抜刀 → 一閃 → 斬撃の軌跡・火花・カメラシェイク → 残心。
   反応速度は本体の計測値をそのまま受け取り、勝者の抜刀開始と斬撃の時刻に使います。
+- **見合いのカメラ**: 毎ラウンド、必ず左右対称の基準カメラ（`setCamForCount`）から始まります。
+  前のラウンドの勝者アップ（寄り・パン）は `idle()` で必ず解除するので、2本目以降も正面から見合います。
+- **タイトル／オープニング**: 静止画ではなく、同じ月夜の決闘場が本編の背後でライブ描画されます。
+  二人が構えて待機し、カメラがゆっくり寄り引きする中にタイトル文字とボタンが重なります。
+  オープニングでは「斬」の瞬間に3Dの刃が交差し、ロゴの閃光と重なります（`title()` / `opening()` / `clash()`）。
+- **ネイティブ同梱**: `tools/build-3d-proto.mjs` が `www/` も同じ3D版で書き出すため、
+  TestFlight / Google Play のアプリとブラウザ試遊版は常に同一になります。
 
 ## 構成
 
@@ -52,9 +59,10 @@
 `index.html`（本番アプリ）を変更したら、必ず:
 
 ```sh
-node tools/build-3d-proto.mjs     # 3d-proto/index.html を再生成（フックが無ければ失敗する）
+node tools/build-3d-proto.mjs     # 3d-proto/index.html と www/ を再生成（フックが無ければ失敗する）
 node --test tests/basic.test.mjs tests/3d-integration.test.mjs
 python3 tools/e2e-3d.py           # Playwright 390x844 で通しプレイ（要 playwright）
+python3 tools/e2e-3d-rounds.py    # 2本目以降の見合いカメラ・3Dオープニング・コンソール0件
 ```
 
 ## 試遊版について

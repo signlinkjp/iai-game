@@ -836,6 +836,27 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
   .iai-portrait-3d{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;
     border-radius:14px;background:radial-gradient(72% 78% at 50% 34%,#33405e 0%,#1a2237 52%,#0b0e17 100%);}
   .wardrobe-preview{position:relative;overflow:hidden;}
+
+  /* ===== 3D title / opening: the moonlit ground behind the real title screen ===== */
+  #stage3dLayer{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;visibility:hidden;
+    transition:opacity .8s ease;}
+  #stage3dLayer::after{content:'';position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(180deg,rgba(4,7,14,.04) 0%,rgba(4,7,14,.10) 26%,rgba(4,7,14,.30) 44%,rgba(4,7,14,.66) 62%,rgba(4,7,14,.86) 100%);}
+  body.iai3d-title #stage3dLayer{opacity:1;visibility:visible;}
+  /* while the opening plays, the stage covers the (already active) title screen */
+  body.iai3d-opening #stage3dLayer{z-index:55;}
+  body.iai3d-title #stage3d{display:block;}
+  body.iai3d-title #app{background:#05080f;}
+  body.iai3d-title #opening{background:transparent;}
+  body.iai3d-title .op-bg-img{background:radial-gradient(125% 72% at 50% 32%,rgba(4,7,14,0) 0%,rgba(4,7,14,.16) 46%,rgba(3,5,11,.74) 100%);
+    filter:none;}
+  body.iai3d-title .op-samurai{display:none;}
+  body.iai3d-title #titleScreen{background:transparent;}
+  body.iai3d-title .title-wrap{
+    background:none;border-color:transparent;
+    box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;}
+  body.iai3d-title .title-sub,body.iai3d-title .subtitle,body.iai3d-title .mini-stats,
+  body.iai3d-title .badge{text-shadow:0 2px 12px rgba(0,0,0,.95),0 1px 3px rgba(0,0,0,.9);}
 </style>
 </head>
 <body>
@@ -2663,6 +2684,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     openingDone = false;
     openingEl.className = '';
     openingEl.style.display = 'block';
+    FX3D('opening', stage3dCast());
     $('opSub').textContent = t('opSub');
     $('opSkip').textContent = t('opSkip');
 
@@ -2697,6 +2719,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     opTimers.push(setTimeout(() => {
       bangs.classList.add('morph');
       cross.classList.add('in');
+      FX3D('clash');
       opSound(() => Audio1.swish());
     }, 1180));
     // クロス完成：閃光・火花・「シャキーン」
@@ -2717,6 +2740,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     clearTimeout(openingTimer);
     opTimers.forEach(clearTimeout); opTimers.length = 0;
     openingEl.classList.add('done');
+    FX3D('title', stage3dCast());
     setTimeout(() => { if (openingDone) { openingEl.classList.add('gone'); openingEl.style.display = 'none'; } }, 480);
   }
   $('opSkip').addEventListener('click', endOpening);
@@ -3589,13 +3613,25 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     try {
       const s = window.IAI_STAGE;
       if (!s || !s.ready) return undefined;
-      if (fn !== 'show' && fn !== 'hide' && !s.active) return undefined;
+      // title / opening / clash decide for themselves whether they are on screen
+      const always = fn === 'show' || fn === 'hide' || fn === 'title' || fn === 'opening' || fn === 'clash';
+      if (!always && !s.active) return undefined;
       return typeof s[fn] === 'function' ? s[fn](arg) : undefined;
     } catch (err) {
       try { console.warn('[IAI3D]', err); } catch (_) {}
       return undefined;
     }
   };
+  // The stage loads after the app: when it is ready, put it behind whichever
+  // screen the player is looking at (the opening, or the title).
+  window.addEventListener('iai3d-ready', () => {
+    try {
+      const op = $('opening');
+      const playing = op && !op.classList.contains('gone') && op.style.display !== 'none';
+      if (playing) FX3D('opening', stage3dCast());
+      else if ($('titleScreen').classList.contains('active')) FX3D('title', stage3dCast());
+    } catch (_) {}
+  });
   FX3D.ok = () => { try { const s = window.IAI_STAGE; return s && s.ready ? s : null; } catch (_) { return null; } };
   // Who is on the stage: exactly the two drawings the app would have shown.
   function stage3dCast() {
@@ -3637,7 +3673,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
   }
 
   function goTitle() {
-    FX3D('hide');
+    FX3D('title', stage3dCast());
     try { if (typeof onlAutoLeave === 'function') onlAutoLeave(); } catch (_) {}
     try { qrAutoLeave(); } catch (_) {}
     $('app').style.removeProperty('--match-scene');
@@ -5255,6 +5291,23 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
   document.documentElement.dataset.gameReady = "1";
   try { playOpening(false); } catch (e) { endOpening(); }
 
+  // The 3D build waits (briefly) for the moonlit stage before the opening, so the
+  // swords cross on the 3D ground instead of the still picture. Without WebGL the
+  // timeout plays the opening exactly as before.
+  {
+    let started = false;
+    const startOpening = () => {
+      if (started) return;
+      started = true;
+      try { playOpening(false); } catch (e) { endOpening(); }
+    };
+    if (window.IAI3D_READY) startOpening();
+    else {
+      window.addEventListener('iai3d-ready', startOpening, { once: true });
+      setTimeout(startOpening, 3500);
+    }
+  }
+
   // Safari/WKWebView: touchend/pointerup are activation gestures; retry after interruptions.
   Voice1.preload();
   const unlock = () => Audio1.unlock();
@@ -6344,6 +6397,7 @@ updateSignalBrush();
     window.IAI_STAGE = stage;
     return stage.load().then(() => {
       window.IAI3D_READY = true;
+      try { window.dispatchEvent(new Event('iai3d-ready')); } catch (_) {}
       return stage;
     });
   }).catch((err) => {
