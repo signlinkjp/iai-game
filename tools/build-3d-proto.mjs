@@ -70,6 +70,27 @@ replaceOnce('style', '</style>\n</head>', `
   .iai-portrait-3d{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;
     border-radius:14px;background:radial-gradient(72% 78% at 50% 34%,#33405e 0%,#1a2237 52%,#0b0e17 100%);}
   .wardrobe-preview{position:relative;overflow:hidden;}
+
+  /* ===== 3D title / opening: the moonlit ground behind the real title screen ===== */
+  #stage3dLayer{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;visibility:hidden;
+    transition:opacity .8s ease;}
+  #stage3dLayer::after{content:'';position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(180deg,rgba(4,7,14,.04) 0%,rgba(4,7,14,.10) 26%,rgba(4,7,14,.30) 44%,rgba(4,7,14,.66) 62%,rgba(4,7,14,.86) 100%);}
+  body.iai3d-title #stage3dLayer{opacity:1;visibility:visible;}
+  /* while the opening plays, the stage covers the (already active) title screen */
+  body.iai3d-opening #stage3dLayer{z-index:55;}
+  body.iai3d-title #stage3d{display:block;}
+  body.iai3d-title #app{background:#05080f;}
+  body.iai3d-title #opening{background:transparent;}
+  body.iai3d-title .op-bg-img{background:radial-gradient(125% 72% at 50% 32%,rgba(4,7,14,0) 0%,rgba(4,7,14,.16) 46%,rgba(3,5,11,.74) 100%);
+    filter:none;}
+  body.iai3d-title .op-samurai{display:none;}
+  body.iai3d-title #titleScreen{background:transparent;}
+  body.iai3d-title .title-wrap{
+    background:none;border-color:transparent;
+    box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;}
+  body.iai3d-title .title-sub,body.iai3d-title .subtitle,body.iai3d-title .mini-stats,
+  body.iai3d-title .badge{text-shadow:0 2px 12px rgba(0,0,0,.95),0 1px 3px rgba(0,0,0,.9);}
 </style>
 </head>`);
 
@@ -79,7 +100,7 @@ replaceOnce('arena-canvas',
   '<div class="arena" id="arena">\n      <canvas id="stage3d" aria-hidden="true"></canvas>\n');
 
 // ---------------------------------------------------------------- stage bridge
-after('bridge', "  function goTitle() {\n", `    FX3D('hide');
+after('bridge', "  function goTitle() {\n", `    FX3D('title', stage3dCast());
 `);
 after('bridge-show', '    renderPlayerSprite();\n', `    FX3D('show', stage3dCast());
 `);
@@ -87,6 +108,11 @@ after('bridge-count', "    $('samuraiRight').className = 'samurai-wrap right';\n
   `    FX3D('idle');\n`);
 after('bridge-round', '    setWaitingSignal();\n    renderDots();\n', `    FX3D('idle');\n`);
 after('bridge-cue', '    if (!(opts && opts.audio === false)) Audio1.cue();\n    Vib.cue();\n', `    FX3D('cue');\n`);
+
+// opening: the same moonlit ground, the blades cross on the logo's flash
+after('bridge-opening', "    openingEl.style.display = 'block';\n", `    FX3D('opening', stage3dCast());\n`);
+after('bridge-opening-clash', "      bangs.classList.add('morph');\n      cross.classList.add('in');\n", `      FX3D('clash');\n`);
+after('bridge-opening-end', "    openingEl.classList.add('done');\n", `    FX3D('title', stage3dCast());\n`);
 
 // resolveRound (cpu / 2p / qr)
 after('bridge-duel', '    const decided = G.p1 >= 3 || G.p2 >= 3;\n', `    FX3D('round', stage3dRound(winner, decided));
@@ -108,6 +134,26 @@ after('bridge-onl-multi', "    try { IaiDiag.verdict.push({ role: ONL.role, roun
 // qr guest
 after('bridge-qr-guest', "  IaiDiag.verdict.push({ role: 'guest', round: Number(m.round) || G.round, winner: winnerIsMe ? 'guest' : 'host', p1Rt: p1t, p2Rt: p2t, foul: !!m.foulBy, at: Date.now() });\n",
   `  FX3D('round', stage3dRound(winnerIsMe ? 'p1' : 'p2', !!end, winnerIsMe ? 0 : 1));
+`);
+
+// ---------------------------------------------------------------- the opening starts on the stage
+after('bridge-boot-opening', "  try { playOpening(false); } catch (e) { endOpening(); }\n", `
+  // The 3D build waits (briefly) for the moonlit stage before the opening, so the
+  // swords cross on the 3D ground instead of the still picture. Without WebGL the
+  // timeout plays the opening exactly as before.
+  {
+    let started = false;
+    const startOpening = () => {
+      if (started) return;
+      started = true;
+      try { playOpening(false); } catch (e) { endOpening(); }
+    };
+    if (window.IAI3D_READY) startOpening();
+    else {
+      window.addEventListener('iai3d-ready', startOpening, { once: true });
+      setTimeout(startOpening, 3500);
+    }
+  }
 `);
 
 // ---------------------------------------------------------------- 3D wardrobe preview
@@ -147,13 +193,25 @@ replaceOnce('helpers', "  function goTitle() {\n",
     try {
       const s = window.IAI_STAGE;
       if (!s || !s.ready) return undefined;
-      if (fn !== 'show' && fn !== 'hide' && !s.active) return undefined;
+      // title / opening / clash decide for themselves whether they are on screen
+      const always = fn === 'show' || fn === 'hide' || fn === 'title' || fn === 'opening' || fn === 'clash';
+      if (!always && !s.active) return undefined;
       return typeof s[fn] === 'function' ? s[fn](arg) : undefined;
     } catch (err) {
       try { console.warn('[IAI3D]', err); } catch (_) {}
       return undefined;
     }
   };
+  // The stage loads after the app: when it is ready, put it behind whichever
+  // screen the player is looking at (the opening, or the title).
+  window.addEventListener('iai3d-ready', () => {
+    try {
+      const op = $('opening');
+      const playing = op && !op.classList.contains('gone') && op.style.display !== 'none';
+      if (playing) FX3D('opening', stage3dCast());
+      else if ($('titleScreen').classList.contains('active')) FX3D('title', stage3dCast());
+    } catch (_) {}
+  });
   FX3D.ok = () => { try { const s = window.IAI_STAGE; return s && s.ready ? s : null; } catch (_) { return null; } };
   // Who is on the stage: exactly the two drawings the app would have shown.
   function stage3dCast() {
@@ -208,6 +266,7 @@ replaceOnce('module-boot', '</body>',
     window.IAI_STAGE = stage;
     return stage.load().then(() => {
       window.IAI3D_READY = true;
+      try { window.dispatchEvent(new Event('iai3d-ready')); } catch (_) {}
       return stage;
     });
   }).catch((err) => {
@@ -245,5 +304,37 @@ for (const rel of COPY) {
   copyTree(from, path.join(ROOT, '3d-proto', rel));
 }
 
+// ---------------------------------------------------------------- www/ (the app bundle)
+// The native apps ship this same 3D build — the real app plus the moonlit stage.
+// `npm run www` (iOS TestFlight / Android Play) goes through here, so what is
+// tested in the browser is exactly what lands in the store build.
+const WWW = path.join(ROOT, 'www');
+fs.rmSync(WWW, { recursive: true, force: true });
+fs.mkdirSync(WWW, { recursive: true });
+fs.copyFileSync(OUT, path.join(WWW, 'index.html'));
+for (const dir of ['js', 'vendor', 'assets']) {
+  fs.cpSync(path.join(ROOT, '3d-proto', dir), path.join(WWW, dir), { recursive: true });
+}
+// not referenced by the page, but the store workflows expect the icons
+for (const icon of ['assets/icon-1024.png', 'assets/icon.png']) {
+  const from = path.join(ROOT, icon);
+  if (fs.existsSync(from)) fs.copyFileSync(from, path.join(WWW, icon));
+}
+
+// every asset the shipped page names must really be in the bundle
+{
+  const page = fs.readFileSync(path.join(WWW, 'index.html'), 'utf8');
+  const refs = new Set();
+  for (const m of page.matchAll(/['"(](assets\/[A-Za-z0-9_./-]+)/g)) refs.add(m[1]);
+  const missing = [...refs]
+    .filter((r) => !r.endsWith('/') && !r.startsWith('assets/fighters/'))
+    .filter((r) => !fs.existsSync(path.join(WWW, r)));
+  if (missing.length) throw new Error('www is missing: ' + missing.join(', '));
+  for (const f of ['js/stage3d.js', 'vendor/three.module.js', 'assets/samurai.glb']) {
+    if (!fs.existsSync(path.join(WWW, f))) throw new Error('www is missing ' + f);
+  }
+}
+
+console.log(`wrote www/ (3D build) from ${path.relative(ROOT, OUT)}`);
 console.log(`wrote ${path.relative(ROOT, OUT)} with ${applied.length} hooks and ${copied} assets:`);
 console.log('  ' + applied.join(', '));
