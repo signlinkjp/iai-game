@@ -909,15 +909,11 @@ export class Stage3D {
     hand.updateMatrixWorld(true);
     const handP = hand.getWorldPosition(new THREE.Vector3());
     const handQ = hand.getWorldQuaternion(new THREE.Quaternion());
-    if (!a.gripLocal) {
-      a.gripLocal = {
-        pos: a.katana.position.clone().sub(handP).applyQuaternion(handQ.clone().invert()),
-        quat: handQ.clone().invert().multiply(a.katana.quaternion),
-      };
-    }
+    // a fixed grip: the fist sits one grip-length up the tsuka, blade along the
+    // hand's own axis — no state carried from the cut, so a seeked frame is true
     a.katana.visible = plan.t < plan.clip.duration - 0.10;
-    a.katana.position.copy(handP).add(a.gripLocal.pos.clone().applyQuaternion(handQ));
-    a.katana.quaternion.copy(handQ).multiply(a.gripLocal.quat);
+    a.katana.position.copy(handP).add(new THREE.Vector3(0, -GRIP, 0.02).applyQuaternion(handQ));
+    a.katana.quaternion.copy(handQ);
   }
 
   poseActor(a, T, nowS) {
