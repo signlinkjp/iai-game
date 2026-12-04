@@ -416,10 +416,10 @@ function poseActor(a, T, booth) {
   const br = bp.breath;
   const breath = Math.sin(nowS * 1.55 + a.breathPhase);
   const sway = Math.sin(nowS * 0.62 + a.breathPhase * 0.7);
-  bp.hipDrop += br * (0.004 * breath);
-  bp.hipRoll += br * (0.9 * sway);
-  bp.hipYaw += br * (1.1 * sway);
-  bp.s2P += br * (0.7 * breath);
+  bp.hipDrop += br * (0.007 * breath);
+  bp.hipRoll += br * (1.5 * sway);
+  bp.hipYaw += br * (1.6 * sway);
+  bp.s2P += br * (1.1 * breath);
 
   // -- root transform from the planted feet
   const rp = rootPosAt(a, u, hitAge);
