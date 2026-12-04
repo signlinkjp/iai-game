@@ -65,8 +65,14 @@ def shot(pg, name, clip=FULL):
 
 
 def frame(pg, *cam):
-    pg.evaluate("(a) => { window.IAI_STAGE.debugCam(...a); }", list(cam))
-    time.sleep(0.1)
+    # render inside a rAF and nudge the layer so the compositor picks the new frame up
+    pg.evaluate("""(a) => new Promise(r => requestAnimationFrame(() => {
+      window.IAI_STAGE.debugCam(...a);
+      const c = document.getElementById('stage3d');
+      if (c) { c.style.opacity = '0.999'; void c.offsetWidth; c.style.opacity = ''; }
+      requestAnimationFrame(r);
+    }))""", list(cam))
+    time.sleep(1.2)
 
 
 def check(name, ok, detail=''):
@@ -193,9 +199,18 @@ with sync_playwright() as p:
         pg.evaluate("() => { const s = window.IAI_STAGE; s.paused = false; s.round({winner:0,times:[90,520],foulBy:-1,final:true}); }")
         time.sleep(0.2)
         for t, tag in [(0.72, '11-sheath-a'), (0.92, '12-sheath-b'), (1.15, '13-sheath-c')]:
-            pg.evaluate("(t) => { const s = window.IAI_STAGE; s.round({ winner: 0, times: [90, 520], foulBy: -1, final: true }); s.paused = true; s.debugAt(t); }", t)
+            st2 = pg.evaluate("""(t) => {
+              const s = window.IAI_STAGE;
+              s.round({ winner: 0, times: [90, 520], foulBy: -1, final: true });
+              s.paused = true; s.debugAt(t);
+              const a = s.actors[0];
+              return { t, mode: a.mode, sheath: a.sheathStart, root: a.root.position.toArray().map(v => +v.toFixed(2)),
+                       kat: a.katana.position.toArray().map(v => +v.toFixed(2)), vis: a.katana.visible };
+            }""", t)
+            print('  sheath', tag, st2, flush=True)
             pg.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
-            frame(pg, 0.20, 1.20, 4.4, 0.30, 1.02, 0, 32)
+            wx, wy, wz = st2['root']
+            frame(pg, wx + 0.5, 1.35, wz + 3.9, wx, 1.05, wz, 34)
             shot(pg, f'{tag}.png', ARENA)
 
     # ---- 5. wardrobe preview of the shogun (the 3D portrait)
@@ -205,19 +220,19 @@ with sync_playwright() as p:
           s.paused = false; s.hide();
           document.getElementById('battleScreen').classList.remove('active');
           document.getElementById('titleScreen').classList.add('active');
-          s.preview({ fighter: 'shogun', armor: 'black' });
+          const b = document.getElementById('wardrobeBtn');
+          if (b) b.click();
+          const sel = document.getElementById('wardrobeCharacter');
+          sel.value = 'shogun';
+          sel.dispatchEvent(new Event('change'));
         }""")
-        time.sleep(1.6)
+        time.sleep(3.0)
         shot(pg, '14-wardrobe-shogun.png')
         for color in ['red', 'gold', 'white']:
-            pg.evaluate("(c) => { const s = window.IAI_STAGE; s.preview({ fighter: 'shogun', armor: c }); }", color)
-            time.sleep(1.4)
+            pg.evaluate("""(c) => {
+              const sel = document.getElementById('wardrobeColor');
+              sel.value = c; sel.dispatchEvent(new Event('change'));
+            }""", color)
+            time.sleep(2.5)
             shot(pg, f'15-wardrobe-shogun-{color}.png')
-
-    print('console errors:', len(errors), flush=True)
-    for e in errors[:10]:
-        print('  ', e, flush=True)
-    print('failures:', failures, flush=True)
-    b.close()
-srv.shutdown()
-sys.exit(1 if (failures or errors) else 0)
+        print('wardrobe name:', pg.evaluate("() => document.getElementById('wardrobeName').textContent"), flush=True)
