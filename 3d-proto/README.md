@@ -1,21 +1,70 @@
-# IAI!! 3D — A案リアル3Dプロトタイプ
+# IAI!! 3D ｜ 月夜の決闘場（本体統合版）
 
-『IAI!!』の「見合い → 気迫 → 一閃 → 0ms早抜き勝負」のルールのまま、写実3Dモデルで組んだ
-iPhone Safari 用の試作です。`index.html` を開くだけで遊べます（縦画面 390×844 想定）。
+『IAI!!』の**本体そのもの**に、月夜の和風決闘場で戦う 3D ステージを載せた試作です。
+ルール・判定・音声・設定・言語・通信/QR・戦績はすべて本体のコードが動かしており、
+3D は「見せ方」だけを担当します（反応速度の計測と勝敗判定は 3D 側では一切行いません）。
 
-- モデル: Grab3D「Samurai」「Kunoichi」（CC0 / public domain, AI-assisted）
-  - `assets/samurai.glb` … 元 14.7MB / 295k tri → gltf-transform で簡略化＋Draco圧縮して 1.8MB
-  - `assets/kunoichi.glb` … 元 14.8MB → 1.2MB
-- 描画: three.js r169（`vendor/` に同梱、CDN不要）
-- 骨格: 両モデルとも Mixamo 準拠ボーン。腕・脚は 2ボーンIK、刀は右手のグリップ位置に追従
-- 音: WebAudio で生成（音声ファイルなし）
-- UI素材: 本家 IAI!! の筆文字ロゴ・フォント（assets/）
+- 公開プレビュー: https://signlinkjp.github.io/iai-game/3d-proto/
+  （Safari / Chrome でそのまま遊べます。`file://` で開くと ES module と GLB が読めません）
+- 動作環境: WebGL 2 が使えるブラウザ。使えない場合は自動で従来の 2D 表示に戻ります。
 
-## 操作
-- タイトルの「はじめる」→「見合い…」→ 画面のどこでもいいので合図「斬」でタップ
-- 合図前のタップはお手付き（相手の一本）
+## 何が入っているか
 
-## 試作の割り切り
-- 元モデルは腰の刀が胴体メッシュに溶接されているため、抜刀時は「鞘（元モデル）＋手に持つ刀（別生成）」の
-  二刀に見える瞬間があります（A案の既知の制約）。
-- 敗者の倒れは膝崩れ→前倒れの簡易モーション。
+| 本体の機能 | 3D 版 |
+| --- | --- |
+| タイトル／ホーム、遊び方、設定、プライバシー、Pro案内 | そのまま |
+| CPU戦（初級・中級・達人）、1台2人対戦、4人一斉早抜き | そのまま（3D は 1〜4 体を同時に描画） |
+| QRコード招待対戦、オンライン対戦（クイック1vs1／2〜4人） | そのまま（合図・判定の同期は本体） |
+| 12言語、VOICEVOX の12ボイス、書体、BGM/効果音/バイブ | そのまま |
+| ベストタイム・勝率・段位・ランキング・シェア | そのまま（結果画面も本体） |
+| キャラクター6種・7色の衣装（PRO） | 3体は 3D モデル、3体は侍モデルで代用。衣装7色は 3D マテリアルに反映 |
+
+## 3D ステージ
+
+- **キャラクター（CC0 / パブリックドメイン、Grab3D）**
+  - `assets/samurai.glb` … Samurai（赤漆塗りの甲冑に金の金具）
+  - `assets/kunoichi.glb` … Kunoichi（藍の忍び装束に紅の帯）
+  - `assets/ninja.glb` … Ninja（藍の忍び装束に柿色の帯。刀は背中）
+  - 元ファイルは 14MB 前後あるため、`gltf-transform`（Draco + WebP 1024px）で 1.2〜1.8MB に軽量化して同梱。
+  - 追加するときは `js/fighter-config.js` の `FIGHTERS` に `url` を1行足すだけ。`url: null` のキャラは
+    従来どおり 2D 表示（または `fallback` の 3D モデル）になります。
+- **衣装7色**（蒼・紅・黒・白・翠・金・紫）: 元テクスチャは肌・髪・布・金具が1枚に焼き込まれているため、
+  `js/clothing-material.js` が色域（チャンネル比）で布と金具だけを選んで着色します。肌と髪は残ります。
+- **骨格**: Mixamo 準拠の共通ボーン。腕・脚は2ボーンIK、刀は右手のグリップに追従。
+  背中に刀がある忍者は、抜刀の開始位置を肩口に置いています（腰の鞘は非表示）。
+- **演出**: 見合いの呼吸 →「斬」で抜刀 → 一閃 → 斬撃の軌跡・火花・カメラシェイク → 残心。
+  反応速度は本体の計測値をそのまま受け取り、勝者の抜刀開始と斬撃の時刻に使います。
+
+## 構成
+
+```
+3d-proto/
+  index.html            ← tools/build-3d-proto.mjs が index.html から生成（手で編集しない）
+  js/stage3d.js         ← 3D ステージ本体（show / idle / cue / round / hide / preview）
+  js/character.js       ← GLB ローダー（1回パースして SkeletonUtils で複製）
+  js/clothing-material.js ← 7色の衣装着色シェーダー
+  js/fighter-config.js  ← キャラ台帳（GLB パス・鞘の位置・色パレット）
+  js/rig.js / scene.js / props.js / poses.js
+  vendor/               ← three.js r169 + GLTFLoader + DRACOLoader + SkeletonUtils
+  assets/               ← GLB・筆文字・フォント・VOICEVOX・背景
+```
+
+`index.html`（本番アプリ）を変更したら、必ず:
+
+```sh
+node tools/build-3d-proto.mjs     # 3d-proto/index.html を再生成（フックが無ければ失敗する）
+node --test tests/basic.test.mjs tests/3d-integration.test.mjs
+python3 tools/e2e-3d.py           # Playwright 390x844 で通しプレイ（要 playwright）
+```
+
+## 試遊版について
+
+GitHub Pages には StoreKit が無いため、既存の `SAFARI_TRIAL`（通常は無効）を Web だけ有効にしています。
+キャラクター6種・7色・CPU中級/達人・4人一斉・オンラインがすべて試せます（画面に「試遊版」と表示）。
+iOS ネイティブとしてビルドした場合は従来どおり PRO が必要です。
+
+## 既知の制約
+
+- 元モデルの腰の鞘は胴体メッシュに溶接されているため、抜刀時に「鞘＋手に持つ刀」が一瞬二刀に見えます。
+- 武将侍・殿様・おとぼけ殿はまだ GLB が無いため侍モデルで表示されます（`fighter-config.js` で差し替え可）。
+- 4人の場合は左右2体ずつ奥行きをずらして配置します。
