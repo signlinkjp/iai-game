@@ -39,13 +39,13 @@ function materials(color, env) {
 function kuwagataBlade(side) {
   const s = new THREE.Shape();
   s.moveTo(0, 0);
-  s.bezierCurveTo(0.010 * side, 0.080, 0.034 * side, 0.150, 0.062 * side, 0.225);
-  s.lineTo(0.078 * side, 0.268);
-  s.bezierCurveTo(0.062 * side, 0.200, 0.036 * side, 0.130, 0.016 * side, 0.060);
-  s.bezierCurveTo(0.010 * side, 0.036, 0.006 * side, 0.014, 0.005 * side, 0.0);
+  s.bezierCurveTo(0.014 * side, 0.080, 0.046 * side, 0.150, 0.082 * side, 0.222);
+  s.lineTo(0.100 * side, 0.268);
+  s.bezierCurveTo(0.080 * side, 0.196, 0.048 * side, 0.126, 0.022 * side, 0.058);
+  s.bezierCurveTo(0.013 * side, 0.034, 0.008 * side, 0.013, 0.006 * side, 0.0);
   s.lineTo(0, 0);
   const geo = new THREE.ExtrudeGeometry(s, {
-    depth: 0.011, bevelEnabled: true, bevelSize: 0.0024, bevelThickness: 0.0024, bevelSegments: 1, curveSegments: 12,
+    depth: 0.014, bevelEnabled: true, bevelSize: 0.0030, bevelThickness: 0.0024, bevelSegments: 1, curveSegments: 12,
   });
   geo.translate(0, 0, -0.0055);
   return geo;
