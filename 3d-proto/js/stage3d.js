@@ -4,6 +4,7 @@ import { makeMaterials, buildKatana, buildSaya, buildSparks, burstSparks, update
 import { createFighter, preload as preloadFighter, hasModel } from './character.js';
 import { FIGHTERS, normalizeFighter, normalizeColor } from './fighter-config.js';
 import { resetPose, twoBoneIK, setWorldQuat, EASE, clamp01, lerp, smoothstep } from './rig.js';
+import { applyClip, loadClips, restWorld } from './mixamo.js';
 
 // ============================================================================
 // IAI!! 3D stage
@@ -132,6 +133,7 @@ const SW = {
 const GRIP = 0.165;
 const LEFT_GRIP = 0.075;
 const CAM_REF = V(0, 0, 1);
+const UP = V(0, 1, 0);
 
 function qFromDir(d, ref = CAM_REF) {
   const y = d.clone().normalize();
@@ -224,6 +226,11 @@ class Actor {
     this.root.scale.setScalar((scale || 1) * (FIGHTERS[this.fighter]?.scale || 1));
     this.root.updateMatrixWorld(true);
 
+    // hips height in the model's own metres (the GLB armature carries a 0.01
+    // scale, so bone-local numbers are centimetres): used to land a Mixamo fall
+    const hipsW = this.rig.bones.Hips.getWorldPosition(new THREE.Vector3());
+    this.hipsY = hipsW.y - this.root.position.y;
+
     const fL = this.root.worldToLocal(this.rig.bones.LeftFoot.getWorldPosition(new THREE.Vector3()));
     const fR = this.root.worldToLocal(this.rig.bones.RightFoot.getWorldPosition(new THREE.Vector3()));
     this.footQ = {
@@ -268,6 +275,11 @@ class Actor {
     this.dropFrom = null;
     this.sword = null;
     this.outcome = 'lose';
+    const fcfg = FIGHTERS[this.fighter] || {};
+    this.stanceClip = fcfg.stanceClip || 'idle';
+    this.slashClip = fcfg.slashClip || 'slashGreat';
+    this.deathClip = fcfg.deathClip || 'deathBack';
+    this.sheathStart = null;
   }
 
   /** Widen and stagger the resting feet; every step and IK solve starts here. */
@@ -306,6 +318,8 @@ class Actor {
     this.katana.visible = !this.hideSwordAtRest;
     this.katana.position.set(0, 0, 0);
     this.dropFrom = null;
+    this.sheathStart = null;
+    this.gripLocal = null;
     this.root.position.copy(this.base);
     this.root.rotation.set(0, this.yaw, 0);
   }
@@ -369,6 +383,9 @@ export class Stage3D {
     this.mats.steel.color.set(0xf2f7ff);
     this.katanaProto = buildKatana(this.mats);
     this.sayaProto = buildSaya(this.mats);
+    // the shogun carries a longer tachi (fighter-config `tachi`)
+    this.katanaLongProto = buildKatana(this.mats, { bladeLen: 0.720, tsukaLen: 0.250, sori: 0.042 });
+    this.sayaLongProto = buildSaya(this.mats, { bladeLen: 0.720, tsukaLen: 0.250, sori: 0.042 });
     this.sparks = buildSparks(120);
     this.scene.add(this.sparks.points);
     this.dustRing = (() => {
@@ -407,6 +424,15 @@ export class Stage3D {
     this.resize();
     this.loop = this.loop.bind(this);
     this.rafId = requestAnimationFrame(this.loop);
+
+    // the Mixamo sword clips (見合い・斬り・やられ・納刀) — a fetch failure only
+    // costs the extra motion, the procedural duel still plays
+    this.clips = null;
+    try {
+      this.clips = await loadClips(new URL('../assets/mixamo/clips.json', import.meta.url).href);
+    } catch (err) {
+      this.onError(err);
+    }
 
     // preload every character that has a GLB
     const ids = Object.keys(FIGHTERS).filter((id) => hasModel(id));
@@ -452,6 +478,9 @@ export class Stage3D {
   /** Build the actors. cast: [{fighter, armor}, ...] left first. */
   async castActors(cast) {
     const list = cast.slice(0, 4);
+    // a second cast can start while the models are still loading: only the
+    // newest one may add its actors, or two bodies end up stacked on the stage
+    const token = (this.castToken || 0);
     for (const a of this.actors) {
       this.scene.remove(a.root);
       this.scene.remove(a.shadow);
@@ -473,8 +502,16 @@ export class Stage3D {
     }
     const built = await Promise.all(list.map((p) => createFighter(
       normalizeFighter(p.fighter), normalizeColor(p.armor),
-      { sayaProto: this.sayaProto, katanaProto: this.katanaProto, env: this.world.env },
+      {
+        sayaProto: this.sayaProto, katanaProto: this.katanaProto,
+        sayaLongProto: this.sayaLongProto, katanaLongProto: this.katanaLongProto,
+        env: this.world.env,
+      },
     ).catch((e) => { this.onError(e); return null; })));
+    if (token !== (this.castToken || 0)) {
+      built.forEach((m) => { if (m) m.dispose(); });
+      return;
+    }
     built.forEach((model, i) => {
       if (!model) return;
       const actor = new Actor(model, { seat: i, shadowTex: this.world.shadowTex, ...layout[i] });
@@ -775,6 +812,10 @@ export class Stage3D {
       // foul: the winner sheathes and gives a small acknowledging nod
       this.actors[win].noDraw = true;
     }
+    if (win >= 0 && foulBy < 0 && this.clips) {
+      // 決着後: after the follow-through the winner sheathes the tachi (Mixamo)
+      this.actors[win].sheathStart = 0.58;
+    }
 
     const dir = win >= 0 && this.actors[win].left ? 1 : -1;
     const n = this.actors.length;
@@ -800,6 +841,83 @@ export class Stage3D {
   pose(T) {
     const now = performance.now() / 1000;
     for (const a of this.actors) this.poseActor(a, Math.min(T, 2.6), now);
+  }
+
+  /** Which Mixamo clip (if any) drives this actor at this instant. */
+  clipPlan(a, u, hitAge, isWinner, nowS) {
+    const clips = this.clips;
+    if (!clips) return null;
+    if (a.mode === 'target' && hitAge > 0) {
+      const clip = clips[a.deathClip] || clips.deathBack;
+      if (!clip) return null;
+      return { clip, t: hitAge, weight: smoothstep(0, 0.13, hitAge), full: true, hipScale: this.hipScale(a, clip) };
+    }
+    if (isWinner && a.sheathStart != null && u >= a.sheathStart) {
+      const sheath = clips.sheath;
+      if (!sheath) return null;
+      const ts = u - a.sheathStart;
+      // 納刀 -> 勝ち名乗り: once the blade is away, the winner holds a victory pose
+      if (ts > sheath.duration + 0.04) {
+        const vclip = clips.victory || sheath;
+        const t = Math.min((ts - sheath.duration - 0.04), vclip.duration - 0.02);
+        return { clip: vclip, t, weight: 1, full: true, kind: 'victory', hipScale: this.hipScale(a, vclip) };
+      }
+      return { clip: sheath, t: ts, weight: smoothstep(0, 0.12, ts), full: true, kind: 'sheath', hipScale: this.hipScale(a, sheath) };
+    }
+    if (isWinner) {
+      const clip = clips[a.slashClip] || clips.slashGreat;
+      if (!clip) return null;
+      const w = smoothstep(0.02, 0.11, u) * (1 - smoothstep(0.58, 0.92, u));
+      if (w <= 0.002 || a.noDraw) return null;
+      return { clip, t: Math.max(0, u - 0.02), weight: w, groups: { torso: 1, head: 0.9, arms: 0, legs: 0 } };
+    }
+    if (a.mode === 'fouler') return null;
+    // 見合い: the stance loop breathes through the torso; feet and hands stay procedural
+    const clip = clips[a.stanceClip] || clips.idle;
+    if (!clip) return null;
+    const t = ((nowS || 0) * 0.85) % Math.max(0.2, clip.duration - 0.02);
+    return { clip, t, weight: 0.72, groups: { torso: 1, head: 1, arms: 0, legs: 0 } };
+  }
+
+  /** Our hips height / the clip's, so a fall lands our body on the floor. */
+  hipScale(a, clip) {
+    return (a.hipsY || 0.9) / (clip.hipsRest || 1.04);
+  }
+
+  /** The tachi in a full-clip beat: drops from a cut hand, or sheathes in the grip. */
+  clipBlade(a, plan, hitAge) {
+    if (plan && plan.kind === 'victory') {
+      a.katana.visible = false;
+      return;
+    }
+    if (a.mode === 'target') {
+      if (!a.dropFrom) a.dropFrom = { p: a.katana.position.clone(), q: a.katana.quaternion.clone() };
+      const t = Math.max(0, hitAge);
+      const p0 = a.dropFrom.p;
+      const tgt = a.root.localToWorld(V(0.50, 0.03, 0.18));
+      const fall = Math.min(1, t / 0.62);
+      const e = fall * fall;
+      a.katana.visible = true;
+      a.katana.position.set(lerp(p0.x, tgt.x, e), lerp(p0.y, 0.03, e), lerp(p0.z, tgt.z, e));
+      const q1 = new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI / 2, a.yaw + 0.5, 0.25));
+      a.katana.quaternion.copy(a.dropFrom.q).slerp(q1, smoothstep(0, 1, fall));
+      return;
+    }
+    // 納刀: the blade rides in the right hand and is gone once it reaches the saya
+    const hand = a.rig.bones.RightHand;
+    if (!hand) return;
+    hand.updateMatrixWorld(true);
+    const handP = hand.getWorldPosition(new THREE.Vector3());
+    const handQ = hand.getWorldQuaternion(new THREE.Quaternion());
+    if (!a.gripLocal) {
+      a.gripLocal = {
+        pos: a.katana.position.clone().sub(handP).applyQuaternion(handQ.clone().invert()),
+        quat: handQ.clone().invert().multiply(a.katana.quaternion),
+      };
+    }
+    a.katana.visible = plan.t < plan.clip.duration - 0.10;
+    a.katana.position.copy(handP).add(a.gripLocal.pos.clone().applyQuaternion(handQ));
+    a.katana.quaternion.copy(handQ).multiply(a.gripLocal.quat);
   }
 
   poseActor(a, T, nowS) {
@@ -866,13 +984,36 @@ export class Stage3D {
       b.s2P += br * (1.1 * breath);
     }
 
+    // ---------------------------------------------------------------- Mixamo clips
+    // 見合い (stance loop) on the torso and head, the shogun's sheathe after a
+    // won point (whole body), and the loser's death (whole body, hips included).
+    const plan = this.clipPlan(a, u, hitAge, isWinner, nowS);
+    if (plan && plan.full) {
+      resetPose(a.rig);
+      const hips = applyClip(a.rig, plan.clip, plan.t, {
+        groups: { torso: 1, head: 1, arms: 1, legs: 1 },
+        weight: plan.weight, hips: true, mode: 'swingOnly',
+      });
+      const off = hips || new THREE.Vector3();
+      off.applyAxisAngle(UP, a.yaw);
+      const drop = (off.y || 0) * plan.hipScale;
+      a.root.position.set(a.base.x + off.x * plan.hipScale, drop, a.base.z + off.z * plan.hipScale);
+      a.root.rotation.set(0, a.yaw, 0);
+      a.root.updateMatrixWorld(true);
+      this.clipBlade(a, plan, hitAge);
+      a.shadow.position.set(a.root.position.x, 0.014, a.root.position.z);
+      a.shadow.scale.setScalar(1.25);
+      a.shadow.material.opacity = 0.5;
+      return;
+    }
+
     // root from planted feet
     const rp = rootPosAt(a, u, hitAge, b);
     a.root.position.set(rp.x, b.hipDrop, rp.z);
     a.root.rotation.set(0, a.yaw, 0);
     a.root.updateMatrixWorld(true);
 
-    applyBody(a, b);
+    applyBody(a, b, plan);
     a.root.updateMatrixWorld(true);
 
     const s = sayaWorld(a);
@@ -1301,8 +1442,13 @@ function rootPosAt(a, u, hitAge, bp) {
 }
 
 const _q = new THREE.Quaternion();
-function applyBody(a, bp) {
+function applyBody(a, bp, plan) {
   resetPose(a.rig);
+  if (plan && plan.clip) {
+    applyClip(a.rig, plan.clip, plan.t, {
+      groups: plan.groups, weight: plan.weight, mode: 'swingOnly',
+    });
+  }
   const B = a.rig.bones;
   const add = (name, x, y, z) => {
     const b = B[name];
@@ -1378,7 +1524,11 @@ class PortraitStage {
     const token = ++this.token;
     const model = await createFighter(
       normalizeFighter(profile.fighter), normalizeColor(profile.armor),
-      { sayaProto: this.stage.sayaProto, katanaProto: this.stage.katanaProto, env: this.stage.world.env },
+      {
+        sayaProto: this.stage.sayaProto, katanaProto: this.stage.katanaProto,
+        sayaLongProto: this.stage.sayaLongProto, katanaLongProto: this.stage.katanaLongProto,
+        env: this.stage.world.env,
+      },
     ).catch((e) => { this.stage.onError(e); return null; });
     if (token !== this.token) { if (model) model.dispose(); return; }
     if (this.actor) {

@@ -48,8 +48,8 @@ replaceOnce('trial', "  const SAFARI_TRIAL = false && !window.Capacitor?.isNativ
 // ---------------------------------------------------------------- 2D art is not shipped
 // The 3D build carries no per-colour sprite sheets (15 MB). If the WebGL stage ever
 // fails, the game still runs on one static drawing instead of 404-ing 252 images.
-replaceOnce('sprite-fallback', "  function fighterFrame(profile, pose=0) {\n    return 'assets/fighters/'+profile.fighter+'/'+profile.armor+'-'+pose+'.webp';\n  }",
-  "  function fighterFrame(profile, pose=0) {\n    if (window.IAI3D_SPRITES === false) return 'assets/samurai-blue.webp';\n    return 'assets/fighters/'+profile.fighter+'/'+profile.armor+'-'+pose+'.webp';\n  }");
+replaceOnce('sprite-fallback', "  function fighterFrame(profile, pose=0) {\n    return 'assets/fighters/'+spriteFighter(profile.fighter)+'/'+profile.armor+'-'+pose+'.webp';\n  }",
+  "  function fighterFrame(profile, pose=0) {\n    if (window.IAI3D_SPRITES === false) return 'assets/samurai-blue.webp';\n    return 'assets/fighters/'+spriteFighter(profile.fighter)+'/'+profile.armor+'-'+pose+'.webp';\n  }");
 replaceOnce('sprite-right', '<img src="assets/fighters/samurai/red-0.webp" alt="紅侍" />', '<img src="assets/samurai-red.webp" alt="紅侍" />');
 
 // ---------------------------------------------------------------- <title>
