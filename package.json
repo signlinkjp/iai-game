@@ -6,10 +6,11 @@
   "description": "IAI!! — 居合早抜きバトル（Capacitor 8 iOS / Android）",
   "license": "UNLICENSED",
   "scripts": {
-    "test": "node --test tests/basic.test.mjs",
+    "test": "node --test tests/basic.test.mjs tests/3d-integration.test.mjs",
     "www": "node tools/make-www.mjs",
     "ios:sync": "cap sync ios",
-    "android:sync": "node tools/make-www.mjs && npx cap sync android"
+    "android:sync": "node tools/make-www.mjs && npx cap sync android",
+    "3d:build": "node tools/build-3d-proto.mjs"
   },
   "engines": {
     "node": ">=22.0.0"

@@ -43,8 +43,14 @@ const RECOLOR = /* glsl */`
 export function clothingMaterial(original, profile = 'samurai', color = 'blue') {
   const material = original.clone();
   const p = PALETTE[color] || PALETTE.blue;
-  const main = new THREE.Color(p.main);
-  const accent = new THREE.Color(p.accent);
+  let main = new THREE.Color(p.main);
+  // the shogun wears black lacquer with gold fittings: the seven colours only
+  // tint the lacquer, and the trim is always gold
+  let accent = new THREE.Color(p.accent);
+  if (profile === 'shogun') {
+    main = main.clone().multiplyScalar(0.42).lerp(new THREE.Color(0x14100f), 0.45);
+    accent = new THREE.Color(0xffc95e);
+  }
   const kunoichi = profile === 'kunoichi' ? 1 : 0;
   material.onBeforeCompile = (shader) => {
     shader.uniforms.iaiMain = { value: main };

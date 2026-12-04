@@ -5,8 +5,79 @@ import path from 'node:path';
 import { FIGHTERS, PALETTE, normalizeFighter, normalizeColor, profileFromSource } from '../3d-proto/js/fighter-config.js';
 
 const root = '3d-proto';
+
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const app = fs.readFileSync('index.html', 'utf8');
+const fighterIds = JSON.parse((app.match(/const fighterIds=(\[[^\]]*\])/) || [null, '[]'])[1].replace(/'/g, '"'));
+
+test('the Mixamo sword clips are on disk and shaped for the stage', () => {
+  const file = path.join(root, 'assets/mixamo/clips.json');
+  assert.ok(fs.existsSync(file), 'clips.json');
+  const clips = JSON.parse(fs.readFileSync(file, 'utf8'));
+  for (const name of ['idle', 'crouch', 'slashOut', 'slashGreat', 'slashShield', 'slashGreat2',
+    'deathSword', 'deathBack', 'deathKneel', 'sheath', 'victory']) {
+    assert.ok(clips[name], name);
+  }
+  for (const [name, clip] of Object.entries(clips)) {
+    assert.ok(clip.frames > 10 && clip.duration > 0.3, name);
+    assert.equal(clip.fps, 30, name);
+    assert.ok(clip.hips.length === clip.frames, name + ' hips frames');
+    assert.ok(clip.hipsRest > 0.9 && clip.hipsRest < 1.2, name + ' hips height');
+    for (const [bone, entry] of Object.entries(clip.bones)) {
+      assert.equal(entry.d.length, clip.frames * 4, `${name}/${bone} keys`);
+      assert.equal(entry.q.length, 4, `${name}/${bone} rest`);
+      if (entry.dir) assert.equal(entry.dir.length, 3, `${name}/${bone} dir`);
+    }
+  }
+  // every bone the clip drives exists on the Grab3D rig
+  const rig = fs.readFileSync(path.join(root, 'js/rig.js'), 'utf8');
+  assert.ok(rig.includes('export function buildRig'));
+  const mixamo = fs.readFileSync(path.join(root, 'js/mixamo.js'), 'utf8');
+  for (const bone of ['Hips', 'Spine01', 'Spine02', 'neck', 'LeftUpLeg', 'RightForeArm']) {
+    assert.ok(mixamo.includes(bone), bone);
+  }
+  // the stage really plays them in the four beats the brief asks for
+  const stage = fs.readFileSync(path.join(root, 'js/stage3d.js'), 'utf8');
+  for (const hook of ["a.stanceClip", "a.slashClip", "a.deathClip", "clips.sheath", "clips.victory"]) {
+    assert.ok(stage.includes(hook), hook);
+  }
+  assert.ok(stage.includes("from './mixamo.js'"));
+});
+
+test('将軍 is the fourth 3D body and the seventh roster entry', () => {
+  assert.equal(fighterIds.length, 7);
+  assert.deepEqual(fighterIds, ['samurai', 'ninja', 'kunoichi', 'shogun', 'warlord', 'lord', 'jester']);
+  // a name for every locale
+  const table = app.match(/const shogunNames=\{([^}]*)\}/);
+  assert.ok(table, 'shogunNames table');
+  assert.equal((table[1].match(/:/g) || []).length, 12);
+  // the wardrobe copy now says seven in every locale
+  for (const word of ['7種類', 'seven characters', '7种角色', '7種角色', '7종', 'siete personajes',
+    'sept personnages', 'sieben Figuren', 'sete personagens', 'sette personaggi', '7 แบบ', 'bảy nhân vật']) {
+    assert.ok(app.includes(word), word);
+  }
+  // and no locale still promises six
+  for (const word of ['6種類のキャラクター', 'six characters', '6种角色', '6種角色', '캐릭터 6종',
+    'seis personajes', 'six personnages', 'sechs Figuren', 'seis personagens', 'sei personaggi',
+    'ตัวละคร 6 แบบ', 'sáu nhân vật']) {
+    assert.ok(!app.includes(word), 'still six: ' + word);
+  }
+  // the 2D fallback art and the victory dance follow the samurai
+  assert.ok(app.includes("function spriteFighter(id){ return id==='shogun' ? 'samurai' : id; }"));
+  assert.ok(app.includes("shogun: { pose: 1, faces: 'right' }"));
+  // the shogun speaks with the warlord takes, and his own line matches them
+  assert.ok(app.includes("const VOICE_ID={shogun:'warlord'};"));
+  assert.ok(app.includes("shogun: ['我が勝利だ！', 'この一太刀、見たか！']"));
+  // the 3D body is dressed by its own kit
+  const shogun = fs.readFileSync(path.join(root, 'js/shogun.js'), 'utf8');
+  for (const piece of ['addShogunOrnaments', 'shogun-kuwagata', 'kuwagataBlade', 'mountOnBone', 'koshimaki']) {
+    assert.ok(shogun.includes(piece), piece);
+  }
+  // the black lacquer + gold fittings come from the clothing profile
+  const cloth = fs.readFileSync(path.join(root, 'js/clothing-material.js'), 'utf8');
+  assert.ok(cloth.includes("profile === 'shogun'"));
+  assert.ok(cloth.includes('0xffc95e'));
+});
 
 test('the 3D build really is the shipping app plus a stage', () => {
   // same screens and modes as the app
@@ -73,10 +144,16 @@ test('3D stage files and character models are present', () => {
   }
 });
 
-test('three characters have their own GLB, the other three fall back explicitly', () => {
+test('four characters have their own body, the other three fall back explicitly', () => {
   const modelled = Object.entries(FIGHTERS).filter(([, c]) => c.url).map(([id]) => id).sort();
-  assert.deepEqual(modelled, ['kunoichi', 'ninja', 'samurai']);
+  assert.deepEqual(modelled, ['kunoichi', 'ninja', 'samurai', 'shogun']);
   assert.equal(normalizeFighter('ninja'), 'ninja');
+  assert.equal(normalizeFighter('shogun'), 'shogun');
+  // the shogun is the samurai body dressed differently, so it ships no second GLB
+  assert.equal(FIGHTERS.shogun.url, FIGHTERS.samurai.url);
+  assert.equal(FIGHTERS.shogun.variant, 'shogun');
+  assert.equal(FIGHTERS.shogun.clothing, 'shogun');
+  assert.ok(FIGHTERS.shogun.tachi.bladeLen > 0.62, 'the shogun carries a longer tachi');
   assert.equal(normalizeFighter('warlord'), 'samurai');
   assert.equal(normalizeFighter('nonsense'), 'samurai');
 });

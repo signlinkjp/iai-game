@@ -5,6 +5,7 @@ import { clone as cloneSkinned } from '../vendor/addons/utils/SkeletonUtils.js';
 import { FIGHTERS } from './fighter-config.js';
 import { clothingMaterial } from './clothing-material.js';
 import { buildRig } from './rig.js';
+import { addShogunOrnaments } from './shogun.js';
 
 const BASE = new URL('../', import.meta.url);
 const draco = new DRACOLoader().setDecoderPath(new URL('vendor/draco/', BASE).href);
@@ -19,6 +20,8 @@ export function hasModel(id) {
 function loadTemplate(id) {
   const cfg = FIGHTERS[id];
   if (!cfg || !cfg.url) return Promise.resolve(null);
+  // a re-dressed body (将軍) reuses the body it is built from — one copy in memory
+  if (cfg.sharesModel) return loadTemplate(cfg.sharesModel);
   if (!templates.has(id)) {
     templates.set(id, loader.loadAsync(new URL(cfg.url, BASE).href).then((gltf) => {
       const root = gltf.scene;
@@ -90,11 +93,11 @@ export async function createFighter(id, color, opts) {
   local.decompose(holder.position, holder.quaternion, holder.scale);
   holder.updateMatrixWorld(true);
 
-  const saya = opts.sayaProto.clone();
+  const saya = ((cfg.tachi && opts.sayaLongProto) ? opts.sayaLongProto : opts.sayaProto).clone();
   saya.visible = cfg.showSaya !== false;
   holder.add(saya);
 
-  const katana = opts.katanaProto.clone();
+  const katana = ((cfg.tachi && opts.katanaLongProto) ? opts.katanaLongProto : opts.katanaProto).clone();
   katana.visible = !cfg.hideSwordAtRest;
 
   const env = opts.env;
@@ -107,6 +110,9 @@ export async function createFighter(id, color, opts) {
       }
     }
   });
+
+  // 将軍: the black-lacquer kit rides on the same rig (crest, sode, mon, obi)
+  if (cfg.variant === 'shogun') addShogunOrnaments({ rig, color, env });
 
   return {
     fighter: id,

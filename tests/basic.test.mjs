@@ -79,11 +79,44 @@ test('QR invite is a real Supabase Realtime duel, not a simulated CPU match', ()
   assert.match(html, /iai-duel:/);
   assert.match(html, /siivncidktbuyqwsjeqd\.supabase\.co/);
   assert.match(html, /realtime\/v1\/websocket/);
-  assert.match(html, /function qrHostCueSent\(/);
   assert.match(html, /function qrGuestRound\(/);
   assert.match(html, /qrUrl\(/);
   assert.match(html, /'\?room=' \+ encodeURIComponent/);
   assert.doesNotMatch(html, /startCpuBtn'\)\?\.click/);
+});
+
+test('QR duel syncs by a shared future target time instead of sending the cue late', () => {
+  const html = fs.readFileSync('index.html', 'utf8');
+  // host picks the cue instant up front and ships the timestamp, not the cue
+  assert.match(html, /const targetTime = Date\.now\(\) \+ delay/);
+  assert.match(html, /qrSend\('next', \{ seq: QR\.seq, targetTime: targetTime/);
+  // guest converts the host clock into its own and fires locally at that instant
+  assert.match(html, /function qrGuestApplyPlan\(/);
+  assert.match(html, /const delta = \(target - QRSync\.offset\) - Date\.now\(\)/);
+  assert.match(html, /function qrOnCue\(/);
+  // clock skew is measured with ping/pong (lowest-RTT sample wins)
+  assert.match(html, /const QRSync = \{/);
+  assert.match(html, /qrSend\('pong', \{ t0: t0, t1: Date\.now\(\) \}\)/);
+  assert.match(html, /if \(ev === 'ping'\)/);
+  // audio is scheduled on the audio clock, visuals on a sub-ms timer
+  assert.match(html, /scheduleCueAt\(atWallMs\)/);
+  assert.match(html, /outputLatency/);
+  assert.match(html, /const CueClock = \{/);
+  // the late-arriving plan asks the host to re-plan instead of firing out of sync
+  assert.match(html, /qrSend\('late', \{ seq: seq \}\)/);
+  assert.match(html, /function qrHostReplan\(/);
+});
+
+test('QR tap gives instant local feedback without waiting for the opponent', () => {
+  const html = fs.readFileSync('index.html', 'utf8');
+  assert.match(html, /function qrLocalSlashFx\(/);
+  // the tap path reaches the local effects before any network send
+  const start = html.indexOf('    if (who !== \'p1\' || G.p1Rt !== null) return;');
+  assert.ok(start > 0);
+  const body = html.slice(start, start + 600);
+  assert.ok(body.indexOf('qrLocalTap(rt)') < body.indexOf('Audio1.tap()'), 'local FX must run before the generic tap sound');
+  assert.match(html, /id="rtChip"/);
+  assert.match(html, /localFx: opts\.localFx \|\| false/);
 });
 
 test('the QR room code fits the built-in QR (Version 4-L, 78 bytes)', () => {
@@ -91,4 +124,103 @@ test('the QR room code fits the built-in QR (Version 4-L, 78 bytes)', () => {
   const url = 'https://signlinkjp.github.io/iai-game/?room=' + 'ABCDEF' + '&guest=1';
   assert.ok(Buffer.byteLength(url, 'utf8') <= 78);
   assert.match(html, /qrNewCode\(6\)/);
+});
+
+test('the released build carries no prototype wording in the app or privacy policy', () => {
+  const html = fs.readFileSync('index.html', 'utf8');
+  assert.doesNotMatch(html, /試作/);
+  assert.doesNotMatch(html, /PROTOTYPE|prototype (lobby|demo)|\((P|p)rototype\)/);
+  assert.doesNotMatch(fs.readFileSync('docs/privacy.md', 'utf8'), /試作|prototype/i);
+});
+
+test('4-player rush opens a lineup: 1-2 humans + 0-3 CPU with a CPU level', () => {
+  const html = fs.readFileSync('index.html', 'utf8');
+  assert.match(html, /id="lineupModal"/);
+  assert.match(html, /data-humans="1"/);
+  assert.match(html, /data-humans="2"/);
+  for (const n of [0, 1, 2, 3]) assert.match(html, new RegExp(`data-cpus="${n}"`));
+  for (const lv of ['easy', 'normal', 'master']) assert.match(html, new RegExp(`data-level="${lv}"`));
+  assert.match(html, /function normalizeLine/);
+  assert.match(html, /humans === 1 \? 1 : 0/);
+  assert.match(html, /humans === 1 \? 3 : 2/);
+  assert.match(html, /function buildParts/);
+  assert.match(html, /G\.line = normalizeLine/);
+  assert.match(html, /function openLineup/);
+});
+
+test('the lineup drives the controls, roster and every participant\'s result', () => {
+  const html = fs.readFileSync('index.html', 'utf8');
+  assert.match(html, /const twoHumans = mode === 'pro4p' && G\.line\.humans === 2/);
+  assert.match(html, /G\.parts\.map\(\(p, i\)/);
+  assert.match(html, /function partRoleShort/);
+  assert.match(html, /function handleProSlash/);
+  assert.match(html, /function proFoul/);
+  assert.match(html, /function resolvePro/);
+  assert.match(html, /p\.score >= 3/);
+  assert.match(html, /function renderProVicStats/);
+});
+
+test('all 12 locales carry the lineup, role and foul wording', () => {
+  const html = fs.readFileSync('index.html', 'utf8');
+  for (const key of ['lineupTitle', 'lineupLead', 'lineupHumans', 'lineupCpus', 'lineupLevel',
+    'lineupSum', 'lineupStart', 'foulNamed', 'roundAllFoul', 'roundNoScore', 'rosterScore']) {
+    const n = (html.match(new RegExp(key + ':', 'g')) || []).length;
+    assert.ok(n >= 12, `${key} must be defined in all 12 locales (found ${n})`);
+  }
+  for (const lang of ['ja', 'en', 'zh-Hans', 'zh-Hant', 'ko', 'es', 'fr', 'de', 'pt', 'it', 'th', 'vi']) {
+    assert.ok(html.includes(`'${lang}':`) || html.includes(`${lang}:`), `missing locale ${lang}`);
+  }
+});
+
+test('online battle (quick 1v1 / 2-4 players) is wired through Supabase Realtime', () => {
+  const html = fs.readFileSync('index.html', 'utf8');
+  for (const id of ['onlineRealBtn', 'onlineModal', 'onlQuickBtn', 'onlFourBtn', 'onlCancelBtn', 'onlAiBtn', 'onlStatus', 'onlSeats']) {
+    assert.match(html, new RegExp('id="' + id + '"'), `missing #${id}`);
+  }
+  assert.match(html, /iai-pool:v1/);            // 会場（presence）のチャンネル
+  assert.match(html, /iai-rq:/);                // 対戦ルームのチャンネル
+  assert.match(html, /function onlPlanRound/);  // ホストが合図時刻を配る
+  assert.match(html, /function onlApplyPlan/);  // ゲストは自分の時計で発火する
+  assert.match(html, /function onlJudge/);      // ホストが判定する
+  assert.match(html, /function onlApplyResult/);
+  assert.match(html, /function onlRenderMulti/); // 4人対戦の表示
+  // 合図・判定は既存の仕組み（CueClock / QRSync / 予約音）を再利用する
+  assert.match(html, /CueClock\.at\(/);
+  assert.match(html, /Audio1\.scheduleCueAt/);
+  assert.match(html, /QRSync\.addSample/);
+  // クイック1vs1は標準の2人表示、3人以上は一斉早抜きの表示を使う
+  assert.match(html, /mode === 'onl' && G\.parts\.length > 2/);
+  // 待機中はキャンセルとAI練習への切り替えができる
+  assert.match(html, /onlCancelBtn/);
+  assert.match(html, /onlAiBtn/);
+  // 退出・再戦の処理
+  assert.match(html, /function onlHostPlayerGone/);
+  assert.match(html, /function onlStartRematch/);
+});
+
+test('the online battle entry asks for PRO and never unlocks it from the page', () => {
+  const html = fs.readFileSync('index.html', 'utf8');
+  const start = html.indexOf('async function onlOpen()');
+  assert.ok(start > 0);
+  const body = html.slice(start, html.indexOf('$(\'onlineRealBtn\').addEventListener', start));
+  assert.match(body, /if \(!proEntitled\)/);
+  assert.match(body, /openModal\('proModal'\)/);
+  // ページ側のフラグやURLパラメータでPROを解放する抜け道がないこと
+  assert.ok(!/pro=1|SAFARI_TRIAL = true/.test(html));
+});
+
+test('all 12 locales carry the online battle wording', () => {
+  const html = fs.readFileSync('index.html', 'utf8');
+  const ks = html.indexOf('const ONLINE_KEYS = [');
+  const keysSrc = html.slice(ks + 'const ONLINE_KEYS = '.length, html.indexOf('];', ks) + 1);
+  const keys = Function('return ' + keysSrc)();
+  const start = html.indexOf('const onlineText = {');
+  const end = html.indexOf('};\n  for (const [lang, row] of Object.entries(onlineText))', start);
+  assert.ok(start > 0 && end > start, 'onlineText table not found');
+  const rows = Function('return ' + html.slice(start + 'const onlineText = '.length, end + 1))();
+  assert.deepEqual(Object.keys(rows).sort(), ['de', 'en', 'es', 'fr', 'it', 'ja', 'ko', 'pt', 'th', 'vi', 'zh-Hans', 'zh-Hant']);
+  for (const [lang, row] of Object.entries(rows)) {
+    assert.equal(row.length, keys.length, `${lang}: expected ${keys.length} strings, found ${row.length}`);
+    row.forEach((v, i) => assert.ok(typeof v === 'string' && v.trim().length > 0, `${lang}:${keys[i]} is empty`));
+  }
 });
