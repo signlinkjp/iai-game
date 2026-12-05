@@ -755,6 +755,12 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
 
   /* ===== オンライン対戦（クイック1vs1 / 2〜4人） ===== */
   .onl-modes{display:grid;gap:8px;margin:0 0 10px;}
+  #onlJoinRow{display:flex;gap:8px;margin:0 0 10px;}
+  #onlJoinRow input{flex:1;min-width:0;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.25);border-radius:10px;color:var(--cream);font-weight:900;font-size:var(--t16);letter-spacing:.18em;text-align:center;padding:10px;text-transform:uppercase;}
+  #onlJoinRow input::placeholder{color:#9aa1ad;letter-spacing:.18em;}
+  #onlJoinRow .btn{flex:none;min-width:96px;}
+  #onlRoomBox{display:flex;margin:0 0 8px;}
+  #onlRoomBox .code-val{letter-spacing:.18em;}
   .onl-mode{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border-radius:12px;padding:11px 12px;
     border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;font-family:inherit;cursor:pointer;}
   .onl-mode:active{transform:scale(.99);}
@@ -916,7 +922,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
         </button>
       </div>
 
-      <button class="online-btn" id="onlineRealBtn" style="border-style:solid;border-color:rgba(255,204,77,.6);background:linear-gradient(135deg,rgba(255,154,60,.22),rgba(56,189,248,.16));margin-bottom:8px;"><span aria-hidden="true">🌐</span><span class="ob-text" data-i18n="bOnlineReal" data-i18n-break="（(">オンライン対戦（クイック1vs1 / 4人対戦）</span><span class="pro-badge" id="onlineRealPro">PRO</span></button>
+      <button class="online-btn" id="onlineRealBtn" style="border-style:solid;border-color:rgba(255,204,77,.6);background:linear-gradient(135deg,rgba(255,154,60,.22),rgba(56,189,248,.16));margin-bottom:8px;"><span aria-hidden="true">🏯</span><span class="ob-text" data-i18n="bOnlineReal" data-i18n-break="（(">ルーム対戦（ルームを作る・参加）</span><span class="pro-badge" id="onlineRealPro">PRO</span></button>
       <button class="online-btn" id="qrInviteBtn" style="border-style:solid;border-color:rgba(255,204,77,.45);background:linear-gradient(135deg,rgba(255,154,60,.16),rgba(56,189,248,.12));margin-bottom:8px;"><span aria-hidden="true">📱</span><span class="ob-text" data-i18n="bQrInvite" data-i18n-break="（(">QRコード招待対戦（相手はWebで参加）</span></button>
 
       <button class="btn ghost" id="wardrobeBtn" data-i18n="wardrobeTitle">👑 PRO キャラクター・名前設定</button>
@@ -1179,16 +1185,28 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     </div>
   </div>
 
-  <!-- ===================== 一斉早抜き 編成 ===================== -->
+  <!-- ===================== ルーム対戦 ===================== -->
   <div class="modal" id="onlineModal">
     <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="onlineHeading">
-      <div class="sheet-head"><button class="back-arrow" data-close="onlineModal"><span aria-hidden="true">←</span><span data-i18n="back">戻る</span></button><h2 id="onlineHeading" data-i18n="onlTitle">🌐 オンライン対戦</h2><button class="x" data-close="onlineModal">✕</button></div>
+      <div class="sheet-head"><button class="back-arrow" data-close="onlineModal"><span aria-hidden="true">←</span><span data-i18n="back">戻る</span></button><h2 id="onlineHeading" data-i18n="onlTitle">🏯 ルーム対戦</h2><button class="x" data-close="onlineModal">✕</button></div>
       <div class="sheet-body">
-        <p class="lineup-note" data-i18n="onlLead">いま遊んでいる人とネットで対戦します。合図に合わせて全員が同じ瞬間に抜刀し、3本先取で競います。</p>
-        <div class="onl-modes">
+        <p class="lineup-note" data-i18n="onlLead">部屋を作って参加コードを友だちに伝えるか、コードを入れて部屋に入ります。合図で同時に抜刀し、3本先取で競います。</p>
+        <div class="onl-modes" id="onlQuickModes" style="display:none">
           <button class="onl-mode" id="onlQuickBtn" data-onl-mode="q1"><span class="oi">⚔️</span><span class="ot"><b data-i18n="onlQuick">クイック対戦</b><span data-i18n="onlQuickSub">1対1・ランダムマッチ</span></span><span class="oa">▶</span></button>
           <button class="onl-mode" id="onlFourBtn" data-onl-mode="q4"><span class="oi">👥</span><span class="ot"><b data-i18n="onlFour">4人対戦</b><span data-i18n="onlFourSub">2〜4人・ランダムマッチ</span></span><span class="oa">▶</span></button>
         </div>
+        <div class="onl-modes" id="onlModes">
+          <button class="onl-mode" id="onlCreateBtn"><span class="oi">🏯</span><span class="ot"><b data-i18n="onlRoomCreate">ルームを作る</b><span data-i18n="onlRoomCreateSub">参加コードを発行して相手を待つ</span></span><span class="oa">▶</span></button>
+          <button class="onl-mode" id="onlJoinBtn"><span class="oi">🔑</span><span class="ot"><b data-i18n="onlRoomJoin">ルームに参加</b><span data-i18n="onlRoomJoinSub">参加コードを入力して入る</span></span><span class="oa">▶</span></button>
+        </div>
+        <div id="onlJoinRow" style="display:none">
+          <input id="onlCodeInput" type="text" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" data-i18n-ph="onlCodePlaceholder" placeholder="ABC123" aria-label="参加コード">
+          <button class="btn gold" id="onlCodeGoBtn" data-i18n="onlJoinGo">参加する</button>
+        </div>
+        <div id="onlRoomBox" style="display:none">
+          <div><div class="code-label" data-i18n="onlCodeLabel">参加コード</div><div class="code-val" id="onlRoomCode">------</div></div>
+        </div>
+        <div class="note" id="onlRoomHint" style="display:none" data-i18n="onlCodeHint">この参加コードを相手に伝えてください。</div>
         <div class="status-box" id="onlStatusBox" style="display:none">
           <div class="spinner" id="onlSpinner"></div>
           <div style="flex:1;min-width:0;">
@@ -1202,7 +1220,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
           <button class="btn ghost" id="onlCancelBtn" data-i18n="onlCancel">キャンセル</button>
           <button class="btn gold" id="onlAiBtn" data-i18n="onlAi">AI練習に切り替える</button>
         </div>
-        <div class="note" id="onlNote" style="margin-top:10px" data-i18n="onlProOnly">オンライン対戦はPRO機能です。</div>
+        <div class="note" id="onlNote" style="margin-top:10px" data-i18n="onlProOnly">ルーム対戦はPRO機能です。PROを購入すると、ルームを作る・参加できます。</div>
       </div>
     </div>
   </div>
@@ -1906,21 +1924,24 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
   // Each row: title, explanation, character, color, nickname, placeholder, save, locked preview, saved,
   // six character names, seven color names. All supported languages.
   const wardrobeText = {
-    ja:['👑 PRO キャラクター・名前設定','PROでは8種類のキャラクター、7色の鎧・衣装から選べます。色でキャラクター名も変化します。好きなユーザー名を登録できます。強さや勝敗判定は変わりません。','キャラクター','鎧・衣装の色','ユーザー名（任意）','空欄でキャラクター名','保存して使う','無料ではプレビューのみ。使用・保存にはPROが必要です。','保存しました。','侍','忍者','くノ一','武将侍','殿様','おとぼけ殿','蒼','紅','黒','白','翠','金','紫'],
-    en:['👑 PRO Character & name','PRO offers eight characters and seven outfit colors. The character name changes with the color. Set an optional username. No gameplay advantage.','Character','Armor / outfit color','Username (optional)','Blank = character name','Save & equip','Free preview only. PRO is required to equip or save.','Saved.','Samurai','Ninja','Kunoichi','Warlord','Lord','Jester lord','Azure','Crimson','Obsidian','Ivory','Jade','Gold','Violet'],
-    'zh-Hans':['👑 PRO角色与名称','PRO可选8种角色、7种衣甲颜色。颜色改变角色名称，可设置昵称。不影响能力。','角色','衣甲颜色','昵称（可选）','留空使用角色名','保存并使用','免费仅预览，使用需PRO。','已保存。','武士','忍者','女忍者','武将','领主','搞笑领主','苍','红','黑','白','翠','金','紫'],
-    'zh-Hant':['👑 PRO角色與名稱','PRO可選8種角色、7種衣甲顏色。顏色改變角色名稱，可設定暱稱。不影響能力。','角色','衣甲顏色','暱稱（選填）','留空使用角色名','儲存並使用','免費僅預覽，使用需PRO。','已儲存。','武士','忍者','女忍者','武將','領主','搞笑領主','蒼','紅','黑','白','翠','金','紫'],
-    ko:['👑 PRO 캐릭터 및 이름','PRO에서 캐릭터 8종과 복장 색상 7종을 선택합니다. 색상에 따라 캐릭터 이름이 바뀌며 닉네임을 설정할 수 있습니다. 능력은 동일합니다.','캐릭터','갑옷/복장 색상','닉네임(선택)','빈칸은 캐릭터 이름','저장 및 장착','무료는 미리보기만 가능합니다.','저장됨.','사무라이','닌자','쿠노이치','무장','영주','익살 영주','청','홍','흑','백','녹','금','자'],
-    es:['👑 PRO Personaje y nombre','PRO: ocho personajes, siete colores de atuendo y nombre opcional. El nombre del personaje cambia con el color. Sin ventajas de juego.','Personaje','Color de atuendo','Nombre opcional','Vacío = personaje','Guardar y equipar','Vista previa gratis. Requiere PRO para usar.','Guardado.','Samurái','Ninja','Kunoichi','Guerrero','Señor','Señor cómico','Azul','Carmesí','Negro','Marfil','Jade','Oro','Violeta'],
-    fr:['👑 PRO Personnage et nom','PRO : huit personnages, sept couleurs de tenue, pseudo facultatif. Le nom du personnage change selon la couleur. Aucun avantage de jeu.','Personnage','Couleur de tenue','Pseudo facultatif','Vide = personnage','Enregistrer et équiper','Aperçu gratuit. PRO requis pour équiper.','Enregistré.','Samouraï','Ninja','Kunoichi','Guerrier','Seigneur','Seigneur comique','Azur','Pourpre','Noir','Ivoire','Jade','Or','Violet'],
-    de:['👑 PRO Figur & Name','PRO: acht Figuren, sieben Rüstungsfarben, optionaler Name. Die Farbe ändert den Figurennamen. Kein Spielvorteil.','Figur','Rüstungsfarbe','Optionaler Name','Leer = Figurenname','Speichern & ausrüsten','Gratis-Vorschau. PRO zum Ausrüsten nötig.','Gespeichert.','Samurai','Ninja','Kunoichi','Kriegsherr','Fürst','Spaßfürst','Azur','Rot','Schwarz','Weiß','Jade','Gold','Violett'],
-    pt:['👑 PRO Personagem e nome','PRO: oito personagens, sete cores e nome opcional. A cor muda o nome do personagem. Sem vantagem no jogo.','Personagem','Cor da roupa','Nome opcional','Vazio = personagem','Salvar e equipar','Prévia grátis. PRO para equipar.','Salvo.','Samurai','Ninja','Kunoichi','Guerreiro','Senhor','Senhor cômico','Azul','Carmesim','Preto','Marfim','Jade','Ouro','Violeta'],
-    it:['👑 PRO Personaggio e nome','PRO: otto personaggi, sette colori e nome facoltativo. Il colore cambia il nome del personaggio. Nessun vantaggio di gioco.','Personaggio','Colore abito','Nome facoltativo','Vuoto = personaggio','Salva ed equipaggia','Anteprima gratuita. Serve PRO per usare.','Salvato.','Samurai','Ninja','Kunoichi','Guerriero','Signore','Signore comico','Azzurro','Cremisi','Nero','Avorio','Giada','Oro','Viola'],
-    th:['👑 PRO ตัวละครและชื่อ','PRO เลือกตัวละคร 8 แบบ สีชุด 7 สี และชื่อผู้เล่นได้ สีจะเปลี่ยนชื่อตัวละคร ไม่มีผลต่อความสามารถ','ตัวละคร','สีชุด','ชื่อผู้เล่น (ไม่บังคับ)','ว่าง = ชื่อตัวละคร','บันทึกและใช้','ฟรีดูตัวอย่างเท่านั้น ต้องมี PRO เพื่อใช้','บันทึกแล้ว','ซามูไร','นินจา','คุโนะอิจิ','แม่ทัพ','เจ้าเมือง','เจ้าเมืองตลก','ฟ้า','แดง','ดำ','ขาว','เขียว','ทอง','ม่วง'],
-    vi:['👑 PRO Nhân vật và tên','PRO có tám nhân vật, bảy màu trang phục và tên tùy chọn. Màu đổi tên nhân vật. Không tăng sức mạnh.','Nhân vật','Màu trang phục','Tên tùy chọn','Trống = tên nhân vật','Lưu và sử dụng','Xem thử miễn phí. Cần PRO để dùng.','Đã lưu.','Samurai','Ninja','Kunoichi','Võ tướng','Lãnh chúa','Lãnh chúa hài','Lam','Đỏ','Đen','Trắng','Lục','Vàng','Tím']
+    ja:['👑 PRO キャラクター・名前設定','PROでは4種類のキャラクター、7色の鎧・衣装から選べます。色でキャラクター名も変化します。好きなユーザー名を登録できます。強さや勝敗判定は変わりません。','キャラクター','鎧・衣装の色','ユーザー名（任意）','空欄でキャラクター名','保存して使う','無料ではプレビューのみ。使用・保存にはPROが必要です。','保存しました。','侍','忍者','くノ一','武将侍','殿様','おとぼけ殿','蒼','紅','黒','白','翠','金','紫'],
+    en:['👑 PRO Character & name','PRO offers four characters and seven outfit colors. The character name changes with the color. Set an optional username. No gameplay advantage.','Character','Armor / outfit color','Username (optional)','Blank = character name','Save & equip','Free preview only. PRO is required to equip or save.','Saved.','Samurai','Ninja','Kunoichi','Warlord','Lord','Jester lord','Azure','Crimson','Obsidian','Ivory','Jade','Gold','Violet'],
+    'zh-Hans':['👑 PRO角色与名称','PRO可选4种角色、7种衣甲颜色。颜色改变角色名称，可设置昵称。不影响能力。','角色','衣甲颜色','昵称（可选）','留空使用角色名','保存并使用','免费仅预览，使用需PRO。','已保存。','武士','忍者','女忍者','武将','领主','搞笑领主','苍','红','黑','白','翠','金','紫'],
+    'zh-Hant':['👑 PRO角色與名稱','PRO可選4種角色、7種衣甲顏色。顏色改變角色名稱，可設定暱稱。不影響能力。','角色','衣甲顏色','暱稱（選填）','留空使用角色名','儲存並使用','免費僅預覽，使用需PRO。','已儲存。','武士','忍者','女忍者','武將','領主','搞笑領主','蒼','紅','黑','白','翠','金','紫'],
+    ko:['👑 PRO 캐릭터 및 이름','PRO에서 캐릭터 4종과 복장 색상 7종을 선택합니다. 색상에 따라 캐릭터 이름이 바뀌며 닉네임을 설정할 수 있습니다. 능력은 동일합니다.','캐릭터','갑옷/복장 색상','닉네임(선택)','빈칸은 캐릭터 이름','저장 및 장착','무료는 미리보기만 가능합니다.','저장됨.','사무라이','닌자','쿠노이치','무장','영주','익살 영주','청','홍','흑','백','녹','금','자'],
+    es:['👑 PRO Personaje y nombre','PRO: cuatro personajes, siete colores de atuendo y nombre opcional. El nombre del personaje cambia con el color. Sin ventajas de juego.','Personaje','Color de atuendo','Nombre opcional','Vacío = personaje','Guardar y equipar','Vista previa gratis. Requiere PRO para usar.','Guardado.','Samurái','Ninja','Kunoichi','Guerrero','Señor','Señor cómico','Azul','Carmesí','Negro','Marfil','Jade','Oro','Violeta'],
+    fr:['👑 PRO Personnage et nom','PRO : quatre personnages, sept couleurs de tenue, pseudo facultatif. Le nom du personnage change selon la couleur. Aucun avantage de jeu.','Personnage','Couleur de tenue','Pseudo facultatif','Vide = personnage','Enregistrer et équiper','Aperçu gratuit. PRO requis pour équiper.','Enregistré.','Samouraï','Ninja','Kunoichi','Guerrier','Seigneur','Seigneur comique','Azur','Pourpre','Noir','Ivoire','Jade','Or','Violet'],
+    de:['👑 PRO Figur & Name','PRO: vier Figuren, sieben Rüstungsfarben, optionaler Name. Die Farbe ändert den Figurennamen. Kein Spielvorteil.','Figur','Rüstungsfarbe','Optionaler Name','Leer = Figurenname','Speichern & ausrüsten','Gratis-Vorschau. PRO zum Ausrüsten nötig.','Gespeichert.','Samurai','Ninja','Kunoichi','Kriegsherr','Fürst','Spaßfürst','Azur','Rot','Schwarz','Weiß','Jade','Gold','Violett'],
+    pt:['👑 PRO Personagem e nome','PRO: quatro personagens, sete cores e nome opcional. A cor muda o nome do personagem. Sem vantagem no jogo.','Personagem','Cor da roupa','Nome opcional','Vazio = personagem','Salvar e equipar','Prévia grátis. PRO para equipar.','Salvo.','Samurai','Ninja','Kunoichi','Guerreiro','Senhor','Senhor cômico','Azul','Carmesim','Preto','Marfim','Jade','Ouro','Violeta'],
+    it:['👑 PRO Personaggio e nome','PRO: quattro personaggi, sette colori e nome facoltativo. Il colore cambia il nome del personaggio. Nessun vantaggio di gioco.','Personaggio','Colore abito','Nome facoltativo','Vuoto = personaggio','Salva ed equipaggia','Anteprima gratuita. Serve PRO per usare.','Salvato.','Samurai','Ninja','Kunoichi','Guerriero','Signore','Signore comico','Azzurro','Cremisi','Nero','Avorio','Giada','Oro','Viola'],
+    th:['👑 PRO ตัวละครและชื่อ','PRO เลือกตัวละคร 4 แบบ สีชุด 7 สี และชื่อผู้เล่นได้ สีจะเปลี่ยนชื่อตัวละคร ไม่มีผลต่อความสามารถ','ตัวละคร','สีชุด','ชื่อผู้เล่น (ไม่บังคับ)','ว่าง = ชื่อตัวละคร','บันทึกและใช้','ฟรีดูตัวอย่างเท่านั้น ต้องมี PRO เพื่อใช้','บันทึกแล้ว','ซามูไร','นินจา','คุโนะอิจิ','แม่ทัพ','เจ้าเมือง','เจ้าเมืองตลก','ฟ้า','แดง','ดำ','ขาว','เขียว','ทอง','ม่วง'],
+    vi:['👑 PRO Nhân vật và tên','PRO có bốn nhân vật, bảy màu trang phục và tên tùy chọn. Màu đổi tên nhân vật. Không tăng sức mạnh.','Nhân vật','Màu trang phục','Tên tùy chọn','Trống = tên nhân vật','Lưu và sử dụng','Xem thử miễn phí. Cần PRO để dùng.','Đã lưu.','Samurai','Ninja','Kunoichi','Võ tướng','Lãnh chúa','Lãnh chúa hài','Lam','Đỏ','Đen','Trắng','Lục','Vàng','Tím']
   };
   const wardrobeKeys=['wardrobeTitle','wardrobeExplain','wardrobeCharacter','wardrobeColor','wardrobeUser','wardrobePlaceholder','wardrobeSave','wardrobeLocked','wardrobeSaved'];
   const fighterIds=['samurai','ninja','kunoichi','shogun','ronin','warlord','lord','jester'];
+  // 実際に選べる4人（3Dの実体がある侍・忍者・くノ一・浪人）。武将侍・将軍・殿様・
+  // おとぼけ殿は名前・ボイス・立ち絵のデータを残したまま、選択・CPUのロスターから外す。
+  const rosterIds=['samurai','ninja','kunoichi','ronin'];
   // the six names carried by the table above (将軍 and 浪人 are patched below)
   const tableFighterIds=['samurai','ninja','kunoichi','warlord','lord','jester'];
   const colorIds=['blue','red','black','white','green','gold','purple'];
@@ -2119,6 +2140,141 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     const d = I18N[lang];
     if (!d) continue;
     ONLINE_KEYS.forEach((k, i) => { if (row[i] != null) d[k] = row[i]; });
+  }
+
+  // ===== ルーム対戦の文言（全12言語） =====
+  // 初期リリースはルーム対戦だけを出し、クイックマッチはコードに温存して隠す
+  // （notes/online-match-policy.md）。表示中の文言はここで上書きする。
+  const ROOM_KEYS = ['bOnlineReal', 'onlTitle', 'onlLead', 'onlProOnly',
+    'onlRoomCreate', 'onlRoomCreateSub', 'onlRoomJoin', 'onlRoomJoinSub', 'onlJoinGo',
+    'onlCodeLabel', 'onlCodeHint', 'onlCodePlaceholder', 'onlCodeBad', 'onlRoomHost',
+    'proFree3', 'proPro3', 'h6step', 'onlLive'];
+  const roomText = {
+    ja: ['ルーム対戦（ルームを作る・参加）', '🏯 ルーム対戦',
+      '部屋を作って参加コードを友だちに伝えるか、コードを入れて部屋に入ります。1.5〜15秒の見合いのあと合図で同時に抜刀し、3本先取で競います。',
+      'ルーム対戦はPRO機能です。PROを購入すると、ルームを作る・参加できます。',
+      'ルームを作る', '参加コードを発行して相手を待つ',
+      'ルームに参加', '参加コードを入力して入る', '参加する',
+      '参加コード', 'この参加コードを相手に伝えてください。', '参加コードを入力', '参加コードを入れてください',
+      '友だちの参加を待っています…',
+      'QRコード招待対戦（相手はWeb参加）', 'ルーム対戦（ルームを作る・参加）',
+      '無料：CPU戦（初級）・1台2人戦・QRコード招待対戦／<b>Pro</b>：CPU中級・達人、4人一斉早抜き、ルーム対戦。',
+      'ルーム対戦中（{n}人）'],
+    en: ['Room match (create or join)', '🏯 Room match',
+      'Open a room and share its code with a friend, or type a code to join one. After a 1.5–15 s stand-off everyone draws at the same instant. First to 3.',
+      'Room match is a PRO feature. Buy PRO to create or join a room.',
+      'Create a room', 'Get a code and wait for your opponent',
+      'Join a room', 'Enter the room code', 'Join',
+      'Room code', 'Share this room code with a friend.', 'Enter room code', 'Please enter a room code',
+      'Waiting for a friend to join…',
+      'QR invite duel (plays in a browser)', 'Room match (create or join)',
+      'Free: CPU (easy), 2P on one device, QR invite duel / <b>Pro</b>: CPU normal/master, 4-player rush, room match.',
+      'Room match ({n} players)'],
+    'zh-Hans': ['房间对战（创建・参加）', '🏯 房间对战',
+      '创建房间把房号告诉朋友，或输入房号进入房间。对峙1.5–15秒后同时拔刀，先取3本者胜。',
+      '房间对战是PRO功能。购买PRO后可创建和参加房间。',
+      '创建房间', '生成房号等待对手',
+      '参加房间', '输入房号进入', '进入',
+      '房间号', '请把房间号告诉对手。', '输入房间号', '请输入房间号',
+      '正在等待朋友加入…',
+      'QR码邀请对战（在浏览器参加）', '房间对战（创建・参加）',
+      '免费：CPU（初级）、1台2人、QR码邀请对战／<b>Pro</b>：CPU中级・达人、4人齐拔、房间对战。',
+      '房间对战中（{n}人）'],
+    'zh-Hant': ['房間對戰（建立・參加）', '🏯 房間對戰',
+      '建立房間把房號告訴朋友，或輸入房號進入房間。對峙1.5–15秒後同時拔刀，先取3本者勝。',
+      '房間對戰為PRO功能。購買PRO後可建立與參加房間。',
+      '建立房間', '產生房號等待對手',
+      '參加房間', '輸入房號進入', '進入',
+      '房間號', '請把房間號告訴對手。', '輸入房間號', '請輸入房間號',
+      '正在等待朋友加入…',
+      'QR碼邀請對戰（在瀏覽器參加）', '房間對戰（建立・參加）',
+      '免費：CPU（初級）、1台2人、QR碼邀請對戰／<b>Pro</b>：CPU中級・達人、4人齊拔、房間對戰。',
+      '房間對戰中（{n}人）'],
+    ko: ['방 대전 (방 만들기・참가)', '🏯 방 대전',
+      '방을 만들어 방 코드를 친구에게 알려주거나, 코드를 입력해 방에 들어갑니다. 1.5–15초 대치 후 신호에 동시에 발도하고 3선승으로 겨룹니다.',
+      '방 대전은 PRO 기능입니다. PRO를 구매하면 방을 만들고 참가할 수 있습니다.',
+      '방 만들기', '방 코드를 발급하고 상대를 기다리기',
+      '방 참가', '방 코드를 입력해 들어가기', '참가',
+      '방 코드', '이 방 코드를 상대에게 알려주세요.', '방 코드 입력', '방 코드를 입력하세요',
+      '친구의 참가를 기다리는 중…',
+      'QR 코드 초대 대전 (웹으로 참가)', '방 대전 (방 만들기・참가)',
+      '무료: CPU(초급), 1대 2인, QR 코드 초대 대전 / <b>Pro</b>: CPU 중급・달인, 4인 일제 발도, 방 대전.',
+      '방 대전 중 ({n}명)'],
+    es: ['Duelo de sala (crear o unirse)', '🏯 Duelo de sala',
+      'Crea una sala y comparte su código, o escribe un código para entrar. Tras 1,5–15 s de espera todos desenvainan al mismo instante. Gana el primero a 3.',
+      'El duelo de sala es una función PRO. Compra PRO para crear o unirte a una sala.',
+      'Crear una sala', 'Obtén un código y espera al rival',
+      'Unirse a una sala', 'Introduce el código de la sala', 'Entrar',
+      'Código de sala', 'Comparte este código con tu rival.', 'Introduce el código', 'Introduce un código de sala',
+      'Esperando a que se una un amigo…',
+      'Duelo por invitación QR (se juega en el navegador)', 'Duelo de sala (crear o unirse)',
+      'Gratis: CPU (fácil), 2 jugadores en un dispositivo, duelo por invitación QR / <b>Pro</b>: CPU normal/maestro, 4 jugadores, duelo de sala.',
+      'Duelo de sala ({n} jugadores)'],
+    fr: ['Duel en salon (créer ou rejoindre)', '🏯 Duel en salon',
+      'Créez un salon et partagez son code, ou saisissez un code pour le rejoindre. Après 1,5–15 s de face-à-face, tout le monde dégaine au même instant. Premier à 3.',
+      'Le duel en salon est une fonction PRO. Achetez PRO pour créer ou rejoindre un salon.',
+      'Créer un salon', 'Obtenez un code et attendez l’adversaire',
+      'Rejoindre un salon', 'Saisissez le code du salon', 'Entrer',
+      'Code du salon', 'Partagez ce code avec votre adversaire.', 'Saisir le code', 'Saisissez un code de salon',
+      'En attente d’un ami…',
+      'Duel sur invitation QR (dans le navigateur)', 'Duel en salon (créer ou rejoindre)',
+      'Gratuit : CPU (facile), 2 joueurs sur un appareil, duel sur invitation QR / <b>Pro</b> : CPU normal/maître, 4 joueurs, duel en salon.',
+      'Duel en salon ({n} joueurs)'],
+    de: ['Raumduell (erstellen oder beitreten)', '🏯 Raumduell',
+      'Eröffne einen Raum und teile den Code, oder gib einen Code ein, um beizutreten. Nach 1,5–15 s Wartezeit ziehen alle im selben Moment. Wer zuerst 3 hat, gewinnt.',
+      'Das Raumduell ist eine PRO-Funktion. Mit PRO kannst du Räume erstellen und beitreten.',
+      'Raum erstellen', 'Code erhalten und auf den Gegner warten',
+      'Raum beitreten', 'Raumcode eingeben', 'Beitreten',
+      'Raumcode', 'Teile diesen Raumcode mit deinem Gegner.', 'Raumcode eingeben', 'Bitte einen Raumcode eingeben',
+      'Warte auf einen Freund…',
+      'QR-Einladungsduell (im Browser)', 'Raumduell (erstellen oder beitreten)',
+      'Gratis: CPU (leicht), 2 Spieler an einem Gerät, QR-Einladungsduell / <b>Pro</b>: CPU mittel/Meister, 4 Spieler, Raumduell.',
+      'Raumduell ({n} Spieler)'],
+    pt: ['Duelo em sala (criar ou entrar)', '🏯 Duelo em sala',
+      'Crie uma sala e partilhe o código, ou digite um código para entrar. Após 1,5–15 s de espera, todos sacam no mesmo instante. Quem chegar a 3 primeiro vence.',
+      'O duelo em sala é um recurso PRO. Compre PRO para criar ou entrar numa sala.',
+      'Criar uma sala', 'Receba um código e espere o adversário',
+      'Entrar numa sala', 'Digite o código da sala', 'Entrar',
+      'Código da sala', 'Partilhe este código com o adversário.', 'Digite o código', 'Digite um código de sala',
+      'À espera de um amigo…',
+      'Duelo por convite QR (no navegador)', 'Duelo em sala (criar ou entrar)',
+      'Grátis: CPU (fácil), 2 jogadores num aparelho, duelo por convite QR / <b>Pro</b>: CPU médio/mestre, 4 jogadores, duelo em sala.',
+      'Duelo em sala ({n} jogadores)'],
+    it: ['Duello in stanza (crea o entra)', '🏯 Duello in stanza',
+      'Crea una stanza e condividi il codice, o digita un codice per entrare. Dopo 1,5–15 s di attesa tutti sfoderano nello stesso istante. Vince chi arriva a 3.',
+      'Il duello in stanza è una funzione PRO. Acquista PRO per creare o entrare in una stanza.',
+      'Crea una stanza', 'Ottieni un codice e attendi l’avversario',
+      'Entra in una stanza', 'Digita il codice della stanza', 'Entra',
+      'Codice stanza', 'Condividi questo codice con l’avversario.', 'Digita il codice', 'Inserisci un codice stanza',
+      'In attesa di un amico…',
+      'Duello su invito QR (nel browser)', 'Duello in stanza (crea o entra)',
+      'Gratis: CPU (facile), 2 giocatori su un dispositivo, duello su invito QR / <b>Pro</b>: CPU medio/maestro, 4 giocatori, duello in stanza.',
+      'Duello in stanza ({n} giocatori)'],
+    th: ['ดวลห้อง (สร้าง・เข้าร่วม)', '🏯 ดวลห้อง',
+      'สร้างห้องแล้วบอกโค้ดให้เพื่อน หรือกรอกโค้ดเพื่อเข้าห้อง หลังตั้งท่า 1.5–15 วินาที ทุกคนชักดาบพร้อมกัน ชนะ 3 ครั้งก่อน',
+      'ดวลห้องเป็นฟีเจอร์ PRO ซื้อ PRO เพื่อสร้างและเข้าร่วมห้อง',
+      'สร้างห้อง', 'ออกโค้ดแล้วรอคู่ต่อสู้',
+      'เข้าร่วมห้อง', 'กรอกโค้ดห้องเพื่อเข้า', 'เข้าร่วม',
+      'โค้ดห้อง', 'บอกโค้ดนี้ให้คู่ต่อสู้', 'กรอกโค้ดห้อง', 'กรุณากรอกโค้ดห้อง',
+      'กำลังรอเพื่อนเข้าร่วม…',
+      'ดวลเชิญด้วย QR (เล่นบนเว็บ)', 'ดวลห้อง (สร้าง・เข้าร่วม)',
+      'ฟรี: CPU (ง่าย), 2 คนในเครื่องเดียว, ดวลเชิญด้วย QR / <b>Pro</b>: CPU กลาง/เซียน, 4 คนชักพร้อม, ดวลห้อง.',
+      'ดวลห้อง ({n} คน)'],
+    vi: ['Đấu phòng (tạo hoặc vào)', '🏯 Đấu phòng',
+      'Tạo phòng rồi gửi mã cho bạn, hoặc nhập mã để vào phòng. Sau 1,5–15 giây thủ thế, tất cả rút kiếm cùng lúc. Ai thắng 3 trước sẽ thắng.',
+      'Đấu phòng là tính năng PRO. Mua PRO để tạo hoặc vào phòng.',
+      'Tạo phòng', 'Nhận mã và chờ đối thủ',
+      'Vào phòng', 'Nhập mã phòng để vào', 'Vào phòng',
+      'Mã phòng', 'Hãy gửi mã phòng này cho đối thủ.', 'Nhập mã phòng', 'Vui lòng nhập mã phòng',
+      'Đang chờ bạn bè tham gia…',
+      'Đấu mời bằng QR (chơi trên web)', 'Đấu phòng (tạo hoặc vào)',
+      'Miễn phí: CPU (dễ), 2 người trên một máy, đấu mời bằng QR / <b>Pro</b>: CPU thường/cao thủ, 4 người rút cùng lúc, đấu phòng.',
+      'Đấu phòng ({n} người)'],
+  };
+  for (const [lang, row] of Object.entries(roomText)) {
+    const d = I18N[lang];
+    if (!d) continue;
+    ROOM_KEYS.forEach((k, i) => { if (row[i] != null) d[k] = row[i]; });
   }
 
   const DEFAULTS = { se: true, bgm: true, vib: true, fs: 'sm', lang: 'ja', skipOp: false, fighter:'samurai', armor:'blue', username:'' };
@@ -2768,7 +2924,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
   function p1Name() { if (G.mode === 'onl' && ONL.seats[ONL.mySeat]) return ONL.seats[ONL.mySeat].name; return G.profile ? profileName(G.profile) : names().p1; }
   let lastCpuFighter = null;
   function chooseCpuProfile(){
-    const choices=fighterIds.filter(id=>id!==lastCpuFighter);
+    const choices=rosterIds.filter(id=>id!==lastCpuFighter);
     const fighter=choices[Math.floor(Math.random()*choices.length)];
     lastCpuFighter=fighter;
     const colors=colorIds.filter(id=>id!==(G.profile?.armor||"blue"));
@@ -3571,7 +3727,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
   }
   const safeHtml=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   function normalizeProfile(p={}){
-    return {fighter:fighterIds.includes(p.fighter)?p.fighter:'samurai',armor:colorIds.includes(p.armor)?p.armor:'blue',
+    return {fighter:rosterIds.includes(p.fighter)?p.fighter:'samurai',armor:colorIds.includes(p.armor)?p.armor:'blue',
       username:Array.from(String(p.username??'').replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g,'').trim()).slice(0,16).join('')};
   }
   function equippedProfile(){return proEntitled?normalizeProfile(S):null;}
@@ -3614,7 +3770,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
   }
   function fillWardrobe(p){
     const x=$('wardrobeCharacter'),y=$('wardrobeColor');
-    x.replaceChildren(...fighterIds.map(id=>new Option(t('fighter_'+id),id)));
+    x.replaceChildren(...rosterIds.map(id=>new Option(t('fighter_'+id),id)));
     y.replaceChildren(...colorIds.map(id=>new Option(t('color_'+id),id)));
     x.value=p.fighter;y.value=p.armor;$('wardrobeUser').value=p.username;previewWardrobe();
   }
@@ -4201,10 +4357,14 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
   ============================================================ */
   const ONL_POOL_TOPIC = 'iai-pool:v1';
   const ONL_ROOM_PREFIX = 'iai-rq:';
+  // 初期リリースは「ルームを作る・参加コードで入る」だけを出す。クイックマッチ
+  // （ランダムマッチ）はコードを温存し、ここを true に戻せば復活する
+  // （notes/online-match-policy.md）。
+  const ONL_QUICK_VISIBLE = false;
   const ONL = {
     pool: null, net: null, role: '', mode: 'q1', state: 'idle',
-    myName: '', room: '', hostKey: '', seats: [], scores: [], mySeat: 0,
-    guests: [], hostPeer: null, poolPeers: [],
+    myName: '', room: '', roomCode: '', hostKey: '', seats: [], scores: [], mySeat: 0,
+    guests: [], hostPeer: null, poolPeers: [], joinForm: false,
     offerCode: '', offerTo: [], accepted: [], offerTimer: null,
     startTimer: null, roomTimer: null, tickTimer: null, goneTimer: null, roundWatch: null,
     searchSince: 0, peerSince: 0, firstGuestAt: 0,
@@ -4241,7 +4401,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     try { CueClock.clear(); Audio1.cancelScheduled(); QRSync.reset(); } catch (_) {}
     if (ONL.pool) { try { ONL.pool.close(); } catch (_) {} ONL.pool = null; }
     if (ONL.net) { try { ONL.net.close(); } catch (_) {} ONL.net = null; }
-    ONL.state = 'idle'; ONL.role = ''; ONL.room = ''; ONL.hostKey = '';
+    ONL.state = 'idle'; ONL.role = ''; ONL.room = ''; ONL.roomCode = ''; ONL.hostKey = '';
     ONL.seats = []; ONL.scores = []; ONL.mySeat = 0; ONL.guests = []; ONL.hostPeer = null; ONL.poolPeers = [];
     ONL.offerCode = ''; ONL.offerTo = []; ONL.accepted = [];
     ONL.seq = 0; ONL.judgedSeq = 0; ONL.times = []; ONL.myTime = null; ONL.localFxSeq = 0;
@@ -4261,6 +4421,41 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
   function onlSend(ev, payload) {
     if (!ONL.net) return false;
     return ONL.net.broadcast(ev, Object.assign({ from: ONL.net.id }, payload || {}));
+  }
+
+  /* ---- ルーム対戦（部屋を作る・参加コードで入る） ---- */
+  function onlRoomCodeTyped() {
+    const el = $('onlCodeInput');
+    const code = String((el && el.value) || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+    if (el && el.value !== code) el.value = code;
+    return code;
+  }
+
+  function onlCreateRoom() {
+    Audio1.ensure();
+    onlShutdown(true);
+    ONL.notice = '';
+    ONL.mode = 'q1';
+    ONL.myName = onlMyName();
+    ONL.searchSince = Date.now();
+    const code = qrNewCode(6);
+    ONL.roomCode = code;
+    onlJoinRoom('host', code, '');
+    renderOnl();
+  }
+
+  function onlJoinCodeRoom() {
+    const code = onlRoomCodeTyped();
+    if (code.length < 4) { toast(t('onlCodeBad')); return; }
+    Audio1.ensure();
+    onlShutdown(true);
+    ONL.notice = '';
+    ONL.mode = 'q1';
+    ONL.myName = onlMyName();
+    ONL.searchSince = Date.now();
+    ONL.roomCode = code;
+    onlJoinRoom('guest', code, '');
+    renderOnl();
   }
 
   /* ---- 相手を探す（会場の presence） ---- */
@@ -4365,7 +4560,8 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     ONL.net = net;
     net.open(ONL_ROOM_PREFIX + room);
     ONL.tickTimer = setInterval(renderOnl, 1000);
-    ONL.roomTimer = setTimeout(() => { ONL.roomTimer = null; if (ONL.state === 'room') onlRoomAlone(); }, 12000);
+    // 部屋主は友だちがコードを打ち込むのを待つ（3分）。ゲストは相手が見つからなければ短く切る
+    ONL.roomTimer = setTimeout(() => { ONL.roomTimer = null; if (ONL.state === 'room') onlRoomAlone(); }, role === 'host' ? 180000 : 20000);
     renderOnl();
   }
 
@@ -4939,9 +5135,22 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     const live = onlLive();
     const box = $('onlStatusBox'); if (box) box.style.display = live ? 'flex' : 'none';
     const act = $('onlActions'); if (act) act.style.display = live ? 'flex' : 'none';
+    // ルーム対戦の入口（非表示中はクイックマッチのボタンも出さない）
+    const modes = $('onlModes'); if (modes) modes.style.display = live ? 'none' : 'grid';
+    const quick = $('onlQuickModes'); if (quick) quick.style.display = (ONL_QUICK_VISIBLE && !live) ? 'grid' : 'none';
+    const joinRow = $('onlJoinRow'); if (joinRow) joinRow.style.display = (!live && ONL.joinForm) ? 'flex' : 'none';
+    const roomBox = $('onlRoomBox');
+    if (roomBox) roomBox.style.display = (ONL.state === 'room' && ONL.role === 'host') ? 'flex' : 'none';
+    const roomHint = $('onlRoomHint');
+    if (roomHint) roomHint.style.display = (ONL.state === 'room' && ONL.role === 'host') ? '' : 'none';
+    const roomCode = $('onlRoomCode');
+    if (roomCode) roomCode.textContent = ONL.roomCode || '------';
     const q1 = $('onlQuickBtn'), q4 = $('onlFourBtn');
     if (q1) { q1.disabled = live; q1.classList.toggle('active', live && ONL.mode === 'q1'); }
     if (q4) { q4.disabled = live; q4.classList.toggle('active', live && ONL.mode === 'q4'); }
+    const createBtn = $('onlCreateBtn'), joinBtn = $('onlJoinBtn');
+    if (createBtn) createBtn.disabled = live;
+    if (joinBtn) joinBtn.disabled = live;
     let status = t('onlIdle'), sub = t('onlIdleSub'), timer = '';
     if (ONL.notice) { status = t(ONL.notice); sub = ''; }
     else if (ONL.state === 'search') {
@@ -4954,7 +5163,8 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     } else if (ONL.state === 'offer') {
       status = t('onlMatching'); sub = t('onlMatchingSub');
     } else if (ONL.state === 'joining' || ONL.state === 'room') {
-      status = t('onlRoom'); sub = t('onlRoomSub');
+      status = (ONL.state === 'room' && ONL.role === 'host') ? t('onlRoomHost') : t('onlRoom');
+      sub = (ONL.state === 'room' && ONL.role === 'host') ? '' : t('onlRoomSub');
       const n = 1 + (ONL.role === 'host' ? (ONL.guests || []).length : (ONL.hostPeer ? 1 : 0));
       timer = t('onlPeers', { n: n });
     }
@@ -4984,21 +5194,26 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     if (!proEntitled) { try { await refreshPro(); } catch (_) {} }
     if (!proEntitled) { toast(t('onlProOnly')); openModal('proModal'); return; }
     if (G.mode === 'onl' && ONL.state === 'playing') { toast(t('onlInMatch')); return; }
-    if (!onlLive()) ONL.notice = '';
+    if (!onlLive()) { ONL.notice = ''; ONL.joinForm = false; }
     renderOnl();
     openModal('onlineModal');
   }
 
   $('onlineRealBtn').addEventListener('click', onlOpen);
+  $('onlCreateBtn').addEventListener('click', onlCreateRoom);
+  $('onlJoinBtn').addEventListener('click', () => { ONL.joinForm = true; renderOnl(); const el = $('onlCodeInput'); if (el) { el.value = ''; try { el.focus(); } catch (_) {} } });
+  $('onlCodeGoBtn').addEventListener('click', onlJoinCodeRoom);
+  $('onlCodeInput').addEventListener('input', onlRoomCodeTyped);
+  $('onlCodeInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); onlJoinCodeRoom(); } });
   $('onlQuickBtn').addEventListener('click', () => { Audio1.ensure(); onlStartSearch('q1'); });
   $('onlFourBtn').addEventListener('click', () => { Audio1.ensure(); onlStartSearch('q4'); });
-  $('onlCancelBtn').addEventListener('click', () => { onlShutdown(true); ONL.notice = ''; renderOnl(); });
+  $('onlCancelBtn').addEventListener('click', () => { onlShutdown(true); ONL.notice = ''; ONL.joinForm = false; renderOnl(); });
   $('onlAiBtn').addEventListener('click', () => { onlShutdown(true); ONL.notice = ''; closeModal('onlineModal'); Audio1.ensure(); startMatch('cpu'); });
   {
     const om = $('onlineModal');
     if (om) {
-      om.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => { if (onlLive()) onlShutdown(true); ONL.notice = ''; }));
-      om.addEventListener('click', e => { if (e.target === om && onlLive()) { onlShutdown(true); ONL.notice = ''; } });
+      om.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => { if (onlLive()) onlShutdown(true); ONL.notice = ''; ONL.joinForm = false; }));
+      om.addEventListener('click', e => { if (e.target === om && onlLive()) { onlShutdown(true); ONL.notice = ''; ONL.joinForm = false; } });
     }
   }
   window.addEventListener('beforeunload', () => { if (ONL.state === 'playing' && !ONL.ended) onlSend('bye', {}); });

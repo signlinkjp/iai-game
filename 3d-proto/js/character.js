@@ -78,12 +78,12 @@ export async function createFighter(id, color, opts) {
   root.updateMatrixWorld(true);
   const rig = buildRig(root);
 
-  // our own scabbard on the hip, parented to the Hips bone
+  // our own scabbard: on the hip (Hips) or strapped across the back (cfg.sayaBone)
   const A = new THREE.Vector3(...cfg.saya.a);
   const B = new THREE.Vector3(...cfg.saya.b);
   const dir = B.clone().sub(A).normalize();
   const quat = basisFromDir(dir);
-  const hips = rig.bones.Hips;
+  const hips = rig.bones[cfg.sayaBone] || rig.bones.Hips;
   const holder = new THREE.Object3D();
   holder.name = 'iai-saya';
   hips.add(holder);

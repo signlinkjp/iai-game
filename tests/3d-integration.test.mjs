@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { FIGHTERS, PALETTE, normalizeFighter, normalizeColor, profileFromSource } from '../3d-proto/js/fighter-config.js';
+import { FIGHTERS, PALETTE, ROSTER, normalizeFighter, normalizeColor, normalizePick, profileFromSource } from '../3d-proto/js/fighter-config.js';
 
 const root = '3d-proto';
 
@@ -44,23 +44,38 @@ test('the Mixamo sword clips are on disk and shaped for the stage', () => {
   assert.ok(stage.includes("from './mixamo.js'"));
 });
 
-test('将軍 is the fourth body, 浪人 the fifth, on an eight-entry roster', () => {
+test('the picker shows the four bodies that exist, the rest keep their data', () => {
+  // all eight characters stay in the data (names, voices, sprites)…
   assert.equal(fighterIds.length, 8);
   assert.deepEqual(fighterIds, ['samurai', 'ninja', 'kunoichi', 'shogun', 'ronin', 'warlord', 'lord', 'jester']);
+  // …but only the four with a 3D body of their own are on the roster
+  assert.ok(app.includes("const rosterIds=['samurai','ninja','kunoichi','ronin'];"));
+  assert.ok(app.includes("x.replaceChildren(...rosterIds.map(id=>new Option(t('fighter_'+id),id)));"), 'wardrobe select');
+  assert.ok(app.includes('const choices=rosterIds.filter(id=>id!==lastCpuFighter);'), 'CPU roster');
+  assert.ok(app.includes("rosterIds.includes(p.fighter)?p.fighter:'samurai'"), 'a hidden pick falls back to the samurai');
+  // the 3D side carries the same flag, so the stage can answer for itself
+  assert.equal(FIGHTERS.shogun.hidden, true);
+  assert.equal(FIGHTERS.warlord.hidden, true);
+  assert.equal(FIGHTERS.lord.hidden, true);
+  assert.equal(FIGHTERS.jester.hidden, true);
+  assert.equal(FIGHTERS.samurai.hidden, undefined);
+  assert.deepEqual(ROSTER.slice().sort(), ['kunoichi', 'ninja', 'ronin', 'samurai']);
+  assert.equal(normalizePick('shogun'), 'samurai');
+  assert.equal(normalizePick('ronin'), 'ronin');
   // a name for every locale
   const table = app.match(/const shogunNames=\{([^}]*)\}/);
   assert.ok(table, 'shogunNames table');
   assert.equal((table[1].match(/:/g) || []).length, 12);
-  // the wardrobe copy now says eight in every locale
-  for (const word of ['8種類', 'eight characters', '8种角色', '8種角色', '8종', 'ocho personajes',
-    'huit personnages', 'acht Figuren', 'oito personagens', 'otto personaggi', '8 แบบ', 'tám nhân vật']) {
+  // the wardrobe copy now says four in every locale
+  for (const word of ['4種類', 'four characters', '4种角色', '4種角色', '4종', 'cuatro personajes',
+    'quatre personnages', 'vier Figuren', 'quatro personagens', 'quattro personaggi', '4 แบบ', 'bốn nhân vật']) {
     assert.ok(app.includes(word), word);
   }
-  // and no locale still promises seven
-  for (const word of ['7種類のキャラクター', 'seven characters', '7种角色', '7種角色', '캐릭터 7종',
-    'siete personajes', 'sept personnages', 'sieben Figuren', 'sete personagens', 'sette personaggi',
-    'ตัวละคร 7 แบบ', 'bảy nhân vật']) {
-    assert.ok(!app.includes(word), 'still seven: ' + word);
+  // and no locale still promises eight
+  for (const word of ['8種類のキャラクター', 'eight characters', '8种角色', '8種角色', '캐릭터 8종',
+    'ocho personajes', 'huit personnages', 'acht Figuren', 'oito personagens', 'otto personaggi',
+    'ตัวละคร 8 แบบ', 'tám nhân vật']) {
+    assert.ok(!app.includes(word), 'still eight: ' + word);
   }
   // the 2D fallback art and the victory dance follow the samurai
   assert.ok(app.includes("function spriteFighter(id){ return (id==='shogun'||id==='ronin') ? 'samurai' : id; }"));
@@ -77,6 +92,43 @@ test('将軍 is the fourth body, 浪人 the fifth, on an eight-entry roster', ()
   const cloth = fs.readFileSync(path.join(root, 'js/clothing-material.js'), 'utf8');
   assert.ok(cloth.includes("profile === 'shogun'"));
   assert.ok(cloth.includes('0xffc95e'));
+});
+
+test('見合いの構え: 侍・浪人は居合い、忍者・くノ一は背中抜きの忍び', () => {
+  const { samurai, ronin, ninja, kunoichi } = FIGHTERS;
+  // 居合い構え — 腰を落とし、左手は腰の鞘、右手は柄
+  for (const c of [samurai, ronin]) {
+    assert.equal(c.stance.leftHand, 'saya');
+    assert.ok(c.stance.drop >= 0.10, 'hips drop into a mid-low stance');
+    assert.ok(c.stance.width >= 0.20, 'feet open wide');
+    assert.ok(c.stance.pitch > 5, 'the torso leans in');
+  }
+  // 忍びの構え — さらに低く、右手は右肩越しの背中の柄、左手は胸の前
+  for (const c of [ninja, kunoichi]) {
+    assert.equal(c.stance.leftHand, 'guard');
+    assert.ok(c.stance.drop > samurai.stance.drop, 'lower than the samurai');
+    assert.ok(c.stance.width >= samurai.stance.width, 'at least as wide');
+  }
+  // くノ一 carries our own scabbard on her back; the ninja model already has one
+  assert.notEqual(kunoichi.showSaya, false);
+  assert.equal(ninja.showSaya, false);
+  // the scabbard really is worn across the back: hilt behind the right shoulder,
+  // tip down at the left hip, both z<0 (behind the body)
+  for (const c of [ninja, kunoichi]) {
+    const { a, b } = c.saya;
+    assert.ok(a[1] > 1.25 && a[2] < 0, 'hilt up behind the shoulder');
+    assert.ok(a[0] < 0, 'hilt on the right side');
+    assert.ok(b[1] < a[1] && b[0] > 0, 'tip down across to the left');
+  }
+  // the pose keeps the gaze on the opponent once the hips drop
+  const stage = fs.readFileSync(path.join(root, 'js/stage3d.js'), 'utf8');
+  assert.ok(stage.includes('b.neckP -= (st.pitch || 0) * 0.55 * settled;'));
+  assert.ok(stage.includes('b.headP -= (st.pitch || 0) * 0.45 * settled;'));
+  // …and bladed to the opponent whichever side the actor stands on
+  assert.ok(stage.includes('const turn = a.left ? 1 : -1;'));
+  // the free hand of the shinobi stays in front of the chest, not behind the back
+  assert.ok(stage.includes("st.leftHand === 'guard'"));
+  assert.ok(stage.includes('a.root.localToWorld(V(0.13, 1.02, 0.30))'));
 });
 
 test('the 3D build really is the shipping app plus a stage', () => {

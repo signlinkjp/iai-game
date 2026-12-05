@@ -198,6 +198,45 @@ test('online battle (quick 1v1 / 2-4 players) is wired through Supabase Realtime
   assert.match(html, /function onlStartRematch/);
 });
 
+test('the home screen offers ルーム対戦: 部屋を作る / コードで入る', () => {
+  const html = fs.readFileSync('index.html', 'utf8');
+  // the home button is the room match, not the old quick-match lobby
+  assert.match(html, /id="onlineRealBtn"[^>]*>[\s\S]{0,200}bOnlineReal/);
+  for (const id of ['onlCreateBtn', 'onlJoinBtn', 'onlCodeInput', 'onlCodeGoBtn', 'onlRoomCode', 'onlRoomBox', 'onlJoinRow']) {
+    assert.match(html, new RegExp('id="' + id + '"'), `missing #${id}`);
+  }
+  // the two room entries really start a room through the existing transport
+  assert.match(html, /function onlCreateRoom\(\)/);
+  assert.match(html, /function onlJoinCodeRoom\(\)/);
+  assert.match(html, /onlJoinRoom\('host', code, ''\)/);
+  assert.match(html, /onlJoinRoom\('guest', code, ''\)/);
+  assert.match(html, /qrNewCode\(6\)/);
+  // a host waits minutes for a friend, not the quick-match seconds
+  assert.match(html, /role === 'host' \? 180000 : 20000/);
+  // quick match is still in the code, just switched off in the UI
+  assert.match(html, /const ONL_QUICK_VISIBLE = false;/);
+  assert.match(html, /id="onlQuickModes" style="display:none"/);
+  assert.match(html, /id="onlQuickBtn"/);
+  assert.match(html, /id="onlFourBtn"/);
+  assert.match(html, /function onlStartSearch\(mode\)/);
+  // every locale carries the room wording
+  const ks = html.indexOf('const ROOM_KEYS = [');
+  const keys = Function('return ' + html.slice(ks + 'const ROOM_KEYS = '.length, html.indexOf('];', ks) + 1))();
+  const start = html.indexOf('const roomText = {');
+  const end = html.indexOf('};\n  for (const [lang, row] of Object.entries(roomText))', start);
+  assert.ok(start > 0 && end > start, 'roomText table not found');
+  const rows = Function('return ' + html.slice(start + 'const roomText = '.length, end + 1))();
+  assert.deepEqual(Object.keys(rows).sort(), ['de', 'en', 'es', 'fr', 'it', 'ja', 'ko', 'pt', 'th', 'vi', 'zh-Hans', 'zh-Hant']);
+  for (const [lang, row] of Object.entries(rows)) {
+    assert.equal(row.length, keys.length, `${lang}: expected ${keys.length} strings, found ${row.length}`);
+    row.forEach((v, i) => assert.ok(typeof v === 'string' && v.trim().length > 0, `${lang}:${keys[i]} is empty`));
+  }
+  // the code input only ever carries the code alphabet
+  assert.match(html, /replace\(\/\[\^A-Z0-9\]\/g, ''\)/);
+  // the room match keeps its PRO gate
+  assert.match(html, /Room match is a PRO feature|ルーム対戦はPRO機能です/);
+});
+
 test('the online battle entry asks for PRO and never unlocks it from the page', () => {
   const html = fs.readFileSync('index.html', 'utf8');
   const start = html.indexOf('async function onlOpen()');

@@ -5,8 +5,14 @@
 // Adding a character later is one line here:
 //   ninja: { url: 'assets/ninja.glb', clothing: 'kunoichi', ... }
 // `clothing` picks which source-texture colour profile the shader recolours
-// (see clothing-material.js). `saya` is where our own scabbard sits on the hip,
+// (see clothing-material.js). `saya` is where our own scabbard sits (hip or back),
 // measured in the model's rest pose; `scale` equalises the model heights.
+//
+// `hidden: true` keeps a finished character in the data (name, voice, sprites) but
+// out of the picker, the CPU roster and the cast — flip the flag to bring it back.
+// `stance` is the 見合い (stand-off) pose: feet width/front, hip drop in metres,
+// torso pitch/yaw in degrees, and where the free hand rests (`saya` = on the
+// scabbard mouth, `guard` = in front of the chest).
 export const FIGHTERS = {
   samurai: {
     url: 'assets/samurai.glb',
@@ -14,8 +20,9 @@ export const FIGHTERS = {
     scale: 1.0,
     saya: { a: [0.085, 1.075, 0.315], b: [0.315, 0.625, -0.285] },
     envInt: 1.0,
-    // 見合いの構え: 左足を前に踏み出し、腰を落として左手は鞘、右手は柄。
-    stance: { width: 0.13, front: 0.22, drop: 0.055, pitch: 5, yaw: 10, leftHand: 'saya' },
+    // 居合い構え (IMG_4738): 左足を前へ踏み出し、腰を落とした中腰。左手は腰の
+    // 鞘（鯉口）、右手は柄に添えて、抜刀の合図を待つ。
+    stance: { width: 0.26, front: 0.20, drop: 0.14, pitch: 14, yaw: 16, leftHand: 'saya' },
     stanceClip: 'idle', slashClip: 'slashGreat', deathClip: 'deathSword',
   },
   kunoichi: {
@@ -24,9 +31,13 @@ export const FIGHTERS = {
     scale: 0.99,
     saya: { a: [0.085, 1.040, 0.300], b: [0.305, 0.600, -0.270] },
     envInt: 0.9,
-    // くノ一: 侍より低く前傾した忍びの構え。
-    stance: { width: 0.15, front: 0.19, drop: 0.085, pitch: 10, yaw: 16, leftHand: 'saya' },
-    stanceClip: 'crouch', slashClip: 'slashShield', deathClip: 'deathKneel',
+    // 忍びの構え (IMG_4739): 刃を背負い、右肩越しに柄へ手をかける低いしゃがみ。
+    // 鞘は背中（a = 右肩後ろの柄尻、b = 左腰後ろの鞘先）へ移した。
+    saya: { a: [-0.18, 1.40, -0.18], b: [0.30, 0.79, -0.31] },
+    // 背中の鞘は胴（Spine02）に付ける: 腰を落としても鞘が脚の前へ振り出さない
+    sayaBone: 'Spine02',
+    stance: { width: 0.34, front: 0.06, drop: 0.24, pitch: 20, yaw: 28, leftHand: 'guard' },
+    stanceClip: 'idle', slashClip: 'slashShield', deathClip: 'deathKneel',
   },
   // Grab3D "Ninja" (CC0 1.0, the same authoring pipeline as the samurai and kunoichi).
   // His wakizashi lives in a scabbard on his back, so the stage keeps its own hip
@@ -39,9 +50,10 @@ export const FIGHTERS = {
     showSaya: false,
     hideSwordAtRest: true,
     envInt: 0.9,
-    // 忍者: 背中の柄に右手を添え、左手は前へ添える半身の低い構え。
-    stance: { width: 0.16, front: 0.16, drop: 0.10, pitch: 12, yaw: 6, leftHand: 'guard' },
-    stanceClip: 'crouch', slashClip: 'slashOut', deathClip: 'deathSword',
+    // 忍びの構え (IMG_4739): さらに低いしゃがみで右肩越しの柄に手をかけ、
+    // 左手は胸の前へ添える。
+    stance: { width: 0.34, front: 0.06, drop: 0.26, pitch: 20, yaw: 28, leftHand: 'guard' },
+    stanceClip: 'idle', slashClip: 'slashOut', deathClip: 'deathSword',
   },
   // 将軍 (SHOGUN): the samurai body re-lacquered black with gold fittings (see
   // shogun.js), a taller kuwagata crest and a longer tachi. The fourth body you
@@ -55,8 +67,9 @@ export const FIGHTERS = {
     saya: { a: [0.085, 1.070, 0.315], b: [0.335, 0.590, -0.305] },
     envInt: 1.05,
     tachi: { bladeLen: 0.720, tsukaLen: 0.250, sori: 0.042 },
-    stance: { width: 0.165, front: 0.235, drop: 0.050, pitch: 4, yaw: 12, leftHand: 'saya' },
+    stance: { width: 0.26, front: 0.20, drop: 0.13, pitch: 13, yaw: 15, leftHand: 'saya' },
     stanceClip: 'idle', slashClip: 'slashGreat2', deathClip: 'deathBack',
+    hidden: true,
   },
   // Not yet modelled — these three fall back to the samurai model.
   // 浪人 (RONIN): the plain samurai — the same body with the kabuto taken off,
@@ -70,13 +83,23 @@ export const FIGHTERS = {
     scale: 1.0,
     saya: { a: [0.085, 1.075, 0.315], b: [0.315, 0.625, -0.285] },
     envInt: 1.0,
-    stance: { width: 0.13, front: 0.22, drop: 0.055, pitch: 5, yaw: 10, leftHand: 'saya' },
+    // 浪人は侍と同じ体なので、見合いも同じ居合い構え。
+    stance: { width: 0.26, front: 0.20, drop: 0.14, pitch: 14, yaw: 16, leftHand: 'saya' },
     stanceClip: 'idle', slashClip: 'slashGreat2', deathClip: 'deathSword',
   },
-  warlord: { url: null, clothing: 'samurai', fallback: 'samurai', scale: 1.0, saya: { a: [0.085, 1.075, 0.315], b: [0.315, 0.625, -0.285] }, envInt: 1.0, stance: { width: 0.13, front: 0.22, drop: 0.055, pitch: 5, yaw: 10, leftHand: 'saya' }, stanceClip: 'idle', slashClip: 'slashGreat', deathClip: 'deathSword' },
-  lord: { url: null, clothing: 'samurai', fallback: 'samurai', scale: 1.0, saya: { a: [0.085, 1.075, 0.315], b: [0.315, 0.625, -0.285] }, envInt: 1.0, stance: { width: 0.13, front: 0.22, drop: 0.055, pitch: 5, yaw: 10, leftHand: 'saya' }, stanceClip: 'idle', slashClip: 'slashGreat', deathClip: 'deathSword' },
-  jester: { url: null, clothing: 'samurai', fallback: 'samurai', scale: 1.0, saya: { a: [0.085, 1.075, 0.315], b: [0.315, 0.625, -0.285] }, envInt: 1.0, stance: { width: 0.13, front: 0.22, drop: 0.055, pitch: 5, yaw: 10, leftHand: 'saya' }, stanceClip: 'idle', slashClip: 'slashGreat', deathClip: 'deathSword' },
+  // 武将侍・殿様・おとぼけ殿: no 3D body yet (they fall back to the samurai). They
+  // keep their data for later, but the picker/CPU roster pass them over.
+  warlord: { url: null, clothing: 'samurai', fallback: 'samurai', scale: 1.0, saya: { a: [0.085, 1.075, 0.315], b: [0.315, 0.625, -0.285] }, envInt: 1.0, stance: { width: 0.26, front: 0.20, drop: 0.14, pitch: 14, yaw: 16, leftHand: 'saya' }, stanceClip: 'idle', slashClip: 'slashGreat', deathClip: 'deathSword', hidden: true },
+  lord: { url: null, clothing: 'samurai', fallback: 'samurai', scale: 1.0, saya: { a: [0.085, 1.075, 0.315], b: [0.315, 0.625, -0.285] }, envInt: 1.0, stance: { width: 0.26, front: 0.20, drop: 0.14, pitch: 14, yaw: 16, leftHand: 'saya' }, stanceClip: 'idle', slashClip: 'slashGreat', deathClip: 'deathSword', hidden: true },
+  jester: { url: null, clothing: 'samurai', fallback: 'samurai', scale: 1.0, saya: { a: [0.085, 1.075, 0.315], b: [0.315, 0.625, -0.285] }, envInt: 1.0, stance: { width: 0.26, front: 0.20, drop: 0.14, pitch: 14, yaw: 16, leftHand: 'saya' }, stanceClip: 'idle', slashClip: 'slashGreat', deathClip: 'deathSword', hidden: true },
 };
+
+/** The four bodies you can pick (the models with a 3D body of their own). */
+export const ROSTER = Object.keys(FIGHTERS).filter((id) => FIGHTERS[id].url && !FIGHTERS[id].hidden);
+
+export function isVisible(id) {
+  return ROSTER.indexOf(id) >= 0;
+}
 
 // The seven outfit colours of the app (blue, red, black, white, green, gold, purple).
 // `main` recolours the armour / cloth, `accent` the trim (gold lacquer, crimson cord).
@@ -95,6 +118,11 @@ export function normalizeFighter(id) {
   if (cfg && cfg.url) return id;
   if (cfg && cfg.fallback) return cfg.fallback;
   return 'samurai';
+}
+
+/** A fighter the player may actually pick: a hidden one falls back to the samurai. */
+export function normalizePick(id) {
+  return isVisible(id) ? id : 'samurai';
 }
 
 export function normalizeColor(id) {
