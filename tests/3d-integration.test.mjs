@@ -97,7 +97,7 @@ test('the picker shows the four bodies that exist, the rest keep their data', ()
 test('見合いは体を画面側へ開き、顔だけが相手を睨む（一閃で相手へ向き直る）', () => {
   const stage = fs.readFileSync(path.join(root, 'js/stage3d.js'), 'utf8');
   const open = Number((stage.match(/standOpen:\s*([\d.]+)/) || [])[1]);
-  assert.ok(open >= 0.45 && open <= 0.65, 'the body opens 0.45-0.65 rad to the camera');
+  assert.ok(open >= 0.20 && open <= 0.35, 'the body opens 0.20-0.35 rad to the camera');
   // 見える体だけ開き、斬撃・踏み込みの軸は相手方向のまま
   assert.ok(stage.includes('this.standYaw = (left ? 1 : -1) * CFG.standOpen;'));
   assert.ok(stage.includes('this.root.rotation.set(0, this.standYaw, 0);'));
@@ -134,31 +134,32 @@ test('4つの舞台を1試合ごとにランダムで選ぶ（選択UIなし）'
   assert.ok(stage.includes("this.world.setTheme(this.stageLock || 'moon');"), 'the title keeps the moonlit ground');
 });
 
-test('見合いの構え: 侍・浪人は居合い、忍者・くノ一は背中抜きの忍び', () => {
+test('見合いの構え: 四人とも腰の鞘で右手は柄・左手は鯉口（添付画像の四股立ち）', () => {
   const { samurai, ronin, ninja, kunoichi } = FIGHTERS;
-  // 居合い構え — 腰を落とし、左手は腰の鞘、右手は柄
-  for (const c of [samurai, ronin]) {
-    assert.equal(c.stance.leftHand, 'saya');
-    assert.ok(c.stance.drop >= 0.10, 'hips drop into a mid-low stance');
-    assert.ok(c.stance.width >= 0.20, 'feet open wide');
-    assert.ok(c.stance.pitch > 5, 'the torso leans in');
+  // 四人とも同じ構え: 足を大きく開いた低い四股立ち、上体は起こして胸を画面へ
+  for (const c of [samurai, ronin, ninja, kunoichi]) {
+    assert.equal(c.stance.leftHand, 'saya', 'the left hand rests on the scabbard mouth');
+    assert.ok(c.stance.drop >= 0.15, 'hips drop into a low stance');
+    assert.ok(c.stance.width >= 0.28, 'feet open wide');
+    assert.ok(c.stance.pitch <= 5, 'the torso stays upright (no hunch)');
+    assert.ok(c.stance.toe >= 30, 'the toes turn out');
+    assert.ok(c.stance.kneeOut > 0.3, 'the knees splay outwards');
+    assert.notEqual(c.showSaya, false, 'everybody carries our hip scabbard');
+    assert.notEqual(c.hideSwordAtRest, true, 'the sheathed sword shows at rest');
   }
-  // 忍びの構え — さらに低く、右手は右肩越しの背中の柄、左手は胸の前
+  // くノ一・忍者の方がより低く、より広い
   for (const c of [ninja, kunoichi]) {
-    assert.equal(c.stance.leftHand, 'guard');
     assert.ok(c.stance.drop > samurai.stance.drop, 'lower than the samurai');
     assert.ok(c.stance.width >= samurai.stance.width, 'at least as wide');
   }
-  // くノ一 carries our own scabbard on her back; the ninja model already has one
-  assert.notEqual(kunoichi.showSaya, false);
-  assert.equal(ninja.showSaya, false);
-  // the scabbard really is worn across the back: hilt behind the right shoulder,
-  // tip down at the left hip, both z<0 (behind the body)
-  for (const c of [ninja, kunoichi]) {
+  // 鞘は腰の前をほぼ水平に横切る: 柄尻は相手側（x>0）で胸の高さ、鞘先は外側（x<0）
+  // へ下がる。y の差は鞘の長さに比べて小さい（= 水平に近い）。
+  for (const c of [samurai, ronin, ninja, kunoichi]) {
     const { a, b } = c.saya;
-    assert.ok(a[1] > 1.25 && a[2] < 0, 'hilt up behind the shoulder');
-    assert.ok(a[0] < 0, 'hilt on the right side');
-    assert.ok(b[1] < a[1] && b[0] > 0, 'tip down across to the left');
+    assert.ok(a[0] > 0.10, 'the hilt sits on the opponent side of the waist');
+    assert.ok(a[2] > 0.15, 'the hilt sits in front of the belly');
+    assert.ok(b[0] < -0.4, 'the tip runs out past the hip');
+    assert.ok(a[1] - b[1] < 0.45, 'the scabbard lies almost level, not hanging');
   }
   // the pose keeps the gaze on the opponent once the hips drop
   const stage = fs.readFileSync(path.join(root, 'js/stage3d.js'), 'utf8');
@@ -166,9 +167,22 @@ test('見合いの構え: 侍・浪人は居合い、忍者・くノ一は背中
   assert.ok(stage.includes('b.headP -= (st.pitch || 0) * 0.45 * settled;'));
   // …and bladed to the opponent whichever side the actor stands on
   assert.ok(stage.includes('const turn = a.left ? 1 : -1;'));
-  // the free hand of the shinobi stays in front of the chest, not behind the back
+  // 右手は柄・左手は鞘の鯉口（両手が腰元で刀を握る）
+  assert.ok(stage.includes('rightTarget = sword ? sword.p.clone()'));
   assert.ok(stage.includes("st.leftHand === 'guard'"));
-  assert.ok(stage.includes('a.root.localToWorld(V(0.13, 1.02, 0.30))'));
+  // 鞘を持つ手は手のひらが刀を包むよう、前腕の軸まわりにひねる
+  assert.ok(stage.includes("const axisL = axisW.applyQuaternion(pump.invert());"));
+  assert.ok(stage.includes('1.5708 * grip'));
+});
+
+test('鞘と柄は左右で鏡像（両者とも柄が内側・鞘先が外側）', () => {
+  // character.js flips the hip scabbard by x for the right-hand seat; the stage
+  // asks for the mirror from the seat
+  const ch = fs.readFileSync(path.join(root, 'js/character.js'), 'utf8');
+  assert.ok(ch.includes('const mirror = !!opts.mirror;'));
+  assert.ok(ch.includes('if (mirror) { A.x = -A.x; B.x = -B.x; }'));
+  const stage = fs.readFileSync(path.join(root, 'js/stage3d.js'), 'utf8');
+  assert.ok(stage.includes('mirror: !layout[i].left,'));
 });
 
 test('the 3D build really is the shipping app plus a stage', () => {

@@ -78,9 +78,13 @@ export async function createFighter(id, color, opts) {
   root.updateMatrixWorld(true);
   const rig = buildRig(root);
 
-  // our own scabbard: on the hip (Hips) or strapped across the back (cfg.sayaBone)
+  // our own scabbard: on the hip, worn across the front of the waist (see
+  // fighter-config `saya`). The right-hand seat gets the mirror image so both
+  // fighters hold the hilt inwards and let the tip run outwards.
+  const mirror = !!opts.mirror;
   const A = new THREE.Vector3(...cfg.saya.a);
   const B = new THREE.Vector3(...cfg.saya.b);
+  if (mirror) { A.x = -A.x; B.x = -B.x; }
   const dir = B.clone().sub(A).normalize();
   const quat = basisFromDir(dir);
   const hips = rig.bones[cfg.sayaBone] || rig.bones.Hips;
