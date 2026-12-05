@@ -32,9 +32,10 @@ function resolveStageLock() {
 
 const CFG = {
   gap: 0.86,              // each fighter stands this far either side of centre
-  // 見合いの構図: 体は正面寄りに開き（真横π/2より正面0.28rad側）、胸を画面へ
-  // 向ける。顔と首だけが相手を向いて睨み合う。
-  standOpen: 0.28,
+  // 見合いの構図: 体は正面寄りに開き（真横π/2より正面0.34rad側＝約20°）、胸を
+  // 画面へ向けつつ相手へ35〜40°（standOpen + stance.chestTurn）。顔と首だけが
+  // 相手を向いて睨み合う。
+  standOpen: 0.34,
   neckShare: 0.42,        // 相手を見るヨー回転のうち首が受け持つ割合
   lookClamp: 1.32,        // 首＋頭で曲げる上限（rad, 約76°）
   reactSlowMo: 0.34,
@@ -265,16 +266,29 @@ class Actor {
       L: this.root.localToWorld(feetLocal.L.clone()),
       R: this.root.localToWorld(feetLocal.R.clone()),
     };
+    // 構えを引き算で作り直せるよう、素の立ち位置を控えておく
+    this.feetRest = { L: this.feetHome.L.clone(), R: this.feetHome.R.clone() };
+    // 見合いの構えは「内脚＝相手側／外脚＝外側」で決める。どちらの脚が内側かは
+    // 体の向きから一度だけ判定する（左右どちらの席でも鏡像になる）。
+    const sideOf = (p) => p.clone().sub(this.base).dot(this.standSide);
+    this.innerSide = sideOf(this.feetRest.L) >= sideOf(this.feetRest.R) ? 'L' : 'R';
+    this.legRole = { L: this.innerSide === 'L' ? 'inner' : 'outer', R: this.innerSide === 'R' ? 'inner' : 'outer' };
+    this.footQRest = { L: this.footQ.L.clone(), R: this.footQ.R.clone() };
+    this.toeRest = {};
+    for (const side of ['L', 'R']) {
+      const toeB = this.rig.bones[side + 'ToeBase'];   // 足先の向き（素の姿勢）
+      if (!toeB) { this.toeRest[side] = null; continue; }
+      toeB.updateMatrixWorld(true);
+      const d = toeB.getWorldPosition(new THREE.Vector3()).sub(this.feetRest[side]);
+      d.y = 0;
+      this.toeRest[side] = d.lengthSq() > 1e-6 ? d.normalize() : null;
+    }
     // 見合いは「気をつけ」ではなく、足を開いて腰を落とした構えから始まる。
     this.stance = (FIGHTERS[this.fighter] && FIGHTERS[this.fighter].stance)
-      || { width: 0, front: 0, drop: 0, pitch: 0, yaw: 0, leftHand: 'saya' };
+      || { drop: 0, pitch: 0, yaw: 0, leftHand: 'saya' };
+    // 足の向きは体の向きに付いていく（見合い→斬撃で体が回るため）: 構えの足は
+    // applyStanceFeet が体ローカルに焼き込む。
     this.applyStanceFeet();
-    // 足の向きは体の向きに付いていく（見合い→斬撃で体が回るため）
-    const invRoot = this.root.getWorldQuaternion(new THREE.Quaternion()).invert();
-    this.footQLocal = {
-      L: invRoot.clone().multiply(this.footQ.L),
-      R: invRoot.clone().multiply(this.footQ.R),
-    };
     this.feet = { L: this.feetHome.L.clone(), R: this.feetHome.R.clone() };
 
     this.saya = model.saya;
@@ -309,26 +323,62 @@ class Actor {
     this.sheathStart = null;
   }
 
-  /** Widen and stagger the resting feet; every step and IK solve starts here. */
+  /** 構えの数字を外部（確認撮影のプローブ）から差し替えられるようにする */
+  setStance(st) {
+    this.stance = Object.assign({}, this.stance, st || {});
+    this.applyStanceFeet();
+    this.feet.L.copy(this.feetHome.L);
+    this.feet.R.copy(this.feetHome.R);
+  }
+
+  /**
+   * 見合いの足: 内脚（相手側）を前へ踏み出し、外脚は斜め後ろ外へ長く伸ばす。
+   * 何度呼んでも同じ結果になる（足は素の立ち位置 rather than 前回の値から作る）。
+   * 数字は体ローカルのメートル: `a` = 相手方向、`b` = 画面（カメラ）方向、`yaw` = つま先の向き[度]。
+   */
   applyStanceFeet() {
     const st = this.stance || {};
-    const half = (st.width || 0) / 2;
-    const front = (st.front || 0) / 2;
-    // keep the model's own foot spacing and open it further, left foot forward.
-    // Which way "outwards" is depends on the model's left/right, so ask the feet.
-    const spread = this.feetHome.R.clone().sub(this.feetHome.L);
-    const out = spread.dot(this.standSide) >= 0 ? 1 : -1;
-    const L = this.feetHome.L.clone().addScaledVector(this.standForward, front).addScaledVector(this.standSide, -half * out);
-    const R = this.feetHome.R.clone().addScaledVector(this.standForward, -front).addScaledVector(this.standSide, half * out);
-    L.y = this.footY;
-    R.y = this.footY;
-    this.stanceFeet = { L, R };
-    this.feetHome.L.copy(L);
-    this.feetHome.R.copy(R);
-    // 足を開いた分だけ膝も外へ張る（添付画像の四股立ち）
-    const toeOut = (st.toe || 0) * DEG;
-    this.footQ.L.premultiply(new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), toeOut));
-    this.footQ.R.premultiply(new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), -toeOut));
+    const feet = st.feet || null;
+    const inw = this.standSide.clone().multiplyScalar(this.left ? 1 : -1);
+    const cam = this.standForward.clone();
+    const place = { L: null, R: null };
+    for (const side of ['L', 'R']) {
+      const d = feet && feet[this.legRole ? this.legRole[side] : (side === 'L' ? 'inner' : 'outer')];
+      const rest = this.feetRest ? this.feetRest[side] : this.feetHome[side];
+      if (d) {
+        place[side] = V(this.base.x, this.footY, this.base.z)
+          .addScaledVector(inw, d.a || 0).addScaledVector(cam, d.b || 0);
+      } else {
+        place[side] = rest.clone();
+      }
+      place[side].y = this.footY;
+    }
+    this.stanceFeet = place;
+    this.feetHome.L.copy(place.L);
+    this.feetHome.R.copy(place.R);
+
+    // つま先の向き: 素の足の向きから、指定した heading へ水平に回す
+    const quatBy = new THREE.Quaternion().setFromAxisAngle(UP, this.standYaw);
+    const invStand = quatBy.clone().invert();
+    this.footQLocal = this.footQLocal || {};
+    for (const side of ['L', 'R']) {
+      const role = this.legRole ? this.legRole[side] : 'inner';
+      const d = feet && feet[role];
+      const q0 = (this.footQRest ? this.footQRest[side] : this.footQ[side]).clone();
+      const toe0 = this.toeRest && this.toeRest[side];
+      if (d && typeof d.yaw === 'number' && toe0) {
+        const yaw = d.yaw * DEG;
+        const want = cam.clone().multiplyScalar(Math.cos(yaw)).addScaledVector(inw, Math.sin(yaw)).normalize();
+        const from = Math.atan2(toe0.x, toe0.z);
+        const to = Math.atan2(want.x, want.z);
+        let delta = to - from;
+        while (delta > Math.PI) delta -= Math.PI * 2;
+        while (delta < -Math.PI) delta += Math.PI * 2;
+        q0.premultiply(new THREE.Quaternion().setFromAxisAngle(UP, delta));
+      }
+      this.footQ[side] = q0;
+      this.footQLocal[side] = invStand.clone().multiply(q0);
+    }
   }
 
   bond(foe) { this.foe = foe; }
@@ -1084,6 +1134,13 @@ export class Stage3D {
 
     // root from planted feet
     const rp = rootPosAt(a, u, hitAge, b);
+    // 見合いの重心: 腰を前脚（相手側）へ寄せる。前膝が深く曲がり、後脚は長く伸びる。
+    const rs = st.rootShift;
+    if (rs && settled > 0.001) {
+      const inwR = sd.clone().multiplyScalar(a.left ? 1 : -1);
+      rp.x += (inwR.x * (rs.a || 0) + fwd.x * (rs.b || 0)) * settled;
+      rp.z += (inwR.z * (rs.a || 0) + fwd.z * (rs.b || 0)) * settled;
+    }
     a.root.position.set(rp.x, b.hipDrop, rp.z);
     a.root.rotation.set(0, by, 0);
     a.root.updateMatrixWorld(true);
@@ -1148,8 +1205,13 @@ export class Stage3D {
     const lShoulder = B.LeftArm.getWorldPosition(new THREE.Vector3());
     let rightTarget;
     let leftTarget;
-    // 左手は鞘の鯉口付近（柄を握る右手と指1本ぶん離して、刀を握っている形にする）
+    // 左手は柄（内側）・右手は鞘（外側）を握る。見合いでは両手を 18〜24cm 離し、
+    // その間に金色の鍔が見えるようにする（肩から手への腕が交差しない組み合わせ）。
     const sayaMouth = s.pos.clone().addScaledVector(s.dir, 0.255);
+    const sayaGrip = s.pos.clone().addScaledVector(s.dir, st.sayaGrip || 0.255);
+    const hiltGrip = s.pos.clone().addScaledVector(s.dir, st.hiltGrip || 0.06);
+    // 手を刀の軸から画面側へ少しだけ離す（鎧の草摺に手が埋まらないように）
+    const handFwd = fwd.clone().multiplyScalar(st.handFwd || 0);
 
     if (isWinner) {
       if (a.noDraw) {
@@ -1173,11 +1235,10 @@ export class Stage3D {
       rightTarget.lerp(a.root.localToWorld(V(-0.12, 0.42, 0.42)), smoothstep(0.3, 0.9, hitAge));
       leftTarget.lerp(a.root.localToWorld(V(0.16, 0.40, 0.34)), smoothstep(0.3, 0.9, hitAge));
     } else {
-      rightTarget = sword ? sword.p.clone() : s.pos.clone().addScaledVector(s.dir, GRIP);
-      // 忍びの構えは鞘が背中: 左手は胸の前へ添える（両手を背中に回さない）
-      leftTarget = st.leftHand === 'guard'
-        ? a.root.localToWorld(V(0.13, 1.02, 0.30))
-        : sayaMouth;
+      // 相手側（内側）の手で柄を、外側の手で鞘を握る。左右どちらの席でも
+      // 体の内側の手が柄を持つので、構えは鏡像になり腕が胸の前で交差しない。
+      if (a.left) { leftTarget = hiltGrip.clone(); rightTarget = sayaGrip.clone(); }
+      else { rightTarget = hiltGrip.clone(); leftTarget = sayaGrip.clone(); }
     }
 
     const reach = (sh, t, maxD = 0.555) => {
@@ -1187,16 +1248,28 @@ export class Stage3D {
     };
     reach(rShoulder, rightTarget);
     reach(lShoulder, leftTarget);
+    if (handFwd.lengthSq() > 0) {
+      rightTarget.add(handFwd);
+      leftTarget.add(handFwd);
+    }
+    // IKは手首の骨をターゲットに置く。手のひらが刀に当たるよう、手首は少し手前へ。
+    if (settled > 0.01) {
+      const palm = 0.045 * settled;
+      rightTarget.addScaledVector(rightTarget.clone().sub(rShoulder).normalize(), -palm);
+      leftTarget.addScaledVector(leftTarget.clone().sub(lShoulder).normalize(), -palm);
+    }
 
     const back = fwd.clone().negate();
     const rightSide = sd.clone().negate();
-    const rPole = rShoulder.clone().addScaledVector(back, 0.45).addScaledVector(rightSide, 0.30).add(V(0, -0.30, 0));
-    const lPole = lShoulder.clone().addScaledVector(back, 0.45).addScaledVector(sd, 0.30).add(V(0, -0.30, 0));
+    // 肘は軽く外へ張る（見合いの構えは脇を締めず、両肘が左右に開く）
+    const elbowOut = 0.36 + 0.20 * settled;
+    const rPole = rShoulder.clone().addScaledVector(back, 0.45 - 0.06 * settled).addScaledVector(rightSide, elbowOut).add(V(0, -0.30, 0));
+    const lPole = lShoulder.clone().addScaledVector(back, 0.45 - 0.06 * settled).addScaledVector(sd, elbowOut).add(V(0, -0.30, 0));
     if (B.RightArm) twoBoneIK(B.RightArm, B.RightForeArm, B.RightHand, rightTarget, rPole);
     if (B.LeftArm) twoBoneIK(B.LeftArm, B.LeftForeArm, B.LeftHand, leftTarget, lPole);
 
     // 見合いで刀を握る手: 手のひらが上を向いたままになるので、前腕の軸まわりに
-    // 手首を90°ひねって敷布・柄を包む形にする（構えの強さに合わせて薄める）。
+    // 手首をひねって柄・鞘を包む形にし、指も握り込む（構えの強さに合わせて薄める）。
     const grip = (isWinner ? 0 : settled) * (a.mode === 'target' && hitAge > 0 ? 0 : 1);
     if (grip > 0.01) {
       for (const side of ['Left', 'Right']) {
@@ -1209,18 +1282,47 @@ export class Stage3D {
         const axisW = hp.sub(fp).normalize();
         const pump = fore.getWorldQuaternion(new THREE.Quaternion());
         const axisL = axisW.applyQuaternion(pump.invert());
-        hand.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(axisL, 1.5708 * grip));
+        hand.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(axisL, (st.wristTwist ?? 1.5708) * grip));
         hand.updateMatrixWorld(true);
+      }
+      const curl = (st.fingerCurl ?? 0) * grip;
+      if (curl > 0.01) {
+        const axis = (st.fingerAxis || 'x').toLowerCase() === 'z' ? 'Z' : 'X';
+        const a1 = (st.fingerCurl1 ?? -55) * DEG * curl;
+        const a2 = (st.fingerCurl2 ?? -70) * DEG * curl;
+        const a3 = (st.fingerCurl3 ?? -45) * DEG * curl;
+        const rot = (bone, ang) => {
+          if (!bone) return;
+          bone.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(axis === 'X' ? V(1, 0, 0) : V(0, 0, 1), ang));
+        };
+        for (const side of ['Left', 'Right']) {
+          for (const f of ['Index', 'Middle', 'Ring', 'Pinky']) {
+            rot(B[side + 'Hand' + f + '1'], a1);
+            rot(B[side + 'Hand' + f + '2'], a2);
+            rot(B[side + 'Hand' + f + '3'], a3);
+          }
+          rot(B[side + 'HandThumb1'], a1 * 0.45);
+          rot(B[side + 'HandThumb2'], a2 * 0.5);
+          rot(B[side + 'HandThumb3'], a3 * 0.4);
+        }
       }
     }
 
     // legs
+    // 見合いは内脚の膝を相手・画面側へ深く曲げ、外脚は膝を外へ開いて長く伸ばす。
+    // 斬撃に入ると普通の踏み込みの膝（前向き・左右対称）へ戻る。
     const frontPole = fwd.clone().multiplyScalar(1.2).add(V(0, 0.55, 0));
     const kneeOut = (st.kneeOut || 0) * settled;
-    const lKnee = frontPole.clone().addScaledVector(sd, kneeOut);
-    const rKnee = frontPole.clone().addScaledVector(sd, -kneeOut);
-    if (B.LeftUpLeg) twoBoneIK(B.LeftUpLeg, B.LeftLeg, B.LeftFoot, a.feet.L.clone(), a.feet.L.clone().add(lKnee));
-    if (B.RightUpLeg) twoBoneIK(B.RightUpLeg, B.RightLeg, B.RightFoot, a.feet.R.clone(), a.feet.R.clone().add(rKnee));
+    const inwK = sd.clone().multiplyScalar(a.left ? 1 : -1);
+    const kneeFor = (side) => {
+      const generic = frontPole.clone().addScaledVector(sd, side === 'L' ? kneeOut : -kneeOut);
+      const kn = st.knees && st.knees[a.legRole ? a.legRole[side] : (side === 'L' ? 'inner' : 'outer')];
+      if (!kn || settled < 0.001) return generic;
+      const stancePole = inwK.clone().multiplyScalar(kn[0]).addScaledVector(fwd, kn[1]).normalize().multiplyScalar(1.05).add(V(0, 0.55, 0));
+      return generic.lerp(stancePole, Math.min(1, settled));
+    };
+    if (B.LeftUpLeg) twoBoneIK(B.LeftUpLeg, B.LeftLeg, B.LeftFoot, a.feet.L.clone(), a.feet.L.clone().add(kneeFor('L')));
+    if (B.RightUpLeg) twoBoneIK(B.RightUpLeg, B.RightLeg, B.RightFoot, a.feet.R.clone(), a.feet.R.clone().add(kneeFor('R')));
     const liftL = clamp01((a.feet.L.y - a.footY) / 0.14);
     const liftR = clamp01((a.feet.R.y - a.footY) / 0.14);
     // a fallen body no longer stands on flat feet: the heels lift as it crumples
@@ -1281,6 +1383,29 @@ export class Stage3D {
       }
       headBone.rotateY(aimYaw(headBone) * 0.96);
       headBone.updateMatrixWorld(true);
+      // 見合いの顔は水平に: 首の骨が傾いていても、頭のロールだけを真っ直ぐに
+      // 直して、顎の上がった/傾いた顔にならないようにする（斬撃中は触らない）。
+      if (settled > 0.4) {
+        const hq = headBone.getWorldQuaternion(new THREE.Quaternion());
+        const face = V(0, 0, 1).applyQuaternion(hq);
+        // 目線は水平に保ち、`facePitch` の分だけ顎を引く（見合いは見下ろさない）
+        const flat = V(face.x, 0, face.z);
+        if (flat.lengthSq() > 1e-5) {
+          flat.normalize();
+          const p = (st.facePitch || 0) * DEG;
+          const faceFinal = flat.multiplyScalar(Math.cos(p)).add(V(0, -Math.sin(p), 0)).normalize();
+          const up0 = V(0, 1, 0);
+          up0.addScaledVector(faceFinal, -up0.dot(faceFinal));
+          if (up0.lengthSq() > 1e-5) {
+            up0.normalize();
+            const right = new THREE.Vector3().crossVectors(up0, faceFinal).normalize();
+            const upper = new THREE.Vector3().crossVectors(faceFinal, right).normalize();
+            setWorldQuat(headBone, new THREE.Quaternion().setFromRotationMatrix(
+              new THREE.Matrix4().makeBasis(right, upper, faceFinal)));
+            headBone.updateMatrixWorld(true);
+          }
+        }
+      }
     }
 
     // contact shadow

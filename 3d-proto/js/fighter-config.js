@@ -10,9 +10,12 @@
 //
 // `hidden: true` keeps a finished character in the data (name, voice, sprites) but
 // out of the picker, the CPU roster and the cast — flip the flag to bring it back.
-// `stance` is the 見合い (stand-off) pose: feet width/front, hip drop in metres,
-// torso pitch/yaw in degrees, how far the knees splay out (`kneeOut`) and where
-// the left hand rests (`saya` = on the scabbard mouth).
+// `stance` is the 見合い (stand-off) pose: 内脚 (the leg on the opponent's side) steps
+// forward with a deep bent knee, 外脚 (the far leg) stretches back-out. All of it is
+// body-local metres: `feet.inner/outer` = {a: 相手方向, b: 画面方向, yaw: つま先[度]},
+// `knees` = 膝を向ける方向 [a, b], `drop` = 腰の落とし [m], `pitch`/`chestTurn`/
+// `headUp` [度], `sayaGrip` = 鞘を握る左手の位置 [m, 柄尻から]. The inner/outer pair is
+// resolved per seat (stage3d Actor#legRole), so the left and right seats mirror.
 //
 // 見合いの刀（reference 2026-12-05）: 鞘は腰の前をほぼ水平に横切り、柄は相手側
 // （内側）、鞘先は外側へ低く伸びる。右手は柄、左手は鯉口。`saya.a` は柄尻、
@@ -24,13 +27,19 @@ export const FIGHTERS = {
     url: 'assets/samurai.glb',
     clothing: 'samurai',
     scale: 1.0,
-    saya: { a: [0.165, 1.100, 0.215], b: [-0.631, 0.829, 0.215] },
+    saya: { a: [0.165, 1.030, 0.235], b: [-0.631, 0.745, 0.235] },
     envInt: 1.0,
-    // 見合いの構え: 足を大きく開いた低い四股立ち。上体は起こして胸を画面へ、
-    // 顔だけ相手へ向ける。右手は柄、左手は鯉口で抜刀の合図を待つ。
+    // 見合いの構え: 内脚を踏み出して膝を曲げ、外脚は斜め後ろ外へ伸ばす。上体は
+    // 画面へ開きつつ相手へ35〜40°、胸を張って首と頭を水平に保つ。
     stance: {
-      width: 0.30, front: 0.06, drop: 0.18, pitch: 2, yaw: 0, toe: 40, kneeOut: 0.60,
-      chestTurn: 14, headUp: -12, leftHand: 'saya',
+      feet: {
+        inner: { a: 0.30, b: 0.00, yaw: 46 },
+        outer: { a: -0.46, b: 0.08, yaw: -86 },
+      },
+      knees: { inner: [0.15, 1.0], outer: [-0.40, 0.92] },
+      rootShift: { a: 0.12, b: 0 },
+      drop: 0.13, pitch: 5, yaw: 0, chestTurn: 16, headUp: -2, facePitch: 7, sayaGrip: 0.26, hiltGrip: 0.05,
+      handFwd: 0.02, wristTwist: 1.25, fingerCurl: 1, leftHand: 'saya',
     },
     stanceClip: 'idle', slashClip: 'slashGreat', deathClip: 'deathSword',
   },
@@ -38,12 +47,18 @@ export const FIGHTERS = {
     url: 'assets/kunoichi.glb',
     clothing: 'kunoichi',
     scale: 0.99,
-    saya: { a: [0.155, 1.060, 0.200], b: [-0.641, 0.789, 0.200] },
+    saya: { a: [0.155, 0.990, 0.225], b: [-0.641, 0.705, 0.225] },
     envInt: 0.9,
-    // くノ一も侍と同じ腰の構え: 鞘を腰の前に横たえ、右手は柄・左手は鯉口。
+    // くノ一も侍と同じ構え。より低く、より広く踏む。
     stance: {
-      width: 0.34, front: 0.05, drop: 0.22, pitch: 2, yaw: 0, toe: 42, kneeOut: 0.65,
-      chestTurn: 14, headUp: 2, leftHand: 'saya',
+      feet: {
+        inner: { a: 0.33, b: 0.00, yaw: 50 },
+        outer: { a: -0.50, b: 0.10, yaw: -88 },
+      },
+      knees: { inner: [0.15, 1.0], outer: [-0.40, 0.92] },
+      rootShift: { a: 0.13, b: 0 },
+      drop: 0.16, pitch: 5, yaw: 0, chestTurn: 16, headUp: -2, facePitch: 7, sayaGrip: 0.26, hiltGrip: 0.05,
+      handFwd: 0.02, wristTwist: 2.0, fingerCurl: 1, leftHand: 'saya',
     },
     stanceClip: 'idle', slashClip: 'slashShield', deathClip: 'deathKneel',
   },
@@ -54,12 +69,18 @@ export const FIGHTERS = {
     url: 'assets/ninja.glb',
     clothing: 'kunoichi',
     scale: 0.99,
-    saya: { a: [0.155, 1.060, 0.200], b: [-0.641, 0.789, 0.200] },
+    saya: { a: [0.155, 0.990, 0.225], b: [-0.641, 0.705, 0.225] },
     envInt: 0.9,
-    // 忍者も腰の構えに揃える（右手は柄、左手は鯉口）。
+    // 忍者もくノ一と同じ低い構えに揃える（右手は柄、左手は鞘）。
     stance: {
-      width: 0.34, front: 0.05, drop: 0.24, pitch: 2, yaw: 0, toe: 42, kneeOut: 0.65,
-      chestTurn: 14, headUp: 2, leftHand: 'saya',
+      feet: {
+        inner: { a: 0.33, b: 0.00, yaw: 50 },
+        outer: { a: -0.50, b: 0.10, yaw: -88 },
+      },
+      knees: { inner: [0.15, 1.0], outer: [-0.40, 0.92] },
+      rootShift: { a: 0.13, b: 0 },
+      drop: 0.16, pitch: 5, yaw: 0, chestTurn: 16, headUp: -2, facePitch: 7, sayaGrip: 0.26, hiltGrip: 0.05,
+      handFwd: 0.02, wristTwist: 2.0, fingerCurl: 1, leftHand: 'saya',
     },
     stanceClip: 'idle', slashClip: 'slashOut', deathClip: 'deathSword',
   },
@@ -72,12 +93,18 @@ export const FIGHTERS = {
     clothing: 'shogun',
     variant: 'shogun',
     scale: 1.03,
-    saya: { a: [0.165, 1.100, 0.215], b: [-0.631, 0.829, 0.215] },
+    saya: { a: [0.165, 1.030, 0.235], b: [-0.631, 0.745, 0.235] },
     envInt: 1.05,
     tachi: { bladeLen: 0.720, tsukaLen: 0.250, sori: 0.042 },
     stance: {
-      width: 0.30, front: 0.06, drop: 0.17, pitch: 2, yaw: 0, toe: 38, kneeOut: 0.60,
-      chestTurn: 14, headUp: -12, leftHand: 'saya',
+      feet: {
+        inner: { a: 0.30, b: 0.00, yaw: 46 },
+        outer: { a: -0.46, b: 0.08, yaw: -86 },
+      },
+      knees: { inner: [0.15, 1.0], outer: [-0.40, 0.92] },
+      rootShift: { a: 0.12, b: 0 },
+      drop: 0.13, pitch: 5, yaw: 0, chestTurn: 16, headUp: -2, facePitch: 7, sayaGrip: 0.26, hiltGrip: 0.05,
+      handFwd: 0.02, wristTwist: 1.25, fingerCurl: 1, leftHand: 'saya',
     },
     stanceClip: 'idle', slashClip: 'slashGreat2', deathClip: 'deathBack',
     hidden: true,
@@ -92,20 +119,26 @@ export const FIGHTERS = {
     clothing: 'samurai',
     variant: 'ronin',
     scale: 1.0,
-    saya: { a: [0.165, 1.100, 0.215], b: [-0.631, 0.829, 0.215] },
+    saya: { a: [0.165, 1.030, 0.235], b: [-0.631, 0.745, 0.235] },
     envInt: 1.0,
     // 浪人は侍と同じ体なので、見合いも同じ構え。
     stance: {
-      width: 0.30, front: 0.06, drop: 0.18, pitch: 2, yaw: 0, toe: 40, kneeOut: 0.60,
-      chestTurn: 14, headUp: -12, leftHand: 'saya',
+      feet: {
+        inner: { a: 0.30, b: 0.00, yaw: 46 },
+        outer: { a: -0.46, b: 0.08, yaw: -86 },
+      },
+      knees: { inner: [0.15, 1.0], outer: [-0.40, 0.92] },
+      rootShift: { a: 0.12, b: 0 },
+      drop: 0.13, pitch: 5, yaw: 0, chestTurn: 16, headUp: -2, facePitch: 7, sayaGrip: 0.26, hiltGrip: 0.05,
+      handFwd: 0.02, wristTwist: 1.25, fingerCurl: 1, leftHand: 'saya',
     },
     stanceClip: 'idle', slashClip: 'slashGreat2', deathClip: 'deathSword',
   },
   // 武将侍・殿様・おとぼけ殿: no 3D body yet (they fall back to the samurai). They
   // keep their data for later, but the picker/CPU roster pass them over.
-  warlord: { url: null, clothing: 'samurai', fallback: 'samurai', scale: 1.0, saya: { a: [0.165, 1.100, 0.215], b: [-0.631, 0.829, 0.215] }, envInt: 1.0, stance: { width: 0.30, front: 0.06, drop: 0.18, pitch: 2, yaw: 0, toe: 40, kneeOut: 0.60, chestTurn: 14, headUp: -12, leftHand: 'saya' }, stanceClip: 'idle', slashClip: 'slashGreat', deathClip: 'deathSword', hidden: true },
-  lord: { url: null, clothing: 'samurai', fallback: 'samurai', scale: 1.0, saya: { a: [0.165, 1.100, 0.215], b: [-0.631, 0.829, 0.215] }, envInt: 1.0, stance: { width: 0.30, front: 0.06, drop: 0.18, pitch: 2, yaw: 0, toe: 40, kneeOut: 0.60, chestTurn: 14, headUp: -12, leftHand: 'saya' }, stanceClip: 'idle', slashClip: 'slashGreat', deathClip: 'deathSword', hidden: true },
-  jester: { url: null, clothing: 'samurai', fallback: 'samurai', scale: 1.0, saya: { a: [0.165, 1.100, 0.215], b: [-0.631, 0.829, 0.215] }, envInt: 1.0, stance: { width: 0.30, front: 0.06, drop: 0.18, pitch: 2, yaw: 0, toe: 40, kneeOut: 0.60, chestTurn: 14, headUp: -12, leftHand: 'saya' }, stanceClip: 'idle', slashClip: 'slashGreat', deathClip: 'deathSword', hidden: true },
+  warlord: { url: null, clothing: 'samurai', fallback: 'samurai', scale: 1.0, saya: { a: [0.165, 1.030, 0.235], b: [-0.631, 0.745, 0.235] }, envInt: 1.0, stance: { feet: { inner: { a: 0.30, b: 0.00, yaw: 46 }, outer: { a: -0.46, b: 0.08, yaw: -86 } }, knees: { inner: [0.15, 1.0], outer: [-0.40, 0.92] }, rootShift: { a: 0.12, b: 0 }, drop: 0.13, pitch: 5, yaw: 0, chestTurn: 16, headUp: -2, facePitch: 7, sayaGrip: 0.26, hiltGrip: 0.05, handFwd: 0.02, wristTwist: 1.25, fingerCurl: 1, leftHand: 'saya' }, stanceClip: 'idle', slashClip: 'slashGreat', deathClip: 'deathSword', hidden: true },
+  lord: { url: null, clothing: 'samurai', fallback: 'samurai', scale: 1.0, saya: { a: [0.165, 1.030, 0.235], b: [-0.631, 0.745, 0.235] }, envInt: 1.0, stance: { feet: { inner: { a: 0.30, b: 0.00, yaw: 46 }, outer: { a: -0.46, b: 0.08, yaw: -86 } }, knees: { inner: [0.15, 1.0], outer: [-0.40, 0.92] }, rootShift: { a: 0.12, b: 0 }, drop: 0.13, pitch: 5, yaw: 0, chestTurn: 16, headUp: -2, facePitch: 7, sayaGrip: 0.26, hiltGrip: 0.05, handFwd: 0.02, wristTwist: 1.25, fingerCurl: 1, leftHand: 'saya' }, stanceClip: 'idle', slashClip: 'slashGreat', deathClip: 'deathSword', hidden: true },
+  jester: { url: null, clothing: 'samurai', fallback: 'samurai', scale: 1.0, saya: { a: [0.165, 1.030, 0.235], b: [-0.631, 0.745, 0.235] }, envInt: 1.0, stance: { feet: { inner: { a: 0.30, b: 0.00, yaw: 46 }, outer: { a: -0.46, b: 0.08, yaw: -86 } }, knees: { inner: [0.15, 1.0], outer: [-0.40, 0.92] }, rootShift: { a: 0.12, b: 0 }, drop: 0.13, pitch: 5, yaw: 0, chestTurn: 16, headUp: -2, facePitch: 7, sayaGrip: 0.26, hiltGrip: 0.05, handFwd: 0.02, wristTwist: 1.25, fingerCurl: 1, leftHand: 'saya' }, stanceClip: 'idle', slashClip: 'slashGreat', deathClip: 'deathSword', hidden: true },
 };
 
 /** The four bodies you can pick (the models with a 3D body of their own). */
