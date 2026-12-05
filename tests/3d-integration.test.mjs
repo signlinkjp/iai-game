@@ -198,6 +198,31 @@ test('見合いの構え: 内脚を踏み出し、外脚を後ろ外へ伸ばす
   assert.ok(stage.includes('const p = (st.facePitch || 0) * DEG;'), 'the chin tucks by facePitch');
 });
 
+test('右側（P2/CPU）の見合い: 踏み込みを外して素の立ち姿、上体と手元は左と同じ', () => {
+  const root = path.join(path.dirname(new URL(import.meta.url).pathname), '..', '3d-proto');
+  const stage = fs.readFileSync(path.join(root, 'js/stage3d.js'), 'utf8');
+  // 左右で構えを分ける: 左（P1）は FIGHTERS の非対称の踏み込み、右（P2/CPU）は plainStand
+  assert.ok(stage.includes('this.stance = left ? baseStance : plainStand(baseStance)'),
+    'the right seat gets its own stance');
+  const fn = stage.match(/function plainStand\(st\) \{[\s\S]*?\n\}/);
+  assert.ok(fn, 'plainStand() exists');
+  // 踏み込みの脚配置と腰の寄せを外す（Build 17 の feet / rootShift / 膝）
+  for (const k of ['feet: null', 'knees: null', 'rootShift: null']) {
+    assert.ok(fn[0].includes(k), 'plainStand drops ' + k);
+  }
+  for (const k of ['drop: 0', 'pitch: 0', 'yaw: 0', 'toe: 0', 'kneeOut: 0']) {
+    assert.ok(fn[0].includes(k), 'plainStand zeroes ' + k);
+  }
+  // 上体・手元は残す（Object.assign で元の stance を残す）
+  assert.ok(fn[0].includes('Object.assign({}, st'), 'the rest of the stance is kept');
+  // 上体の開き・胸・視線は両席とも同じ値を使う
+  assert.ok(stage.includes('b.s2Y += (st.chestTurn || 0) * turn * settled;'));
+  assert.ok(stage.includes('b.neckP -= (st.headUp || 0) * 0.5 * settled;'));
+  // 踏み込みの足は「素の立ち位置」から作るので、右側はモデルの足の間隔のまま
+  assert.ok(stage.includes('const rest = this.feetRest ? this.feetRest[side] : this.feetHome[side];'));
+  assert.ok(stage.includes('place[side] = rest.clone();'), 'no step -> the model\'s own feet');
+});
+
 test('鞘と柄は左右で鏡像（両者とも柄が内側・鞘先が外側）', () => {
   // character.js flips the hip scabbard by x for the right-hand seat; the stage
   // asks for the mirror from the seat

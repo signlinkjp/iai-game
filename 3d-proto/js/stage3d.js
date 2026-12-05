@@ -66,6 +66,20 @@ function kf(t, keys) {
 // ============================================================================
 // Pose curves (degrees, additive on the rest pose)
 // ============================================================================
+
+/**
+ * 右側（P2/CPU）の見合いの構え: Build 17 の踏み込み（`feet` / `rootShift` /
+ * 内脚・外脚の膝）を使わず、モデル本来の足の間隔で自然に立つ。上体の開き・
+ * 胸の向き・相手を睨む首と顔・腰の鞘に添える手は左側と同じに保つ。
+ * 左側（P1）は `FIGHTERS[...].stance` の非対称の踏み込みをそのまま使う。
+ */
+function plainStand(st) {
+  return Object.assign({}, st, {
+    feet: null, knees: null, rootShift: null,
+    drop: 0, pitch: 0, yaw: 0, toe: 0, kneeOut: 0,
+  });
+}
+
 function baseBody() {
   return {
     hipDrop: -0.045, hipPitch: 2, hipYaw: 0, hipRoll: 0,
@@ -283,9 +297,11 @@ class Actor {
       d.y = 0;
       this.toeRest[side] = d.lengthSq() > 1e-6 ? d.normalize() : null;
     }
-    // 見合いは「気をつけ」ではなく、足を開いて腰を落とした構えから始まる。
-    this.stance = (FIGHTERS[this.fighter] && FIGHTERS[this.fighter].stance)
+    // 見合いの構え: 左（P1）は Build 17 の非対称の踏み込み、右（P2/CPU）は
+    // 素の足の間隔で自然に立つ立ち姿（足元だけ元に戻し、上体と手元は共通）。
+    const baseStance = (FIGHTERS[this.fighter] && FIGHTERS[this.fighter].stance)
       || { drop: 0, pitch: 0, yaw: 0, leftHand: 'saya' };
+    this.stance = left ? baseStance : plainStand(baseStance);
     // 足の向きは体の向きに付いていく（見合い→斬撃で体が回るため）: 構えの足は
     // applyStanceFeet が体ローカルに焼き込む。
     this.applyStanceFeet();
