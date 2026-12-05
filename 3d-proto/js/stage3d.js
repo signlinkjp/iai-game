@@ -1,5 +1,5 @@
 import * as THREE from '../vendor/three.module.js';
-import { createRenderer, buildWorld } from './scene.js';
+import { createRenderer, buildWorld, STAGES } from './scene.js';
 import { makeMaterials, buildKatana, buildSaya, buildSparks, burstSparks, updateSparks } from './props.js';
 import { createFighter, preload as preloadFighter, hasModel } from './character.js';
 import { FIGHTERS, normalizeFighter, normalizeColor } from './fighter-config.js';
@@ -19,8 +19,24 @@ import { applyClip, loadClips, restWorld } from './mixamo.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const DEG = Math.PI / 180;
 
+/** 撮影・E2E用の舞台固定: ?stage=snow / window.IAI_STAGE_THEME */
+function resolveStageLock() {
+  try {
+    const q = new URLSearchParams(location.search).get('stage');
+    const pick = [q, window.IAI_STAGE_THEME].find((s) => STAGES.includes(s));
+    return pick || null;
+  } catch (err) {
+    return null;
+  }
+}
+
 const CFG = {
   gap: 0.95,              // each fighter stands this far either side of centre
+  // 見合いの構図: 体は画面側へ開いた斜め正面（正面0 と 真横π/2 のあいだ）。
+  // 顔と首だけが相手を向いて睨み合う。
+  standOpen: 0.52,
+  neckShare: 0.42,        // 相手を見るヨー回転のうち首が受け持つ割合
+  lookClamp: 1.32,        // 首＋頭で曲げる上限（rad, 約76°）
   reactSlowMo: 0.34,
   drawStart: 0.055,
   drawEnd: 0.185,
@@ -217,12 +233,17 @@ class Actor {
     this.root = model.root;
     this.rig = model.rig;
     this.yaw = left ? Math.PI / 2 : -Math.PI / 2;
+    // 見合いでは体を画面側へ開く。斬撃・踏み込みの軸 (yaw) は相手方向のまま。
+    this.standYaw = (left ? 1 : -1) * CFG.standOpen;
+    this.bodyYaw = this.standYaw;
     this.base = V(left ? -gap : gap, 0, depth || 0);
     this.forward = V(Math.sin(this.yaw), 0, Math.cos(this.yaw)).normalize();
     this.side = V(Math.cos(this.yaw), 0, -Math.sin(this.yaw)).normalize();
+    this.standForward = V(Math.sin(this.standYaw), 0, Math.cos(this.standYaw)).normalize();
+    this.standSide = V(Math.cos(this.standYaw), 0, -Math.sin(this.standYaw)).normalize();
 
     this.root.position.copy(this.base);
-    this.root.rotation.set(0, this.yaw, 0);
+    this.root.rotation.set(0, this.standYaw, 0);
     this.root.scale.setScalar((scale || 1) * (FIGHTERS[this.fighter]?.scale || 1));
     this.root.updateMatrixWorld(true);
 
@@ -248,6 +269,12 @@ class Actor {
     this.stance = (FIGHTERS[this.fighter] && FIGHTERS[this.fighter].stance)
       || { width: 0, front: 0, drop: 0, pitch: 0, yaw: 0, leftHand: 'saya' };
     this.applyStanceFeet();
+    // 足の向きは体の向きに付いていく（見合い→斬撃で体が回るため）
+    const invRoot = this.root.getWorldQuaternion(new THREE.Quaternion()).invert();
+    this.footQLocal = {
+      L: invRoot.clone().multiply(this.footQ.L),
+      R: invRoot.clone().multiply(this.footQ.R),
+    };
     this.feet = { L: this.feetHome.L.clone(), R: this.feetHome.R.clone() };
 
     this.saya = model.saya;
@@ -290,9 +317,9 @@ class Actor {
     // keep the model's own foot spacing and open it further, left foot forward.
     // Which way "outwards" is depends on the model's left/right, so ask the feet.
     const spread = this.feetHome.R.clone().sub(this.feetHome.L);
-    const out = spread.dot(this.side) >= 0 ? 1 : -1;
-    const L = this.feetHome.L.clone().addScaledVector(this.forward, front).addScaledVector(this.side, -half * out);
-    const R = this.feetHome.R.clone().addScaledVector(this.forward, -front).addScaledVector(this.side, half * out);
+    const out = spread.dot(this.standSide) >= 0 ? 1 : -1;
+    const L = this.feetHome.L.clone().addScaledVector(this.standForward, front).addScaledVector(this.standSide, -half * out);
+    const R = this.feetHome.R.clone().addScaledVector(this.standForward, -front).addScaledVector(this.standSide, half * out);
     L.y = this.footY;
     R.y = this.footY;
     this.stanceFeet = { L, R };
@@ -321,7 +348,8 @@ class Actor {
     this.sheathStart = null;
     this.gripLocal = null;
     this.root.position.copy(this.base);
-    this.root.rotation.set(0, this.yaw, 0);
+    this.bodyYaw = this.standYaw;
+    this.root.rotation.set(0, this.standYaw, 0);
   }
 
   dispose() {
@@ -358,6 +386,8 @@ export class Stage3D {
     this.final = false;
     this.fx = { trail: null, trailT: 0 };
     this.quality = opts.quality || 'auto';
+    this.stageId = null;
+    this.stageLock = null;
     this.lastTs = 0;
     this.rafId = 0;
     this.paused = false;
@@ -376,6 +406,9 @@ export class Stage3D {
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(44, 1, 0.05, 160);
     this.world = buildWorld(this.scene, this.renderer);
+    this.stageLock = resolveStageLock();
+    this.stageId = this.stageLock || 'moon';
+    this.world.setTheme(this.stageId);
     this.mats = makeMaterials(this.world.env);
     this.mats.shadowTex = this.world.shadowTex;
     // the night env is dim: let the blade keep a cold gleam at phone size
@@ -575,6 +608,8 @@ export class Stage3D {
   // ---------------------------------------------------------------- state
   show(cast) {
     if (!this.ready) return false;
+    // 1試合ごとに4つの舞台からランダムに1つ（UIには出さない）
+    this.pickStage();
     document.body.classList.remove('iai3d-opening');
     if (this.mode === 'title') this.leaveTitle();
     this.active = true;
@@ -600,6 +635,30 @@ export class Stage3D {
     this.clearTrail();
   }
 
+  /** 舞台を固定する（確認撮影用。ふだんはランダム） */
+  setStage(id) {
+    if (!STAGES.includes(id)) return false;
+    this.stageId = id;
+    if (this.world) {
+      const t = this.world.setTheme(id);
+      // 雪・暁は刀身の光を少し強めて、白い背景でも刃を見せる
+      if (this.mats && t && t.blade) this.mats.steel.emissiveIntensity = t.blade;
+    }
+    return true;
+  }
+
+  /** 1試合ごとに4つの舞台から抽選。前の試合と同じものは避ける。 */
+  pickStage() {
+    if (this.stageLock) {
+      this.setStage(this.stageLock);
+      return this.stageId;
+    }
+    const pool = STAGES.filter((s) => s !== this.stageId);
+    const id = pool[Math.floor(Math.random() * pool.length)] || STAGES[0];
+    this.setStage(id);
+    return id;
+  }
+
   // ---------------------------------------------------------------- title / opening
   /**
    * The title and the opening are the same moonlit ground: the two fighters wait
@@ -608,6 +667,9 @@ export class Stage3D {
    */
   async title(cast) {
     if (!this.ready) return false;
+    // タイトルは看板の構図なので、月夜の杜を基本にする（テスト用の固定指定だけ従う）
+    this.world.setTheme(this.stageLock || 'moon');
+    this.stageId = this.stageLock || 'moon';
     const list = (cast && cast.length) ? cast.slice(0, 4) : [
       { fighter: 'samurai', armor: 'blue' }, { fighter: 'samurai', armor: 'red' },
     ];
@@ -922,6 +984,11 @@ export class Stage3D {
     const isWinner = a.mode === 'winner';
     const B = a.rig.bones;
     const b = baseBody();
+    // 見合い＝体は画面側へ開いた斜め正面、斬り込み＝相手へ向き直る
+    const by = bodyYawAt(a, u, isWinner);
+    a.bodyYaw = by;
+    const fwd = V(Math.sin(by), 0, Math.cos(by));
+    const sd = V(Math.cos(by), 0, -Math.sin(by));
 
     if (isWinner) {
       Object.assign(b, winnerBody(u));
@@ -950,7 +1017,7 @@ export class Stage3D {
         b.hipDrop -= 0.05 * k;
         b.hipPitch += 6 * k;
         b.chestY += 6 * k;
-        a.feet.R.addScaledVector(a.forward, -0.18 * k);
+        a.feet.R.addScaledVector(fwd, -0.18 * k);
       }
     } else {
       Object.assign(b, loserBody(u, -1, 0.6));
@@ -997,7 +1064,7 @@ export class Stage3D {
       off.applyAxisAngle(UP, a.yaw);
       const drop = (off.y || 0) * plan.hipScale;
       a.root.position.set(a.base.x + off.x * plan.hipScale, drop, a.base.z + off.z * plan.hipScale);
-      a.root.rotation.set(0, a.yaw, 0);
+      a.root.rotation.set(0, by, 0);
       a.root.updateMatrixWorld(true);
       this.clipBlade(a, plan, hitAge);
       a.shadow.position.set(a.root.position.x, 0.014, a.root.position.z);
@@ -1009,7 +1076,7 @@ export class Stage3D {
     // root from planted feet
     const rp = rootPosAt(a, u, hitAge, b);
     a.root.position.set(rp.x, b.hipDrop, rp.z);
-    a.root.rotation.set(0, a.yaw, 0);
+    a.root.rotation.set(0, by, 0);
     a.root.updateMatrixWorld(true);
 
     applyBody(a, b, plan);
@@ -1039,7 +1106,7 @@ export class Stage3D {
       const fall = Math.min(1, t / 0.62);
       const e = fall * fall;
       a.katana.position.set(lerp(p0.x, tgt.x, e), lerp(p0.y, 0.03, e), lerp(p0.z, tgt.z, e));
-      const q1 = new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI / 2, a.yaw + 0.5, 0.25));
+      const q1 = new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI / 2, by + 0.5, 0.25));
       a.katana.quaternion.copy(q0).slerp(q1, smoothstep(0, 1, fall));
       sword = null;
     } else {
@@ -1111,15 +1178,15 @@ export class Stage3D {
     reach(rShoulder, rightTarget);
     reach(lShoulder, leftTarget);
 
-    const back = a.forward.clone().negate();
-    const rightSide = a.side.clone().negate();
+    const back = fwd.clone().negate();
+    const rightSide = sd.clone().negate();
     const rPole = rShoulder.clone().addScaledVector(back, 0.45).addScaledVector(rightSide, 0.30).add(V(0, -0.30, 0));
-    const lPole = lShoulder.clone().addScaledVector(back, 0.45).addScaledVector(a.side, 0.30).add(V(0, -0.30, 0));
+    const lPole = lShoulder.clone().addScaledVector(back, 0.45).addScaledVector(sd, 0.30).add(V(0, -0.30, 0));
     if (B.RightArm) twoBoneIK(B.RightArm, B.RightForeArm, B.RightHand, rightTarget, rPole);
     if (B.LeftArm) twoBoneIK(B.LeftArm, B.LeftForeArm, B.LeftHand, leftTarget, lPole);
 
     // legs
-    const frontPole = a.forward.clone().multiplyScalar(1.2).add(V(0, 0.55, 0));
+    const frontPole = fwd.clone().multiplyScalar(1.2).add(V(0, 0.55, 0));
     if (B.LeftUpLeg) twoBoneIK(B.LeftUpLeg, B.LeftLeg, B.LeftFoot, a.feet.L.clone(), a.feet.L.clone().add(frontPole));
     if (B.RightUpLeg) twoBoneIK(B.RightUpLeg, B.RightLeg, B.RightFoot, a.feet.R.clone(), a.feet.R.clone().add(frontPole));
     const liftL = clamp01((a.feet.L.y - a.footY) / 0.14);
@@ -1127,13 +1194,14 @@ export class Stage3D {
     // a fallen body no longer stands on flat feet: the heels lift as it crumples
     const fallF = a.mode === 'target' && hitAge > 0 ? smoothstep(0.06, 0.55, hitAge) : 0;
     const toe = (side, bone, lift) => {
-      const q = a.footQ[side].clone();
+      // 足の向きは今の体の向きに追従する（見合いの開いた足が斬撃で踏み変わる）
+      const q = new THREE.Quaternion().setFromAxisAngle(UP, by).multiply(a.footQLocal[side]);
       if (lift > 0.02) {
-        const rot = new THREE.Quaternion().setFromAxisAngle(a.side.clone(), -0.35 * lift);
+        const rot = new THREE.Quaternion().setFromAxisAngle(sd, -0.35 * lift);
         q.premultiply(rot);
       }
       if (fallF > 0.01) {
-        const rot = new THREE.Quaternion().setFromAxisAngle(a.side.clone(), (side === 'L' ? -1 : 1) * 0.85 * fallF);
+        const rot = new THREE.Quaternion().setFromAxisAngle(sd, (side === 'L' ? -1 : 1) * 0.85 * fallF);
         q.premultiply(rot);
       }
       setWorldQuat(bone, q);
@@ -1145,26 +1213,41 @@ export class Stage3D {
     // head: look at the opponent (or back over the shoulder in zanshin)
     const headBone = B.Head;
     if (headBone && a.foe) {
+      // 相手の「目」の高さ（しゃがむ忍者でも目線が合う）
+      const foeEye = () => {
+        const hb = a.foe.rig && a.foe.rig.bones.Head;
+        if (!hb) return a.foe.root.localToWorld(V(0, 1.30, 0));
+        hb.updateMatrixWorld(true);
+        return hb.getWorldPosition(new THREE.Vector3()).add(V(0, 0.17, 0));
+      };
       let lookTarget;
       if (isWinner) {
-        lookTarget = a.foe.root.localToWorld(V(0, 1.30, 0));
+        lookTarget = foeEye();
         if (u > 0.55) {
           const k = smoothstep(0.55, 1.25, u);
           lookTarget.lerp(a.root.localToWorld(V(0, 1.10, 0.22)), k);
         }
       } else if (a.mode === 'fouler') {
-        lookTarget = a.root.localToWorld(V(0, 0.9, 0.4)).lerp(a.foe.root.localToWorld(V(0, 1.3, 0)), smoothstep(0, 0.4, u));
+        lookTarget = a.root.localToWorld(V(0, 0.9, 0.4)).lerp(foeEye(), smoothstep(0, 0.4, u));
       } else {
-        lookTarget = a.foe.root.localToWorld(V(0, 1.30, 0));
+        lookTarget = foeEye();
         if (a.mode === 'target' && hitAge > 0.4) lookTarget = a.root.localToWorld(V(0, 0.85, 0.5));
       }
-      const hp = headBone.getWorldPosition(new THREE.Vector3());
-      const dirW = lookTarget.sub(hp).normalize();
-      const parentQ = headBone.parent.getWorldQuaternion(new THREE.Quaternion());
-      const dLocal = dirW.applyQuaternion(parentQ.invert());
-      let yaw = Math.atan2(dLocal.x, dLocal.z);
-      yaw = Math.max(-1.05, Math.min(1.05, yaw));
-      headBone.rotateY(yaw * 0.85);
+      // 体は画面を向いたまま、首と頭だけで相手を睨む。
+      // ねじれが片方の骨に集中しないよう、首が4割・頭が残りを受け持つ。
+      const neckBone = B.neck;
+      const aimYaw = (bone) => {
+        const hp = bone.getWorldPosition(new THREE.Vector3());
+        const dirW = lookTarget.clone().sub(hp).normalize();
+        const parentQ = bone.parent.getWorldQuaternion(new THREE.Quaternion()).invert();
+        const dLocal = dirW.applyQuaternion(parentQ);
+        return Math.max(-CFG.lookClamp, Math.min(CFG.lookClamp, Math.atan2(dLocal.x, dLocal.z)));
+      };
+      if (neckBone) {
+        neckBone.rotateY(aimYaw(neckBone) * CFG.neckShare);
+        neckBone.updateMatrixWorld(true);
+      }
+      headBone.rotateY(aimYaw(headBone) * 0.96);
       headBone.updateMatrixWorld(true);
     }
 
@@ -1445,6 +1528,26 @@ function rootPosAt(a, u, hitAge, bp) {
 }
 
 const _q = new THREE.Quaternion();
+
+/**
+ * 体の向き: 見合いでは画面側へ開いた斜め正面（standYaw）。
+ * 合図からの一閃では相手方向（yaw）へ向き直り、踏み込みながら斬り抜ける。
+ */
+function bodyYawAt(a, u, isWinner) {
+  const stand = a.standYaw;
+  const atk = a.yaw;
+  if (a.mode === 'idle') return stand;
+  if (isWinner) {
+    // 0.02s で踏み込みが始まるので、それに遅れずに相手側へ振り向く
+    return stand + (atk - stand) * kf(u, [[-0.02, 0], [0.02, 0], [0.14, 1], [2.6, 1]]);
+  }
+  if (a.mode === 'fouler') {
+    // フライングした側は体を開いたまま（あとで恥じる）
+    return stand;
+  }
+  // 斬られる側・かわす側: 刃が迫るのに合わせて相手へ向き直る
+  return stand + (atk - stand) * kf(u, [[0.0, 0], [0.17, 1], [2.6, 1]]);
+}
 function applyBody(a, bp, plan) {
   resetPose(a.rig);
   if (plan && plan.clip) {
