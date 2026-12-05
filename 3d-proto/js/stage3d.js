@@ -31,10 +31,10 @@ function resolveStageLock() {
 }
 
 const CFG = {
-  gap: 0.95,              // each fighter stands this far either side of centre
-  // 見合いの構図: 体は画面側へ開いた斜め正面（正面0 と 真横π/2 のあいだ）。
-  // 顔と首だけが相手を向いて睨み合う。
-  standOpen: 0.52,
+  gap: 0.86,              // each fighter stands this far either side of centre
+  // 見合いの構図: 体は正面寄りに開き（真横π/2より正面0.28rad側）、胸を画面へ
+  // 向ける。顔と首だけが相手を向いて睨み合う。
+  standOpen: 0.28,
   neckShare: 0.42,        // 相手を見るヨー回転のうち首が受け持つ割合
   lookClamp: 1.32,        // 首＋頭で曲げる上限（rad, 約76°）
   reactSlowMo: 0.34,
@@ -146,7 +146,7 @@ const SW = {
   follow: { p: V(0.13, 1.06, 0.30), d: V(0.60, -0.28, 0.75) },
   zan: { p: V(0.08, 0.99, 0.215), d: V(0.52, -0.76, 0.38) },
 };
-const GRIP = 0.165;
+const GRIP = 0.130;
 const LEFT_GRIP = 0.075;
 const CAM_REF = V(0, 0, 1);
 const UP = V(0, 1, 0);
@@ -325,8 +325,8 @@ class Actor {
     this.stanceFeet = { L, R };
     this.feetHome.L.copy(L);
     this.feetHome.R.copy(R);
-    // つま先を少し外へ向ける（がに股ではなく、自然な踏ん張り）
-    const toeOut = (st.yaw || 0) * 0.30 * DEG;
+    // 足を開いた分だけ膝も外へ張る（添付画像の四股立ち）
+    const toeOut = (st.toe || 0) * DEG;
     this.footQ.L.premultiply(new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), toeOut));
     this.footQ.R.premultiply(new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), -toeOut));
   }
@@ -533,12 +533,14 @@ export class Stage3D {
       layout.push({ left: false, gap: CFG.gap - 0.02, depth: -0.42 });
       layout.push({ left: false, gap: CFG.gap + 0.42, depth: 0.52 });
     }
-    const built = await Promise.all(list.map((p) => createFighter(
+    const built = await Promise.all(list.map((p, i) => createFighter(
       normalizeFighter(p.fighter), normalizeColor(p.armor),
       {
         sayaProto: this.sayaProto, katanaProto: this.katanaProto,
         sayaLongProto: this.sayaLongProto, katanaLongProto: this.katanaLongProto,
         env: this.world.env,
+        // 右側に立つ体は鞘と柄を鏡像に（柄が内側・鞘先が外側へ伸びる）
+        mirror: !layout[i].left,
       },
     ).catch((e) => { this.onError(e); return null; })));
     if (token !== (this.castToken || 0)) {
@@ -584,8 +586,9 @@ export class Stage3D {
   /** The neutral stand-off shot: both fighters, symmetrical, centred. */
   setCamForCount(speed = 1.4) {
     const n = this.actors.length;
+    // 見合いでは腰の鞘が左右へ伸びる分、少し引きで両者の刀先まで入れる
     if (n > 2) this.setCam(V(0.2, 1.66, 7.8), V(0, 1.08, 0), 45, 0, speed);
-    else this.setCam(V(0.05, 1.28, 5.9), V(0.0, 1.13, 0), 42, 0, speed);
+    else this.setCam(V(0.05, 1.30, 6.55), V(0.0, 1.10, 0), 45, 0, speed);
   }
 
   updateCam(dt) {
@@ -938,7 +941,8 @@ export class Stage3D {
     const clip = clips[a.stanceClip] || clips.idle;
     if (!clip) return null;
     const t = ((nowS || 0) * 0.85) % Math.max(0.2, clip.duration - 0.02);
-    return { clip, t, weight: 0.72, groups: { torso: 1, head: 1, arms: 0, legs: 0 } };
+    // 上体は起したまま: クリップの前傾を薄めて構えの姿勢を優先する
+    return { clip, t, weight: 0.38, groups: { torso: 1, head: 1, arms: 0, legs: 0 } };
   }
 
   /** Our hips height / the clip's, so a fall lands our body on the floor. */
@@ -1033,10 +1037,15 @@ export class Stage3D {
       b.hipYaw += (st.yaw || 0) * turn * settled;
       b.s2P += (st.pitch || 0) * 0.30 * settled;
       b.chestP += (st.pitch || 0) * 0.15 * settled;
-      b.chestY += (st.yaw || 0) * 0.25 * turn * settled;
+      // 胸は相手へ少しだけ開く（首のねじれを減らし、顔を水平に保つ）
+      b.s2Y += (st.chestTurn || 0) * turn * settled;
+      b.s1Y += (st.chestTurn || 0) * 0.45 * turn * settled;
       // 腰を落としても視線は相手の目へ: 前傾した分だけ首と頭を起こす
       b.neckP -= (st.pitch || 0) * 0.55 * settled;
       b.headP -= (st.pitch || 0) * 0.45 * settled;
+      // 上体を起こしても顎が下がらないよう、首と顔をわずかに上向けにする
+      b.neckP -= (st.headUp || 0) * 0.5 * settled;
+      b.headP -= (st.headUp || 0) * 0.7 * settled;
     }
 
     // breathing overlay while calm
@@ -1139,7 +1148,8 @@ export class Stage3D {
     const lShoulder = B.LeftArm.getWorldPosition(new THREE.Vector3());
     let rightTarget;
     let leftTarget;
-    const sayaMouth = s.pos.clone().addScaledVector(s.dir, 0.235);
+    // 左手は鞘の鯉口付近（柄を握る右手と指1本ぶん離して、刀を握っている形にする）
+    const sayaMouth = s.pos.clone().addScaledVector(s.dir, 0.255);
 
     if (isWinner) {
       if (a.noDraw) {
@@ -1185,10 +1195,32 @@ export class Stage3D {
     if (B.RightArm) twoBoneIK(B.RightArm, B.RightForeArm, B.RightHand, rightTarget, rPole);
     if (B.LeftArm) twoBoneIK(B.LeftArm, B.LeftForeArm, B.LeftHand, leftTarget, lPole);
 
+    // 見合いで刀を握る手: 手のひらが上を向いたままになるので、前腕の軸まわりに
+    // 手首を90°ひねって敷布・柄を包む形にする（構えの強さに合わせて薄める）。
+    const grip = (isWinner ? 0 : settled) * (a.mode === 'target' && hitAge > 0 ? 0 : 1);
+    if (grip > 0.01) {
+      for (const side of ['Left', 'Right']) {
+        const hand = B[side + 'Hand'];
+        const fore = B[side + 'ForeArm'];
+        if (!hand || !fore) continue;
+        hand.updateMatrixWorld(true);
+        const hp = hand.getWorldPosition(new THREE.Vector3());
+        const fp = fore.getWorldPosition(new THREE.Vector3());
+        const axisW = hp.sub(fp).normalize();
+        const pump = fore.getWorldQuaternion(new THREE.Quaternion());
+        const axisL = axisW.applyQuaternion(pump.invert());
+        hand.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(axisL, 1.5708 * grip));
+        hand.updateMatrixWorld(true);
+      }
+    }
+
     // legs
     const frontPole = fwd.clone().multiplyScalar(1.2).add(V(0, 0.55, 0));
-    if (B.LeftUpLeg) twoBoneIK(B.LeftUpLeg, B.LeftLeg, B.LeftFoot, a.feet.L.clone(), a.feet.L.clone().add(frontPole));
-    if (B.RightUpLeg) twoBoneIK(B.RightUpLeg, B.RightLeg, B.RightFoot, a.feet.R.clone(), a.feet.R.clone().add(frontPole));
+    const kneeOut = (st.kneeOut || 0) * settled;
+    const lKnee = frontPole.clone().addScaledVector(sd, kneeOut);
+    const rKnee = frontPole.clone().addScaledVector(sd, -kneeOut);
+    if (B.LeftUpLeg) twoBoneIK(B.LeftUpLeg, B.LeftLeg, B.LeftFoot, a.feet.L.clone(), a.feet.L.clone().add(lKnee));
+    if (B.RightUpLeg) twoBoneIK(B.RightUpLeg, B.RightLeg, B.RightFoot, a.feet.R.clone(), a.feet.R.clone().add(rKnee));
     const liftL = clamp01((a.feet.L.y - a.footY) / 0.14);
     const liftR = clamp01((a.feet.R.y - a.footY) / 0.14);
     // a fallen body no longer stands on flat feet: the heels lift as it crumples

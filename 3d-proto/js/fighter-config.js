@@ -11,32 +11,40 @@
 // `hidden: true` keeps a finished character in the data (name, voice, sprites) but
 // out of the picker, the CPU roster and the cast — flip the flag to bring it back.
 // `stance` is the 見合い (stand-off) pose: feet width/front, hip drop in metres,
-// torso pitch/yaw in degrees, and where the free hand rests (`saya` = on the
-// scabbard mouth, `guard` = in front of the chest).
+// torso pitch/yaw in degrees, how far the knees splay out (`kneeOut`) and where
+// the left hand rests (`saya` = on the scabbard mouth).
+//
+// 見合いの刀（reference 2026-12-05）: 鞘は腰の前をほぼ水平に横切り、柄は相手側
+// （内側）、鞘先は外側へ低く伸びる。右手は柄、左手は鯉口。`saya.a` は柄尻、
+// `saya.b` は鞘先で、どちらもモデルの rest 姿勢のメートル。座標は左（画面左）に
+// 立つときの向きで、右側に立つときは x を反転して鏡像にする（character.js の
+// `mirror`）。x+ = 相手側、z+ = 正面（カメラ側）。
 export const FIGHTERS = {
   samurai: {
     url: 'assets/samurai.glb',
     clothing: 'samurai',
     scale: 1.0,
-    saya: { a: [0.085, 1.075, 0.315], b: [0.315, 0.625, -0.285] },
+    saya: { a: [0.165, 1.100, 0.215], b: [-0.631, 0.829, 0.215] },
     envInt: 1.0,
-    // 居合い構え (IMG_4738): 左足を前へ踏み出し、腰を落とした中腰。左手は腰の
-    // 鞘（鯉口）、右手は柄に添えて、抜刀の合図を待つ。
-    stance: { width: 0.26, front: 0.20, drop: 0.14, pitch: 14, yaw: 16, leftHand: 'saya' },
+    // 見合いの構え: 足を大きく開いた低い四股立ち。上体は起こして胸を画面へ、
+    // 顔だけ相手へ向ける。右手は柄、左手は鯉口で抜刀の合図を待つ。
+    stance: {
+      width: 0.30, front: 0.06, drop: 0.18, pitch: 2, yaw: 0, toe: 40, kneeOut: 0.60,
+      chestTurn: 14, headUp: -12, leftHand: 'saya',
+    },
     stanceClip: 'idle', slashClip: 'slashGreat', deathClip: 'deathSword',
   },
   kunoichi: {
     url: 'assets/kunoichi.glb',
     clothing: 'kunoichi',
     scale: 0.99,
-    saya: { a: [0.085, 1.040, 0.300], b: [0.305, 0.600, -0.270] },
+    saya: { a: [0.155, 1.060, 0.200], b: [-0.641, 0.789, 0.200] },
     envInt: 0.9,
-    // 忍びの構え (IMG_4739): 刃を背負い、右肩越しに柄へ手をかける低いしゃがみ。
-    // 鞘は背中（a = 右肩後ろの柄尻、b = 左腰後ろの鞘先）へ移した。
-    saya: { a: [-0.18, 1.40, -0.18], b: [0.30, 0.79, -0.31] },
-    // 背中の鞘は胴（Spine02）に付ける: 腰を落としても鞘が脚の前へ振り出さない
-    sayaBone: 'Spine02',
-    stance: { width: 0.34, front: 0.06, drop: 0.24, pitch: 20, yaw: 28, leftHand: 'guard' },
+    // くノ一も侍と同じ腰の構え: 鞘を腰の前に横たえ、右手は柄・左手は鯉口。
+    stance: {
+      width: 0.34, front: 0.05, drop: 0.22, pitch: 2, yaw: 0, toe: 42, kneeOut: 0.65,
+      chestTurn: 14, headUp: 2, leftHand: 'saya',
+    },
     stanceClip: 'idle', slashClip: 'slashShield', deathClip: 'deathKneel',
   },
   // Grab3D "Ninja" (CC0 1.0, the same authoring pipeline as the samurai and kunoichi).
@@ -46,13 +54,13 @@ export const FIGHTERS = {
     url: 'assets/ninja.glb',
     clothing: 'kunoichi',
     scale: 0.99,
-    saya: { a: [-0.20, 1.52, -0.16], b: [0.26, 0.95, -0.30] },
-    showSaya: false,
-    hideSwordAtRest: true,
+    saya: { a: [0.155, 1.060, 0.200], b: [-0.641, 0.789, 0.200] },
     envInt: 0.9,
-    // 忍びの構え (IMG_4739): さらに低いしゃがみで右肩越しの柄に手をかけ、
-    // 左手は胸の前へ添える。
-    stance: { width: 0.34, front: 0.06, drop: 0.26, pitch: 20, yaw: 28, leftHand: 'guard' },
+    // 忍者も腰の構えに揃える（右手は柄、左手は鯉口）。
+    stance: {
+      width: 0.34, front: 0.05, drop: 0.24, pitch: 2, yaw: 0, toe: 42, kneeOut: 0.65,
+      chestTurn: 14, headUp: 2, leftHand: 'saya',
+    },
     stanceClip: 'idle', slashClip: 'slashOut', deathClip: 'deathSword',
   },
   // 将軍 (SHOGUN): the samurai body re-lacquered black with gold fittings (see
@@ -64,10 +72,13 @@ export const FIGHTERS = {
     clothing: 'shogun',
     variant: 'shogun',
     scale: 1.03,
-    saya: { a: [0.085, 1.070, 0.315], b: [0.335, 0.590, -0.305] },
+    saya: { a: [0.165, 1.100, 0.215], b: [-0.631, 0.829, 0.215] },
     envInt: 1.05,
     tachi: { bladeLen: 0.720, tsukaLen: 0.250, sori: 0.042 },
-    stance: { width: 0.26, front: 0.20, drop: 0.13, pitch: 13, yaw: 15, leftHand: 'saya' },
+    stance: {
+      width: 0.30, front: 0.06, drop: 0.17, pitch: 2, yaw: 0, toe: 38, kneeOut: 0.60,
+      chestTurn: 14, headUp: -12, leftHand: 'saya',
+    },
     stanceClip: 'idle', slashClip: 'slashGreat2', deathClip: 'deathBack',
     hidden: true,
   },
@@ -81,17 +92,20 @@ export const FIGHTERS = {
     clothing: 'samurai',
     variant: 'ronin',
     scale: 1.0,
-    saya: { a: [0.085, 1.075, 0.315], b: [0.315, 0.625, -0.285] },
+    saya: { a: [0.165, 1.100, 0.215], b: [-0.631, 0.829, 0.215] },
     envInt: 1.0,
-    // 浪人は侍と同じ体なので、見合いも同じ居合い構え。
-    stance: { width: 0.26, front: 0.20, drop: 0.14, pitch: 14, yaw: 16, leftHand: 'saya' },
+    // 浪人は侍と同じ体なので、見合いも同じ構え。
+    stance: {
+      width: 0.30, front: 0.06, drop: 0.18, pitch: 2, yaw: 0, toe: 40, kneeOut: 0.60,
+      chestTurn: 14, headUp: -12, leftHand: 'saya',
+    },
     stanceClip: 'idle', slashClip: 'slashGreat2', deathClip: 'deathSword',
   },
   // 武将侍・殿様・おとぼけ殿: no 3D body yet (they fall back to the samurai). They
   // keep their data for later, but the picker/CPU roster pass them over.
-  warlord: { url: null, clothing: 'samurai', fallback: 'samurai', scale: 1.0, saya: { a: [0.085, 1.075, 0.315], b: [0.315, 0.625, -0.285] }, envInt: 1.0, stance: { width: 0.26, front: 0.20, drop: 0.14, pitch: 14, yaw: 16, leftHand: 'saya' }, stanceClip: 'idle', slashClip: 'slashGreat', deathClip: 'deathSword', hidden: true },
-  lord: { url: null, clothing: 'samurai', fallback: 'samurai', scale: 1.0, saya: { a: [0.085, 1.075, 0.315], b: [0.315, 0.625, -0.285] }, envInt: 1.0, stance: { width: 0.26, front: 0.20, drop: 0.14, pitch: 14, yaw: 16, leftHand: 'saya' }, stanceClip: 'idle', slashClip: 'slashGreat', deathClip: 'deathSword', hidden: true },
-  jester: { url: null, clothing: 'samurai', fallback: 'samurai', scale: 1.0, saya: { a: [0.085, 1.075, 0.315], b: [0.315, 0.625, -0.285] }, envInt: 1.0, stance: { width: 0.26, front: 0.20, drop: 0.14, pitch: 14, yaw: 16, leftHand: 'saya' }, stanceClip: 'idle', slashClip: 'slashGreat', deathClip: 'deathSword', hidden: true },
+  warlord: { url: null, clothing: 'samurai', fallback: 'samurai', scale: 1.0, saya: { a: [0.165, 1.100, 0.215], b: [-0.631, 0.829, 0.215] }, envInt: 1.0, stance: { width: 0.30, front: 0.06, drop: 0.18, pitch: 2, yaw: 0, toe: 40, kneeOut: 0.60, chestTurn: 14, headUp: -12, leftHand: 'saya' }, stanceClip: 'idle', slashClip: 'slashGreat', deathClip: 'deathSword', hidden: true },
+  lord: { url: null, clothing: 'samurai', fallback: 'samurai', scale: 1.0, saya: { a: [0.165, 1.100, 0.215], b: [-0.631, 0.829, 0.215] }, envInt: 1.0, stance: { width: 0.30, front: 0.06, drop: 0.18, pitch: 2, yaw: 0, toe: 40, kneeOut: 0.60, chestTurn: 14, headUp: -12, leftHand: 'saya' }, stanceClip: 'idle', slashClip: 'slashGreat', deathClip: 'deathSword', hidden: true },
+  jester: { url: null, clothing: 'samurai', fallback: 'samurai', scale: 1.0, saya: { a: [0.165, 1.100, 0.215], b: [-0.631, 0.829, 0.215] }, envInt: 1.0, stance: { width: 0.30, front: 0.06, drop: 0.18, pitch: 2, yaw: 0, toe: 40, kneeOut: 0.60, chestTurn: 14, headUp: -12, leftHand: 'saya' }, stanceClip: 'idle', slashClip: 'slashGreat', deathClip: 'deathSword', hidden: true },
 };
 
 /** The four bodies you can pick (the models with a 3D body of their own). */
