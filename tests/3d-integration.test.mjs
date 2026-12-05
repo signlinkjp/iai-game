@@ -168,7 +168,7 @@ test('浪人 is the plain samurai: kabuto off, hair and hachimaki on', () => {
   assert.ok(cfg.stance && cfg.stanceClip, 'it stands and draws like the others');
   // the head work really is in the stage code
   const ronin = fs.readFileSync(path.join(root, 'js/ronin.js'), 'utf8');
-  for (const piece of ['stripKabuto', 'addRoninHair', 'hairShell', 'bandStrip', 'ronin-hachimaki', 'mountOnBone']) {
+  for (const piece of ['stripKabuto', 'addRoninHair', 'makeCap', 'makeFlowCards', 'makeBand', 'makeTopknot', 'ronin-hachimaki', 'mountOnBone']) {
     assert.ok(ronin.includes(piece), piece);
   }
   const character = fs.readFileSync(path.join(root, 'js/character.js'), 'utf8');
