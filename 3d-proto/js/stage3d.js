@@ -967,6 +967,9 @@ export class Stage3D {
       b.s2P += (st.pitch || 0) * 0.30 * settled;
       b.chestP += (st.pitch || 0) * 0.15 * settled;
       b.chestY += (st.yaw || 0) * 0.25 * turn * settled;
+      // 腰を落としても視線は相手の目へ: 前傾した分だけ首と頭を起こす
+      b.neckP -= (st.pitch || 0) * 0.55 * settled;
+      b.headP -= (st.pitch || 0) * 0.45 * settled;
     }
 
     // breathing overlay while calm
@@ -1049,7 +1052,11 @@ export class Stage3D {
     if (sword) {
       const origin = sword.p.clone().addScaledVector(sword.d, -GRIP);
       a.katana.position.copy(origin);
-      a.katana.quaternion.copy(qFromDir(sword.d));
+      // 鞘に収まっている間は、鞘と同じ向き（反りの向きまで）にする。
+      // qFromDir の基準軸は鞘の basisFromDir と違うので、そのままだと
+      // 反りが鞘の外へ突き出して白い刀身が見えてしまう。
+      if (sword.fromSaya && sword.slide < 1e-4) a.katana.quaternion.copy(s.quat);
+      else a.katana.quaternion.copy(qFromDir(sword.d));
       if (a.hideSwordAtRest && sword.fromSaya && !isWinner && a.mode !== 'target') {
         a.katana.visible = false;
       } else if (isWinner && a.noDraw) {
@@ -1090,9 +1097,9 @@ export class Stage3D {
       leftTarget.lerp(a.root.localToWorld(V(0.16, 0.40, 0.34)), smoothstep(0.3, 0.9, hitAge));
     } else {
       rightTarget = sword ? sword.p.clone() : s.pos.clone().addScaledVector(s.dir, GRIP);
-      // 忍者は鞘が背中なので左手は前へ添える（両手を背中に回さない）
+      // 忍びの構えは鞘が背中: 左手は胸の前へ添える（両手を背中に回さない）
       leftTarget = st.leftHand === 'guard'
-        ? a.root.localToWorld(V(-0.14, 1.05, 0.30))
+        ? a.root.localToWorld(V(0.13, 1.02, 0.30))
         : sayaMouth;
     }
 
