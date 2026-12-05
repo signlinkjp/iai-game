@@ -59,6 +59,20 @@ export const FIGHTERS = {
     stanceClip: 'idle', slashClip: 'slashGreat2', deathClip: 'deathBack',
   },
   // Not yet modelled — these three fall back to the samurai model.
+  // 浪人 (RONIN): the plain samurai — the same body with the kabuto taken off,
+  // hair + chonmage + hachimaki built on the same rig (see ronin.js). Same
+  // skeleton, so every Mixamo clip and all seven colours work unchanged.
+  ronin: {
+    url: 'assets/samurai.glb',
+    sharesModel: 'samurai',
+    clothing: 'samurai',
+    variant: 'ronin',
+    scale: 1.0,
+    saya: { a: [0.085, 1.075, 0.315], b: [0.315, 0.625, -0.285] },
+    envInt: 1.0,
+    stance: { width: 0.13, front: 0.22, drop: 0.055, pitch: 5, yaw: 10, leftHand: 'saya' },
+    stanceClip: 'idle', slashClip: 'slashGreat2', deathClip: 'deathSword',
+  },
   warlord: { url: null, clothing: 'samurai', fallback: 'samurai', scale: 1.0, saya: { a: [0.085, 1.075, 0.315], b: [0.315, 0.625, -0.285] }, envInt: 1.0, stance: { width: 0.13, front: 0.22, drop: 0.055, pitch: 5, yaw: 10, leftHand: 'saya' }, stanceClip: 'idle', slashClip: 'slashGreat', deathClip: 'deathSword' },
   lord: { url: null, clothing: 'samurai', fallback: 'samurai', scale: 1.0, saya: { a: [0.085, 1.075, 0.315], b: [0.315, 0.625, -0.285] }, envInt: 1.0, stance: { width: 0.13, front: 0.22, drop: 0.055, pitch: 5, yaw: 10, leftHand: 'saya' }, stanceClip: 'idle', slashClip: 'slashGreat', deathClip: 'deathSword' },
   jester: { url: null, clothing: 'samurai', fallback: 'samurai', scale: 1.0, saya: { a: [0.085, 1.075, 0.315], b: [0.315, 0.625, -0.285] }, envInt: 1.0, stance: { width: 0.13, front: 0.22, drop: 0.055, pitch: 5, yaw: 10, leftHand: 'saya' }, stanceClip: 'idle', slashClip: 'slashGreat', deathClip: 'deathSword' },
