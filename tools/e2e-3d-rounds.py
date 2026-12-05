@@ -47,7 +47,7 @@ SAMPLER = """() => {
     const sig = document.getElementById('signalText');
     if (!sig || sig.className !== 'signal-text') return;
     const k = s.fitScale(); const n = s.actors.length;
-    const base = n > 2 ? [0.2*k, 1.66*(0.55+0.45*k), 7.8*k] : [0.05*k, 1.28*(0.55+0.45*k), 5.9*k];
+    const base = n > 2 ? [0.2*k, 1.66*(0.55+0.45*k), 7.8*k] : [0.05*k, 1.30*(0.55+0.45*k), 6.55*k];
     const pts = s.actors.map(a => {
       const v = a.root.position.clone(); v.y += 1; v.project(s.camera);
       return [+v.x.toFixed(3), +v.y.toFixed(3)];

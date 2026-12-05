@@ -134,23 +134,39 @@ test('4つの舞台を1試合ごとにランダムで選ぶ（選択UIなし）'
   assert.ok(stage.includes("this.world.setTheme(this.stageLock || 'moon');"), 'the title keeps the moonlit ground');
 });
 
-test('見合いの構え: 四人とも腰の鞘で右手は柄・左手は鯉口（添付画像の四股立ち）', () => {
+test('見合いの構え: 内脚を踏み出し、外脚を後ろ外へ伸ばす非対称の構え（見本写真 IMG_4758）', () => {
   const { samurai, ronin, ninja, kunoichi } = FIGHTERS;
-  // 四人とも同じ構え: 足を大きく開いた低い四股立ち、上体は起こして胸を画面へ
+  // 四人とも同じ構え: 内脚（相手側）は前へ踏み出して膝を深く曲げ、外脚は斜め
+  // 後ろ外へ長く伸ばす。腰は前脚側へ寄せ、上体は相手へ35〜40°。
   for (const c of [samurai, ronin, ninja, kunoichi]) {
-    assert.equal(c.stance.leftHand, 'saya', 'the left hand rests on the scabbard mouth');
-    assert.ok(c.stance.drop >= 0.15, 'hips drop into a low stance');
-    assert.ok(c.stance.width >= 0.28, 'feet open wide');
-    assert.ok(c.stance.pitch <= 5, 'the torso stays upright (no hunch)');
-    assert.ok(c.stance.toe >= 30, 'the toes turn out');
-    assert.ok(c.stance.kneeOut > 0.3, 'the knees splay outwards');
+    const st = c.stance;
+    assert.equal(st.leftHand, 'saya', 'the left hand rests on the scabbard');
+    assert.ok(st.drop >= 0.10 && st.drop <= 0.20, 'hips drop into the stance');
+    assert.ok(st.pitch >= 4 && st.pitch <= 8, 'the back leans in 5-8 degrees, no hunch');
+    // 内脚は相手側へ、外脚は後ろ外へ。踏み出し量は内脚の方が必ず前。
+    assert.ok(st.feet.inner.a > 0.2, 'the inner foot steps toward the opponent');
+    assert.ok(st.feet.outer.a < -0.35, 'the outer foot reaches back-out');
+    assert.ok(st.feet.outer.a < st.feet.inner.a - 0.6, 'the stance is asymmetric, not a 四股立ち');
+    // つま先: 内脚は相手方向へ、外脚は外へ大きく開く
+    assert.ok(st.feet.inner.yaw > 20 && st.feet.inner.yaw < 70, 'the inner toe points at the opponent');
+    assert.ok(st.feet.outer.yaw < -60, 'the outer toe turns right out');
+    // 膝: 内脚は前、外脚は外へ
+    assert.ok(st.knees.inner[1] > st.knees.inner[0], 'the inner knee points forward');
+    assert.ok(st.knees.outer[0] < -0.3, 'the outer knee opens out');
+    // 腰は前脚側へ寄せる（後脚が長く伸びる）
+    assert.ok(st.rootShift && st.rootShift.a > 0.05, 'the hips sit toward the front foot');
+    // 両手は柄と鞘で18〜24cm離す（中央に鍔が見える）
+    assert.ok(st.sayaGrip - st.hiltGrip >= 0.18 && st.sayaGrip - st.hiltGrip <= 0.24, 'hands 18-24cm apart');
+    assert.ok(st.hiltGrip < 0.12, 'the inner hand grips the hilt near the kashira');
+    assert.ok(st.sayaGrip > 0.215 - 0.04, 'the outer hand grips the scabbard past the tsuba');
+    assert.ok(st.fingerCurl > 0.5, 'the fingers close around the hilt');
     assert.notEqual(c.showSaya, false, 'everybody carries our hip scabbard');
     assert.notEqual(c.hideSwordAtRest, true, 'the sheathed sword shows at rest');
   }
   // くノ一・忍者の方がより低く、より広い
   for (const c of [ninja, kunoichi]) {
     assert.ok(c.stance.drop > samurai.stance.drop, 'lower than the samurai');
-    assert.ok(c.stance.width >= samurai.stance.width, 'at least as wide');
+    assert.ok(c.stance.feet.outer.a < samurai.stance.feet.outer.a, 'at least as wide');
   }
   // 鞘は腰の前をほぼ水平に横切る: 柄尻は相手側（x>0）で胸の高さ、鞘先は外側（x<0）
   // へ下がる。y の差は鞘の長さに比べて小さい（= 水平に近い）。
@@ -167,12 +183,19 @@ test('見合いの構え: 四人とも腰の鞘で右手は柄・左手は鯉口
   assert.ok(stage.includes('b.headP -= (st.pitch || 0) * 0.45 * settled;'));
   // …and bladed to the opponent whichever side the actor stands on
   assert.ok(stage.includes('const turn = a.left ? 1 : -1;'));
-  // 右手は柄・左手は鞘の鯉口（両手が腰元で刀を握る）
-  assert.ok(stage.includes('rightTarget = sword ? sword.p.clone()'));
-  assert.ok(stage.includes("st.leftHand === 'guard'"));
-  // 鞘を持つ手は手のひらが刀を包むよう、前腕の軸まわりにひねる
-  assert.ok(stage.includes("const axisL = axisW.applyQuaternion(pump.invert());"));
-  assert.ok(stage.includes('1.5708 * grip'));
+  // 内側の手で柄・外側の手で鞘（左右どちらの席でも鏡像）
+  assert.ok(stage.includes('if (a.left) { leftTarget = hiltGrip.clone(); rightTarget = sayaGrip.clone(); }'));
+  assert.ok(stage.includes('else { rightTarget = hiltGrip.clone(); leftTarget = sayaGrip.clone(); }'));
+  // 鞘を持つ手は手のひらが刀を包むよう、前腕の軸まわりにひねり、指を握る
+  assert.ok(stage.includes('const axisL = axisW.applyQuaternion(pump.invert());'));
+  assert.ok(stage.includes("st.wristTwist ?? 1.5708"));
+  assert.ok(stage.includes('st.fingerCurl'), 'fingers close around the hilt');
+  // 見合いの足は「内脚/外脚」で置く（左右の席で legRole を判定）
+  assert.ok(stage.includes("this.legRole = { L: this.innerSide === 'L' ? 'inner' : 'outer'"), 'leg roles per seat');
+  assert.ok(stage.includes('st.rootShift'), 'hips over the front foot');
+  // 首の骨が傾いても顔は水平（ロールだけ直す）
+  assert.ok(stage.includes('makeBasis(right, upper, faceFinal)'), 'the head is levelled');
+  assert.ok(stage.includes('const p = (st.facePitch || 0) * DEG;'), 'the chin tucks by facePitch');
 });
 
 test('鞘と柄は左右で鏡像（両者とも柄が内側・鞘先が外側）', () => {
