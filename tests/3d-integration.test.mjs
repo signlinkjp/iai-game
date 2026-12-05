@@ -94,6 +94,46 @@ test('the picker shows the four bodies that exist, the rest keep their data', ()
   assert.ok(cloth.includes('0xffc95e'));
 });
 
+test('見合いは体を画面側へ開き、顔だけが相手を睨む（一閃で相手へ向き直る）', () => {
+  const stage = fs.readFileSync(path.join(root, 'js/stage3d.js'), 'utf8');
+  const open = Number((stage.match(/standOpen:\s*([\d.]+)/) || [])[1]);
+  assert.ok(open >= 0.45 && open <= 0.65, 'the body opens 0.45-0.65 rad to the camera');
+  // 見える体だけ開き、斬撃・踏み込みの軸は相手方向のまま
+  assert.ok(stage.includes('this.standYaw = (left ? 1 : -1) * CFG.standOpen;'));
+  assert.ok(stage.includes('this.root.rotation.set(0, this.standYaw, 0);'));
+  assert.ok(stage.includes('this.forward = V(Math.sin(this.yaw), 0, Math.cos(this.yaw)).normalize();'));
+  // 首と頭でヨーを分担する（片方の骨にねじれを集中させない）
+  assert.ok(stage.includes('neckBone.rotateY(aimYaw(neckBone) * CFG.neckShare);'));
+  assert.ok(stage.includes('headBone.rotateY(aimYaw(headBone) * 0.96);'));
+  assert.ok(stage.includes('function bodyYawAt('));
+  // 見合い→一閃: 相手へ向き直る補間と、体に追従する足の向き
+  assert.ok(/return stand \+ \(atk - stand\) \* kf\(u, \[\[-0\.02, 0\], \[0\.02, 0\], \[0\.14, 1\]/.test(stage));
+  assert.ok(stage.includes('a.root.rotation.set(0, by, 0);'));
+  assert.ok(stage.includes('setFromAxisAngle(UP, by).multiply(a.footQLocal[side])'));
+  // 目線は相手の Head ボーンに合わせる（しゃがむ忍者とも目が合う）
+  assert.ok(stage.includes('const foeEye = () =>'));
+});
+
+test('4つの舞台を1試合ごとにランダムで選ぶ（選択UIなし）', () => {
+  const scene = fs.readFileSync(path.join(root, 'js/scene.js'), 'utf8');
+  assert.match(scene, /export const STAGES = \['moon', 'sakura', 'snow', 'dawn'\]/);
+  const themeIds = (scene.match(/^\s{2}(moon|sakura|snow|dawn): \{$/gm) || []);
+  assert.equal(themeIds.length, 4, 'four theme tables');
+  assert.ok(scene.includes('const setTheme = (id) =>'));
+  // 雪と花びらはそれぞれ1ドローコールのインスタンス描画
+  assert.ok(scene.includes('flakes.count = Math.min(SNOW, t.snow || 0);'));
+  assert.ok(scene.includes('petals.count = petalCount;'));
+  // 追加アセットを読まない（テクスチャはすべて canvas 生成）
+  assert.ok(!/new THREE\.TextureLoader|fetch\(|GLTFLoader/.test(scene));
+
+  const stage = fs.readFileSync(path.join(root, 'js/stage3d.js'), 'utf8');
+  assert.ok(stage.includes('this.pickStage();'), 'a match picks a stage');
+  assert.ok(/pickStage\(\) \{[\s\S]*?Math\.random\(\)/.test(stage), 'random, not fixed');
+  assert.ok(stage.includes('const pool = STAGES.filter((s) => s !== this.stageId);'), 'never twice in a row');
+  assert.ok(stage.includes("new URLSearchParams(location.search).get('stage')"), '?stage= lock for tests');
+  assert.ok(stage.includes("this.world.setTheme(this.stageLock || 'moon');"), 'the title keeps the moonlit ground');
+});
+
 test('見合いの構え: 侍・浪人は居合い、忍者・くノ一は背中抜きの忍び', () => {
   const { samurai, ronin, ninja, kunoichi } = FIGHTERS;
   // 居合い構え — 腰を落とし、左手は腰の鞘、右手は柄
