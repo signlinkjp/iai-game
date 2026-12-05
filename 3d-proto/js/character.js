@@ -6,6 +6,7 @@ import { FIGHTERS } from './fighter-config.js';
 import { clothingMaterial } from './clothing-material.js';
 import { buildRig } from './rig.js';
 import { addShogunOrnaments } from './shogun.js';
+import { stripKabuto, addRoninHair } from './ronin.js';
 
 const BASE = new URL('../', import.meta.url);
 const draco = new DRACOLoader().setDecoderPath(new URL('vendor/draco/', BASE).href);
@@ -113,6 +114,12 @@ export async function createFighter(id, color, opts) {
 
   // 将軍: the black-lacquer kit rides on the same rig (crest, sode, mon, obi)
   if (cfg.variant === 'shogun') addShogunOrnaments({ rig, color, env });
+
+  // 浪人: the kabuto comes off and hair, chonmage and hachimaki go on
+  if (cfg.variant === 'ronin') {
+    stripKabuto(root);
+    addRoninHair({ rig, color, env });
+  }
 
   return {
     fighter: id,

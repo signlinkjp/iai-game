@@ -75,6 +75,19 @@ def frame(pg, *cam):
     time.sleep(1.2)
 
 
+
+def play_to(pg, t, timeout=40.0):
+    """Let the round play in real time (so the canvas keeps compositing) and stop at t."""
+    pg.evaluate("() => { const s = window.IAI_STAGE; s.paused = false; s.debugRelease(); }")
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        cur = pg.evaluate("() => window.IAI_STAGE.T")
+        if cur is not None and cur >= t:
+            break
+        time.sleep(0.05)
+    pg.evaluate("() => { window.IAI_STAGE.paused = true; }")
+    time.sleep(0.4)
+
 def check(name, ok, detail=''):
     print(('ok   ' if ok else 'FAIL ') + name + (' — ' + detail if detail else ''), flush=True)
     if not ok:
@@ -166,51 +179,43 @@ with sync_playwright() as p:
 
     # ---- 3. 敗北ダウン: the loser's Mixamo death
     if want('fall'):
-        pg.evaluate("""() => { const el = document.getElementById('signalText'); if (el) { el.textContent = '一閃！'; el.className = 'signal-text'; } }""")
-        for t, tag in [(0.45, '08-fall-start'), (0.95, '09-fall-mid'), (1.75, '10-fall-down')]:
-            st = pg.evaluate("""(t) => {
-              const s = window.IAI_STAGE;
-              s.round({ winner: 0, times: [96, 430], foulBy: -1, final: false });
-              s.paused = true; s.debugAt(t);
-              const a = s.actors[1];
-              return { T: s.T, mode: a.mode, react: a.react, hitAt: a.hitAt,
-                       root: a.root.position.toArray().map(v => +v.toFixed(2)) };
-            }""", t)
-            print('  state', tag, st, flush=True)
-            pg.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
-            info2 = pg.evaluate("""() => {
+        pg.evaluate("""() => {
+          const el = document.getElementById('signalText');
+          if (el) { el.textContent = '一閃！'; el.className = 'signal-text'; }
+          const s = window.IAI_STAGE;
+          s.round({ winner: 0, times: [96, 430], foulBy: -1, final: false });
+        }""")
+        for t, tag in [(0.9, '08-fall-start'), (1.9, '09-fall-mid'), (2.5, '10-fall-down')]:
+            play_to(pg, t)
+            st = pg.evaluate("""() => {
               const s = window.IAI_STAGE; const V3 = s.camera.position.constructor;
               const a = s.actors[1];
               const hp = a.rig.bones.Hips.getWorldPosition(new V3());
-              let skinned = 0, roots = 0;
-              s.scene.traverse(o => { if (o.isSkinnedMesh) skinned++; });
-              for (const x of s.actors) roots++;
-              const sp = hp.clone().project(s.camera);
-              return { hips: hp.toArray().map(v => +v.toFixed(2)), screen: [ +sp.x.toFixed(2), +sp.y.toFixed(2) ], skinned, actors: roots };
+              return { T: +s.T.toFixed(2), mode: a.mode, hips: hp.toArray().map(v => +v.toFixed(2)) };
             }""")
-            print('  scene', tag, info2, flush=True)
-            rx, ry, rz = info2['hips']
-            frame(pg, rx - 0.4, 1.30, rz + 4.2, rx, 0.55, rz, 36)
-            pg.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+            print('  state', tag, st, flush=True)
+            rx, ry, rz = st['hips']
+            frame(pg, rx - 0.5, 1.35, rz + 4.4, rx, 0.55, rz, 36)
             shot(pg, f'{tag}.png', ARENA)
 
     # ---- 4. 納刀: after a won point the winner sheathes the tachi
     if want('sheath'):
-        pg.evaluate("() => { const s = window.IAI_STAGE; s.paused = false; s.round({winner:0,times:[90,520],foulBy:-1,final:true}); }")
-        time.sleep(0.2)
-        for t, tag in [(0.72, '11-sheath-a'), (0.92, '12-sheath-b'), (1.15, '13-sheath-c')]:
-            st2 = pg.evaluate("""(t) => {
+        pg.evaluate("""() => {
+          const s = window.IAI_STAGE;
+          s.round({ winner: 0, times: [90, 520], foulBy: -1, final: true });
+        }""")
+        for t, tag in [(0.85, '11-sheath-a'), (1.05, '12-sheath-b'), (1.30, '13-sheath-c')]:
+            play_to(pg, t)
+            st2 = pg.evaluate("""() => {
               const s = window.IAI_STAGE;
-              s.round({ winner: 0, times: [90, 520], foulBy: -1, final: true });
-              s.paused = true; s.debugAt(t);
               const a = s.actors[0];
-              return { t, mode: a.mode, sheath: a.sheathStart, root: a.root.position.toArray().map(v => +v.toFixed(2)),
+              return { T: +s.T.toFixed(2), mode: a.mode, sheath: a.sheathStart,
+                       root: a.root.position.toArray().map(v => +v.toFixed(2)),
                        kat: a.katana.position.toArray().map(v => +v.toFixed(2)), vis: a.katana.visible };
-            }""", t)
+            }""")
             print('  sheath', tag, st2, flush=True)
-            pg.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
             wx, wy, wz = st2['root']
-            frame(pg, wx + 0.5, 1.35, wz + 3.9, wx, 1.05, wz, 34)
+            frame(pg, wx - 1.1, 1.30, wz + 4.2, wx, 1.00, wz, 36)
             shot(pg, f'{tag}.png', ARENA)
 
     # ---- 5. wardrobe preview of the shogun (the 3D portrait)

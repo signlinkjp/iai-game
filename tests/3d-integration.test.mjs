@@ -44,29 +44,29 @@ test('the Mixamo sword clips are on disk and shaped for the stage', () => {
   assert.ok(stage.includes("from './mixamo.js'"));
 });
 
-test('将軍 is the fourth 3D body and the seventh roster entry', () => {
-  assert.equal(fighterIds.length, 7);
-  assert.deepEqual(fighterIds, ['samurai', 'ninja', 'kunoichi', 'shogun', 'warlord', 'lord', 'jester']);
+test('将軍 is the fourth body, 浪人 the fifth, on an eight-entry roster', () => {
+  assert.equal(fighterIds.length, 8);
+  assert.deepEqual(fighterIds, ['samurai', 'ninja', 'kunoichi', 'shogun', 'ronin', 'warlord', 'lord', 'jester']);
   // a name for every locale
   const table = app.match(/const shogunNames=\{([^}]*)\}/);
   assert.ok(table, 'shogunNames table');
   assert.equal((table[1].match(/:/g) || []).length, 12);
-  // the wardrobe copy now says seven in every locale
-  for (const word of ['7種類', 'seven characters', '7种角色', '7種角色', '7종', 'siete personajes',
-    'sept personnages', 'sieben Figuren', 'sete personagens', 'sette personaggi', '7 แบบ', 'bảy nhân vật']) {
+  // the wardrobe copy now says eight in every locale
+  for (const word of ['8種類', 'eight characters', '8种角色', '8種角色', '8종', 'ocho personajes',
+    'huit personnages', 'acht Figuren', 'oito personagens', 'otto personaggi', '8 แบบ', 'tám nhân vật']) {
     assert.ok(app.includes(word), word);
   }
-  // and no locale still promises six
-  for (const word of ['6種類のキャラクター', 'six characters', '6种角色', '6種角色', '캐릭터 6종',
-    'seis personajes', 'six personnages', 'sechs Figuren', 'seis personagens', 'sei personaggi',
-    'ตัวละคร 6 แบบ', 'sáu nhân vật']) {
-    assert.ok(!app.includes(word), 'still six: ' + word);
+  // and no locale still promises seven
+  for (const word of ['7種類のキャラクター', 'seven characters', '7种角色', '7種角色', '캐릭터 7종',
+    'siete personajes', 'sept personnages', 'sieben Figuren', 'sete personagens', 'sette personaggi',
+    'ตัวละคร 7 แบบ', 'bảy nhân vật']) {
+    assert.ok(!app.includes(word), 'still seven: ' + word);
   }
   // the 2D fallback art and the victory dance follow the samurai
-  assert.ok(app.includes("function spriteFighter(id){ return id==='shogun' ? 'samurai' : id; }"));
+  assert.ok(app.includes("function spriteFighter(id){ return (id==='shogun'||id==='ronin') ? 'samurai' : id; }"));
   assert.ok(app.includes("shogun: { pose: 1, faces: 'right' }"));
   // the shogun speaks with the warlord takes, and his own line matches them
-  assert.ok(app.includes("const VOICE_ID={shogun:'warlord'};"));
+  assert.ok(app.includes("const VOICE_ID={shogun:'warlord',ronin:'samurai'};"));
   assert.ok(app.includes("shogun: ['我が勝利だ！', 'この一太刀、見たか！']"));
   // the 3D body is dressed by its own kit
   const shogun = fs.readFileSync(path.join(root, 'js/shogun.js'), 'utf8');
@@ -130,7 +130,7 @@ test('the 3D stage resets to the stand-off camera between rounds', () => {
 
 test('3D stage files and character models are present', () => {
   for (const f of ['js/stage3d.js', 'js/character.js', 'js/clothing-material.js', 'js/fighter-config.js',
-    'js/rig.js', 'js/scene.js', 'js/props.js', 'vendor/three.module.js',
+    'js/rig.js', 'js/scene.js', 'js/props.js', 'js/shogun.js', 'js/ronin.js', 'vendor/three.module.js',
     'vendor/addons/loaders/GLTFLoader.js', 'vendor/addons/loaders/DRACOLoader.js',
     'vendor/addons/utils/SkeletonUtils.js', 'vendor/draco/draco_decoder.wasm']) {
     assert.ok(fs.existsSync(path.join(root, f)), f);
@@ -144,11 +144,12 @@ test('3D stage files and character models are present', () => {
   }
 });
 
-test('four characters have their own body, the other three fall back explicitly', () => {
+test('five characters have their own body, the other three fall back explicitly', () => {
   const modelled = Object.entries(FIGHTERS).filter(([, c]) => c.url).map(([id]) => id).sort();
-  assert.deepEqual(modelled, ['kunoichi', 'ninja', 'samurai', 'shogun']);
+  assert.deepEqual(modelled, ['kunoichi', 'ninja', 'ronin', 'samurai', 'shogun']);
   assert.equal(normalizeFighter('ninja'), 'ninja');
   assert.equal(normalizeFighter('shogun'), 'shogun');
+  assert.equal(normalizeFighter('ronin'), 'ronin');
   // the shogun is the samurai body dressed differently, so it ships no second GLB
   assert.equal(FIGHTERS.shogun.url, FIGHTERS.samurai.url);
   assert.equal(FIGHTERS.shogun.variant, 'shogun');
@@ -156,6 +157,34 @@ test('four characters have their own body, the other three fall back explicitly'
   assert.ok(FIGHTERS.shogun.tachi.bladeLen > 0.62, 'the shogun carries a longer tachi');
   assert.equal(normalizeFighter('warlord'), 'samurai');
   assert.equal(normalizeFighter('nonsense'), 'samurai');
+});
+
+test('浪人 is the plain samurai: kabuto off, hair and hachimaki on', () => {
+  const cfg = FIGHTERS.ronin;
+  assert.equal(cfg.url, FIGHTERS.samurai.url, 'same GLB, no second download');
+  assert.equal(cfg.sharesModel, 'samurai');
+  assert.equal(cfg.variant, 'ronin');
+  assert.equal(cfg.clothing, 'samurai', 'the seven colours still recolour the armour');
+  assert.ok(cfg.stance && cfg.stanceClip, 'it stands and draws like the others');
+  // the head work really is in the stage code
+  const ronin = fs.readFileSync(path.join(root, 'js/ronin.js'), 'utf8');
+  for (const piece of ['stripKabuto', 'addRoninHair', 'hairShell', 'bandStrip', 'ronin-hachimaki', 'mountOnBone']) {
+    assert.ok(ronin.includes(piece), piece);
+  }
+  const character = fs.readFileSync(path.join(root, 'js/character.js'), 'utf8');
+  assert.ok(character.includes("cfg.variant === 'ronin'"), 'the stage dresses the ronin');
+  // a name for every locale, and the roster carries it
+  const names = app.match(/const roninNames=\{([^}]*)\}/);
+  assert.ok(names, 'roninNames table');
+  assert.equal((names[1].match(/:/g) || []).length, 12);
+  assert.ok(app.includes("ronin: ['勝負あり。', '我が剣、見切った。']"), 'the ronin speaks with the samurai takes');
+  assert.ok(app.includes("ronin: { pose: 1, faces: 'right' }"), '2D fallback stance');
+  assert.ok(app.includes("ronin:[0,750,1420,1630,2710,4000]"), '2D dance timing');
+  // the six names in the wardrobe table keep their slots; 将軍 and 浪人 are
+  // patched by their own tables, and the seven colour names keep theirs
+  assert.ok(app.includes("const tableFighterIds=['samurai','ninja','kunoichi','warlord','lord','jester'];"));
+  assert.ok(app.includes("tableFighterIds.forEach((id,i)=>I18N[lang]['fighter_'+id]=row[9+i]);"));
+  assert.ok(app.includes("colorIds.forEach((id,i)=>I18N[lang]['color_'+id]=row[15+i]);"));
 });
 
 test('the seven outfit colours are the app colours', () => {
