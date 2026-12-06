@@ -291,7 +291,7 @@ def names_channel(channels, mid, group):
 # convert
 # ---------------------------------------------------------------------------
 
-def convert(path, name=None, bones_filter=None):
+def convert(path, name=None, bones_filter=None, max_seconds=None):
     models, by_name, parent, channels = read_scene(path)
 
     # hierarchical order (root first)
@@ -319,6 +319,10 @@ def convert(path, name=None, bones_filter=None):
     t0, t1 = float(longest[0][0]), float(longest[0][-1])
     step = 1.0 / 30.0
     n = int(round((t1 - t0) / step)) + 1
+    if max_seconds:
+        # keep the phone bundle light: a long take is only watched for its opening
+        n = max(12, min(n, int(round(max_seconds / step)) + 1))
+        t1 = t0 + (n - 1) * step
     times = t0 + np.arange(n) * step
 
     def sample(mid, group):

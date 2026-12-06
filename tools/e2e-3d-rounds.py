@@ -193,7 +193,11 @@ with sync_playwright() as p:
                 if abs(lx + rx) > 0.05:
                     ok = False
                     why.append(f'asymmetric x {lx} / {rx}')
-                if abs(ly - ry) > 0.035:
+                # 左（P1）は踏み込み構えで腰が 0.13〜0.16m 低く、右（P2/CPU）は
+                # 素の立ち姿（2026-12-06 のユーザー指示）なので、画面の高さは
+                # 左右でそろわない。ここで見るのは「両者が画面内でカメラが
+                # 見合いの基準位置に戻っている」ことなので、構えの差だけ許す。
+                if abs(ly - ry) > 0.075:
                     ok = False
                     why.append(f'screen heights differ {ly} / {ry}')
                 if max(abs(lx), abs(rx)) > 0.95:

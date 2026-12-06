@@ -48,6 +48,11 @@ const CFG = {
   trailLife: 1.1,
 };
 
+// 被弾の仰け反り (Great Sword Impact, 0.67s) を、倒れと、かわす側の反射にどう重ねるか。
+// 倒れ(Great Sword Death 系)の0秒目はまだ立ち姿なので、切り口の瞬間に仰け反りだけを
+// 0.46秒かけて薄く重ね、脚が崩れ始めるまでに抜く（足が床にめりこまないように）。
+const RECOIL = { out: 0.46, weight: 0.85, flinch: 0.55 };
+
 // keyframe helper ------------------------------------------------------------
 function kf(t, keys) {
   if (t <= keys[0][0]) return keys[0][1];
@@ -336,6 +341,7 @@ class Actor {
     this.stanceClip = fcfg.stanceClip || 'idle';
     this.slashClip = fcfg.slashClip || 'slashGreat';
     this.deathClip = fcfg.deathClip || 'deathBack';
+    this.impactClip = fcfg.impactClip || 'impact';
     this.sheathStart = null;
   }
 
@@ -981,7 +987,13 @@ export class Stage3D {
     if (a.mode === 'target' && hitAge > 0) {
       const clip = clips[a.deathClip] || clips.deathBack;
       if (!clip) return null;
-      return { clip, t: hitAge, weight: smoothstep(0, 0.13, hitAge), full: true, hipScale: this.hipScale(a, clip) };
+      // 被弾: the cut lands, the body snaps back off the blade (Great Sword
+      // Impact) before the legs give way, then the fall carries it to the floor.
+      const recoil = clips[a.impactClip];
+      const accent = recoil && hitAge < RECOIL.out
+        ? { clip: recoil, t: hitAge, weight: RECOIL.weight * smoothstep(0, 0.06, hitAge) * (1 - smoothstep(RECOIL.out - 0.16, RECOIL.out, hitAge)) }
+        : null;
+      return { clip, t: hitAge, weight: smoothstep(0, 0.13, hitAge), full: true, accent, hipScale: this.hipScale(a, clip) };
     }
     if (isWinner && a.sheathStart != null && u >= a.sheathStart) {
       const sheath = clips.sheath;
@@ -993,7 +1005,7 @@ export class Stage3D {
         const t = Math.min((ts - sheath.duration - 0.04), vclip.duration - 0.02);
         return { clip: vclip, t, weight: 1, full: true, kind: 'victory', hipScale: this.hipScale(a, vclip) };
       }
-      return { clip: sheath, t: ts, weight: smoothstep(0, 0.12, ts), full: true, kind: 'sheath', hipScale: this.hipScale(a, sheath) };
+      return { clip: sheath, t: ts, weight: smoothstep(0, 0.22, ts), full: true, kind: 'sheath', hipScale: this.hipScale(a, sheath) };
     }
     if (isWinner) {
       const clip = clips[a.slashClip] || clips.slashGreat;
@@ -1003,6 +1015,16 @@ export class Stage3D {
       return { clip, t: Math.max(0, u - 0.02), weight: w, groups: { torso: 1, head: 0.9, arms: 0, legs: 0 } };
     }
     if (a.mode === 'fouler') return null;
+    // かわす側: 刃が近づいた瞬間、上体だけが反射で仰け反る（脚と構えは手続きのまま）
+    if (a.mode === 'flinch') {
+      const recoil = clips[a.impactClip];
+      if (recoil) {
+        const w = RECOIL.flinch * smoothstep(0.0, 0.07, u) * (1 - smoothstep(0.50, 0.95, u));
+        if (w > 0.002) {
+          return { clip: recoil, t: Math.max(0, u - 0.02), weight: w, groups: { torso: 1, head: 1, arms: 0.45, legs: 0 } };
+        }
+      }
+    }
     // 見合い: the stance loop breathes through the torso; feet and hands stay procedural
     const clip = clips[a.stanceClip] || clips.idle;
     if (!clip) return null;
@@ -1019,7 +1041,11 @@ export class Stage3D {
   /** The tachi in a full-clip beat: drops from a cut hand, or sheathes in the grip. */
   clipBlade(a, plan, hitAge) {
     if (plan && plan.kind === 'victory') {
-      a.katana.visible = false;
+      // 納刀のあと: 刀は抜かずに鞘に収まったまま（鞘だけになって柄が消えない）
+      const s = sayaWorld(a);
+      a.katana.visible = true;
+      a.katana.position.copy(s.pos);
+      a.katana.quaternion.copy(s.quat);
       return;
     }
     if (a.mode === 'target') {
@@ -1035,7 +1061,9 @@ export class Stage3D {
       a.katana.quaternion.copy(a.dropFrom.q).slerp(q1, smoothstep(0, 1, fall));
       return;
     }
-    // 納刀: the blade rides in the right hand and is gone once it reaches the saya
+    // 納刀: 刀身は右手に乗せ、鞘口へ来たら鞘の軸へ渡して滑り込ませる。
+    // 右手は sheatheHome() が柄へ寄せるので、手・柄・鞘が同じ場所で揃い、
+    // 刀身が鞘を貫通しない（最後まで visible のまま鞘に残る）。
     const hand = a.rig.bones.RightHand;
     if (!hand) return;
     hand.updateMatrixWorld(true);
@@ -1043,9 +1071,51 @@ export class Stage3D {
     const handQ = hand.getWorldQuaternion(new THREE.Quaternion());
     // a fixed grip: the fist sits one grip-length up the tsuka, blade along the
     // hand's own axis — no state carried from the cut, so a seeked frame is true
-    a.katana.visible = plan.t < plan.clip.duration - 0.10;
+    a.katana.visible = true;
     a.katana.position.copy(handP).add(new THREE.Vector3(0, -GRIP, 0.02).applyQuaternion(handQ));
     a.katana.quaternion.copy(handQ);
+    if (plan.home) {
+      const w = smoothstep(0, 0.6, plan.home.h);
+      const inSaya = plan.home.s.pos.clone().addScaledVector(plan.home.s.dir, -plan.home.slide);
+      a.katana.position.lerp(inSaya, w);
+      a.katana.quaternion.slerp(plan.home.s.quat, w);
+    }
+  }
+
+  /**
+   * 納刀の終わり: クリップが右手を腰へ下ろしてきたら、柄を握ったまま鞘口へ
+   * 寄せ（2ボーンIKを重み付きで重ねる）、刀身を鞘の軸へ渡す。重みはクリップの
+   * 時間だけで決まるので、途中のフレームへ飛んでも同じ絵になる。
+   */
+  sheatheHome(a, plan) {
+    const dur = plan.clip.duration;
+    const h = smoothstep(dur - 0.70, dur - 0.22, plan.t);
+    if (h <= 0.001) return null;
+    const s = sayaWorld(a);
+    const slide = (1 - h) * 0.30;                     // 0 = 鞘に完全に収まった
+    const B = a.rig.bones;
+    const arm = B.RightArm;
+    const fore = B.RightForeArm;
+    const hand = B.RightHand;
+    if (arm && fore && hand) {
+      const q0 = [arm.quaternion.clone(), fore.quaternion.clone(), hand.quaternion.clone()];
+      const sh = arm.getWorldPosition(new THREE.Vector3());
+      const grip = s.pos.clone().addScaledVector(s.dir, GRIP - slide);
+      const d = grip.clone().sub(sh);
+      const maxD = 0.545;
+      if (d.length() > maxD) grip.copy(sh).addScaledVector(d.normalize(), maxD);
+      const by = a.bodyYaw || 0;
+      const back = V(Math.sin(by), 0, Math.cos(by)).negate();
+      const rightSide = V(Math.cos(by), 0, -Math.sin(by)).negate();
+      const pole = sh.clone().addScaledVector(back, 0.42).addScaledVector(rightSide, 0.34).add(V(0, -0.28, 0));
+      twoBoneIK(arm, fore, hand, grip, pole);
+      // クリップの腕 → IKの腕 を h で混ぜる（急に掴み替えない）
+      [arm, fore, hand].forEach((bone, i) => {
+        bone.quaternion.copy(q0[i]).slerp(bone.quaternion, h);
+      });
+      a.rig.root.updateMatrixWorld(true);
+    }
+    return { s, slide, h };
   }
 
   poseActor(a, T, nowS) {
@@ -1135,12 +1205,22 @@ export class Stage3D {
         groups: { torso: 1, head: 1, arms: 1, legs: 1 },
         weight: plan.weight, hips: true, mode: 'swingOnly',
       });
+      // 被弾の仰け反りは、倒れ始めの姿勢へ重ねて乗せる（骨は今の姿勢から混ざる）
+      if (plan.accent && plan.accent.weight > 0.002) {
+        applyClip(a.rig, plan.accent.clip, plan.accent.t, {
+          groups: { torso: 1, head: 1, arms: 0, legs: 0.35 },
+          weight: plan.accent.weight, mode: 'swingOnly',
+        });
+      }
       const off = hips || new THREE.Vector3();
       off.applyAxisAngle(UP, a.yaw);
       const drop = (off.y || 0) * plan.hipScale;
       a.root.position.set(a.base.x + off.x * plan.hipScale, drop, a.base.z + off.z * plan.hipScale);
       a.root.rotation.set(0, by, 0);
       a.root.updateMatrixWorld(true);
+      // 納刀の終わりだけ、右手を鞘口へ寄せる（クリップの腕に重ねて）。
+      // 鞘の位置は腰の骨に付いているので、このフレームの姿勢を組んでから測る。
+      plan.home = plan.kind === 'sheath' ? this.sheatheHome(a, plan) : null;
       this.clipBlade(a, plan, hitAge);
       a.shadow.position.set(a.root.position.x, 0.014, a.root.position.z);
       a.shadow.scale.setScalar(1.25);

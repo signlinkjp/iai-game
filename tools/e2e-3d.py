@@ -93,7 +93,8 @@ with sync_playwright() as p:
     pg.click('#wardrobeBtn')
     time.sleep(0.9)
     seen = {}
-    for fighter in ['samurai', 'kunoichi', 'ninja', 'warlord']:
+    # 選択できるのは 3D の体を持つ4体（武将侍は hidden なので select に無い）
+    for fighter in ['samurai', 'kunoichi', 'ninja', 'ronin']:
         for color in ['blue', 'purple', 'gold']:
             pg.select_option('#wardrobeCharacter', fighter)
             pg.select_option('#wardrobeColor', color)

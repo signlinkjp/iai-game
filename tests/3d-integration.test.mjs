@@ -14,8 +14,9 @@ test('the Mixamo sword clips are on disk and shaped for the stage', () => {
   const file = path.join(root, 'assets/mixamo/clips.json');
   assert.ok(fs.existsSync(file), 'clips.json');
   const clips = JSON.parse(fs.readFileSync(file, 'utf8'));
-  for (const name of ['idle', 'crouch', 'slashOut', 'slashGreat', 'slashShield', 'slashGreat2',
-    'deathSword', 'deathBack', 'deathKneel', 'sheath', 'victory']) {
+  for (const name of ['idle', 'slashOut', 'slashShield', 'slashGreat2', 'deathSword', 'deathBack',
+    'sheath', 'victory', 'idleGreat2', 'crouchGreat2', 'crouchShield', 'slashGreat3',
+    'impact', 'deathShield2']) {
     assert.ok(clips[name], name);
   }
   for (const [name, clip] of Object.entries(clips)) {
@@ -38,9 +39,16 @@ test('the Mixamo sword clips are on disk and shaped for the stage', () => {
   }
   // the stage really plays them in the four beats the brief asks for
   const stage = fs.readFileSync(path.join(root, 'js/stage3d.js'), 'utf8');
-  for (const hook of ["a.stanceClip", "a.slashClip", "a.deathClip", "clips.sheath", "clips.victory"]) {
+  for (const hook of ["a.stanceClip", "a.slashClip", "a.deathClip", "a.impactClip",
+    "clips.sheath", "clips.victory"]) {
     assert.ok(stage.includes(hook), hook);
   }
+  // 被弾（impact）→ 倒れる（death）、納刀（Sheathing Sword）→ 鞘に残す
+  assert.ok(stage.includes('const RECOIL = { out:'), 'the recoil beat is a named constant');
+  assert.ok(stage.includes('plan.accent'), 'the impact is layered on the fall');
+  assert.ok(stage.includes('sheatheHome('), 'the sheathing hands the blade to the scabbard');
+  assert.ok(stage.includes("plan.kind === 'victory'") && stage.includes('a.katana.visible = true'),
+    'after sheathing the tachi stays in the scabbard');
   assert.ok(stage.includes("from './mixamo.js'"));
 });
 

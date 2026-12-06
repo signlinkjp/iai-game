@@ -114,7 +114,7 @@ with sync_playwright() as p:
     clips = pg.evaluate("() => { const s = window.IAI_STAGE; return s && s.clips ? Object.keys(s.clips) : null; }")
     check('Mixamo clips are loaded by the stage', bool(clips), str(clips))
     if clips:
-        for c in ['idle', 'crouch', 'slashGreat', 'deathBack', 'deathSword', 'sheath']:
+        for c in ['idle', 'slashGreat3', 'deathBack', 'deathSword', 'sheath', 'impact']:
             check(f'clip {c}', c in clips)
 
     pg.evaluate("() => { const b = document.getElementById('opSkip'); if (b) b.click(); }")

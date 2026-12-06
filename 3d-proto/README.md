@@ -113,9 +113,37 @@
   背中に刀がある忍者は、抜刀の開始位置を肩口に置いています（腰の鞘は非表示）。
 - **Mixamo の剣術モーション**: `tools/fbx2clip.py` が Mixamo の FBX を軽量 JSON クリップ
   (`assets/mixamo/clips.json`) に変換し、`js/mixamo.js` が骨の向き（スイング）を合わせて
-  Grab3D の A ポーズ骨格に載せ替えます（ツイストは休ませて破綻を防ぐ）。使うところ:
-  見合い（`idle` / `crouch`）・一閃の胴のひねり（`slashGreat` ほか）・敗北ダウン（`deathSword` ほか）・
-  決着後の納刀（`sheath`）と勝ち名乗り（`victory`）。変換は `python3 tools/build-clips.py`。
+  Grab3D の A ポーズ骨格に載せ替えます（ツイストは休ませて破綻を防ぐ）。変換は
+  `python3 tools/build-clips.py`（FBX は `attachments/<日付>/` から名前で探します）。
+- **どの体がどのクリップを使うか**（`js/fighter-config.js` の `stanceClip` / `slashClip` /
+  `deathClip` / `impactClip`）:
+
+  | 体 | 見合い | 一閃 | 倒れる |
+  | --- | --- | --- | --- |
+  | 侍・浪人 | `idleGreat2`（Great Sword Idle 2） | `slashGreat3`（Great Sword Slash 3） | `deathSword` |
+  | 忍者 | `crouchGreat2`（Great Sword Crouching 2） | `slashOut` | `deathShield2` |
+  | くノ一 | `crouchShield`（Sword And Shield Crouch Idle） | `slashShield` | `deathShield2` |
+  | 将軍（hidden） | `idleGreat2` | `slashGreat2` | `deathBack` |
+
+  見合いのクリップは胴と頭に 0.38 の重さでだけ乗り、脚・足・手元（柄と鞘を握る手）は
+  `js/stage3d.js` の手続きが作ります。忍者・くノ一はしゃがみ構えのクリップなので、
+  上体が低い構えのまま呼吸します。
+- **被弾（`impactClip` = Great Sword Impact）**: 刃が当たった瞬間、上体だけが仰け反ります。
+  倒れのクリップ（`deathShield2` ほか）の 0 秒目はまだ立ち姿なので、切り口の 0.46 秒だけ
+  仰け反りを重ねて薄く抜き、脚が崩れる前に消します（`RECOIL`）。重みはクリップの時間だけで
+  決まるので、途中のフレームへ飛んでも同じ絵になります。この重ねは胴と頭だけで、
+  腕・脚はもとの手続きに任せます（顔の前で手を構えると「斬られた」に見えないため）。
+- **納刀（`sheath` = Sheathing Sword）**: クリップの右手が腰へ下りてきたら、
+  `sheatheHome()` が右手を柄（`saya` の口）へ 2 ボーン IK で寄せ、刀身を鞘の軸へ渡して
+  滑り込ませます。最後は刀を隠さず**鞘に収めたまま**残すので、柄の消えた鞘になりません。
+  刀・柄・鞘が同じ場所で揃うため、刀身が鞘を貫通しません。勝ち名乗り（`victory`）でも
+  刀は鞘に収まったままです。
+- **クリップの長さ**: 勝ち名乗りは 2.6 秒でポーズが止まり最初の数秒しか映らないため、
+  変換時に 3.0 秒へ切っています（`victory` 188KB → 68KB）。使わないテイク
+  （`slashCombo` / `slashGreat` / `crouch` / `deathKneel`）は `EXTRA` に移し、
+  `python3 tools/build-clips.py --all` と `clip-lab.html` でだけ比べられます。
+  2026-12-06 の追加9本のうち `Two Handed Sword Death 2` は転送が途中で切れており
+  （Connections が無い）、変換できませんでした。
 - **演出**: 見合いの呼吸 →「斬」で抜刀 → 一閃 → 斬撃の軌跡・火花・カメラシェイク → 残心。
   反応速度は本体の計測値をそのまま受け取り、勝者の抜刀開始と斬撃の時刻に使います。
 - **見合いのカメラ**: 毎ラウンド、必ず左右対称の基準カメラ（`setCamForCount`）から始まります。
