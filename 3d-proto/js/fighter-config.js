@@ -41,7 +41,8 @@ export const FIGHTERS = {
       drop: 0.13, pitch: 5, yaw: 0, chestTurn: 16, headUp: -2, facePitch: 7, sayaGrip: 0.26, hiltGrip: 0.05,
       handFwd: 0.02, wristTwist: 1.25, fingerCurl: 1, leftHand: 'saya',
     },
-    stanceClip: 'idle', slashClip: 'slashGreat', deathClip: 'deathSword',
+    // 2026-12-06 の追加分: 立ち構えは Great Sword Idle 2、斬撃は切れのいい Great Sword Slash 3。
+    stanceClip: 'idleGreat2', slashClip: 'slashGreat3', deathClip: 'deathSword', impactClip: 'impact',
   },
   kunoichi: {
     url: 'assets/kunoichi.glb',
@@ -60,7 +61,8 @@ export const FIGHTERS = {
       drop: 0.16, pitch: 5, yaw: 0, chestTurn: 16, headUp: -2, facePitch: 7, sayaGrip: 0.26, hiltGrip: 0.05,
       handFwd: 0.02, wristTwist: 2.0, fingerCurl: 1, leftHand: 'saya',
     },
-    stanceClip: 'idle', slashClip: 'slashShield', deathClip: 'deathKneel',
+    // くノ一は低いしゃがみ構え (Sword And Shield Crouch Idle)、倒れは Sword And Shield Death 2。
+    stanceClip: 'crouchShield', slashClip: 'slashShield', deathClip: 'deathShield2', impactClip: 'impact',
   },
   // Grab3D "Ninja" (CC0 1.0, the same authoring pipeline as the samurai and kunoichi).
   // His wakizashi lives in a scabbard on his back, so the stage keeps its own hip
@@ -82,7 +84,8 @@ export const FIGHTERS = {
       drop: 0.16, pitch: 5, yaw: 0, chestTurn: 16, headUp: -2, facePitch: 7, sayaGrip: 0.26, hiltGrip: 0.05,
       handFwd: 0.02, wristTwist: 2.0, fingerCurl: 1, leftHand: 'saya',
     },
-    stanceClip: 'idle', slashClip: 'slashOut', deathClip: 'deathSword',
+    // 忍者も低いしゃがみ構え (Great Sword Crouching 2)。
+    stanceClip: 'crouchGreat2', slashClip: 'slashOut', deathClip: 'deathShield2', impactClip: 'impact',
   },
   // 将軍 (SHOGUN): the samurai body re-lacquered black with gold fittings (see
   // shogun.js), a taller kuwagata crest and a longer tachi. The fourth body you
@@ -106,7 +109,7 @@ export const FIGHTERS = {
       drop: 0.13, pitch: 5, yaw: 0, chestTurn: 16, headUp: -2, facePitch: 7, sayaGrip: 0.26, hiltGrip: 0.05,
       handFwd: 0.02, wristTwist: 1.25, fingerCurl: 1, leftHand: 'saya',
     },
-    stanceClip: 'idle', slashClip: 'slashGreat2', deathClip: 'deathBack',
+    stanceClip: 'idleGreat2', slashClip: 'slashGreat2', deathClip: 'deathBack', impactClip: 'impact',
     hidden: true,
   },
   // Not yet modelled — these three fall back to the samurai model.
@@ -132,13 +135,14 @@ export const FIGHTERS = {
       drop: 0.13, pitch: 5, yaw: 0, chestTurn: 16, headUp: -2, facePitch: 7, sayaGrip: 0.26, hiltGrip: 0.05,
       handFwd: 0.02, wristTwist: 1.25, fingerCurl: 1, leftHand: 'saya',
     },
-    stanceClip: 'idle', slashClip: 'slashGreat2', deathClip: 'deathSword',
+    // 浪人も一閃は Great Sword Slash 3（Combo は振りかぶりが長く、切り口に間に合わない）。
+    stanceClip: 'idleGreat2', slashClip: 'slashGreat3', deathClip: 'deathSword', impactClip: 'impact',
   },
   // 武将侍・殿様・おとぼけ殿: no 3D body yet (they fall back to the samurai). They
   // keep their data for later, but the picker/CPU roster pass them over.
-  warlord: { url: null, clothing: 'samurai', fallback: 'samurai', scale: 1.0, saya: { a: [0.165, 1.030, 0.235], b: [-0.631, 0.745, 0.235] }, envInt: 1.0, stance: { feet: { inner: { a: 0.30, b: 0.00, yaw: 46 }, outer: { a: -0.46, b: 0.08, yaw: -86 } }, knees: { inner: [0.15, 1.0], outer: [-0.40, 0.92] }, rootShift: { a: 0.12, b: 0 }, drop: 0.13, pitch: 5, yaw: 0, chestTurn: 16, headUp: -2, facePitch: 7, sayaGrip: 0.26, hiltGrip: 0.05, handFwd: 0.02, wristTwist: 1.25, fingerCurl: 1, leftHand: 'saya' }, stanceClip: 'idle', slashClip: 'slashGreat', deathClip: 'deathSword', hidden: true },
-  lord: { url: null, clothing: 'samurai', fallback: 'samurai', scale: 1.0, saya: { a: [0.165, 1.030, 0.235], b: [-0.631, 0.745, 0.235] }, envInt: 1.0, stance: { feet: { inner: { a: 0.30, b: 0.00, yaw: 46 }, outer: { a: -0.46, b: 0.08, yaw: -86 } }, knees: { inner: [0.15, 1.0], outer: [-0.40, 0.92] }, rootShift: { a: 0.12, b: 0 }, drop: 0.13, pitch: 5, yaw: 0, chestTurn: 16, headUp: -2, facePitch: 7, sayaGrip: 0.26, hiltGrip: 0.05, handFwd: 0.02, wristTwist: 1.25, fingerCurl: 1, leftHand: 'saya' }, stanceClip: 'idle', slashClip: 'slashGreat', deathClip: 'deathSword', hidden: true },
-  jester: { url: null, clothing: 'samurai', fallback: 'samurai', scale: 1.0, saya: { a: [0.165, 1.030, 0.235], b: [-0.631, 0.745, 0.235] }, envInt: 1.0, stance: { feet: { inner: { a: 0.30, b: 0.00, yaw: 46 }, outer: { a: -0.46, b: 0.08, yaw: -86 } }, knees: { inner: [0.15, 1.0], outer: [-0.40, 0.92] }, rootShift: { a: 0.12, b: 0 }, drop: 0.13, pitch: 5, yaw: 0, chestTurn: 16, headUp: -2, facePitch: 7, sayaGrip: 0.26, hiltGrip: 0.05, handFwd: 0.02, wristTwist: 1.25, fingerCurl: 1, leftHand: 'saya' }, stanceClip: 'idle', slashClip: 'slashGreat', deathClip: 'deathSword', hidden: true },
+  warlord: { url: null, clothing: 'samurai', fallback: 'samurai', scale: 1.0, saya: { a: [0.165, 1.030, 0.235], b: [-0.631, 0.745, 0.235] }, envInt: 1.0, stance: { feet: { inner: { a: 0.30, b: 0.00, yaw: 46 }, outer: { a: -0.46, b: 0.08, yaw: -86 } }, knees: { inner: [0.15, 1.0], outer: [-0.40, 0.92] }, rootShift: { a: 0.12, b: 0 }, drop: 0.13, pitch: 5, yaw: 0, chestTurn: 16, headUp: -2, facePitch: 7, sayaGrip: 0.26, hiltGrip: 0.05, handFwd: 0.02, wristTwist: 1.25, fingerCurl: 1, leftHand: 'saya' }, stanceClip: 'idle', slashClip: 'slashGreat2', deathClip: 'deathSword', hidden: true },
+  lord: { url: null, clothing: 'samurai', fallback: 'samurai', scale: 1.0, saya: { a: [0.165, 1.030, 0.235], b: [-0.631, 0.745, 0.235] }, envInt: 1.0, stance: { feet: { inner: { a: 0.30, b: 0.00, yaw: 46 }, outer: { a: -0.46, b: 0.08, yaw: -86 } }, knees: { inner: [0.15, 1.0], outer: [-0.40, 0.92] }, rootShift: { a: 0.12, b: 0 }, drop: 0.13, pitch: 5, yaw: 0, chestTurn: 16, headUp: -2, facePitch: 7, sayaGrip: 0.26, hiltGrip: 0.05, handFwd: 0.02, wristTwist: 1.25, fingerCurl: 1, leftHand: 'saya' }, stanceClip: 'idle', slashClip: 'slashGreat2', deathClip: 'deathSword', hidden: true },
+  jester: { url: null, clothing: 'samurai', fallback: 'samurai', scale: 1.0, saya: { a: [0.165, 1.030, 0.235], b: [-0.631, 0.745, 0.235] }, envInt: 1.0, stance: { feet: { inner: { a: 0.30, b: 0.00, yaw: 46 }, outer: { a: -0.46, b: 0.08, yaw: -86 } }, knees: { inner: [0.15, 1.0], outer: [-0.40, 0.92] }, rootShift: { a: 0.12, b: 0 }, drop: 0.13, pitch: 5, yaw: 0, chestTurn: 16, headUp: -2, facePitch: 7, sayaGrip: 0.26, hiltGrip: 0.05, handFwd: 0.02, wristTwist: 1.25, fingerCurl: 1, leftHand: 'saya' }, stanceClip: 'idle', slashClip: 'slashGreat2', deathClip: 'deathSword', hidden: true },
 };
 
 /** The four bodies you can pick (the models with a 3D body of their own). */
