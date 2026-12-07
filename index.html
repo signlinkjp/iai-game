@@ -755,6 +755,12 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
 
   /* ===== オンライン対戦（クイック1vs1 / 2〜4人） ===== */
   .onl-modes{display:grid;gap:8px;margin:0 0 10px;}
+  #onlJoinRow{display:flex;gap:8px;margin:0 0 10px;}
+  #onlJoinRow input{flex:1;min-width:0;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.25);border-radius:10px;color:var(--cream);font-weight:900;font-size:var(--t16);letter-spacing:.18em;text-align:center;padding:10px;text-transform:uppercase;}
+  #onlJoinRow input::placeholder{color:#9aa1ad;letter-spacing:.18em;}
+  #onlJoinRow .btn{flex:none;width:auto;min-width:96px;}
+  #onlRoomBox{display:flex;margin:0 0 8px;}
+  #onlRoomBox .code-val{letter-spacing:.18em;}
   .onl-mode{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border-radius:12px;padding:11px 12px;
     border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;font-family:inherit;cursor:pointer;}
   .onl-mode:active{transform:scale(.99);}
@@ -772,8 +778,8 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
   .onl-seat .os-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   .onl-seat .os-tag{flex:none;font-size:var(--t9);color:#ffd894;font-weight:900;}
   .onl-actions{display:flex;gap:8px;margin-top:6px;}
-  .onl-actions .btn{flex:1 1 0;}
-  .onl-actions .btn.ghost{flex:0 0 36%;}
+  .onl-actions .btn{flex:1 1 0;white-space:nowrap;font-size:var(--t13);padding-left:6px;padding-right:6px;}
+  .onl-actions .btn.ghost{flex:0 0 32%;}
   .onl-timer{font-size:var(--t10);color:#cfc6ba;margin-top:3px;font-variant-numeric:tabular-nums;}
   .online-btn .pro-badge{font-size:var(--t9);font-weight:900;padding:2px 6px;border-radius:999px;background:rgba(255,183,3,.9);color:#231607;flex:none;}
   .online-btn .pro-badge.locked{background:rgba(255,255,255,.22);color:#fff;}
@@ -916,9 +922,8 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
         </button>
       </div>
 
-      <button class="online-btn" id="onlineRealBtn" style="border-style:solid;border-color:rgba(255,204,77,.6);background:linear-gradient(135deg,rgba(255,154,60,.22),rgba(56,189,248,.16));margin-bottom:8px;"><span aria-hidden="true">🌐</span><span class="ob-text" data-i18n="bOnlineReal" data-i18n-break="（(">オンライン対戦（クイック1vs1 / 4人対戦）</span><span class="pro-badge" id="onlineRealPro">PRO</span></button>
+      <button class="online-btn" id="onlineRealBtn" style="border-style:solid;border-color:rgba(255,204,77,.6);background:linear-gradient(135deg,rgba(255,154,60,.22),rgba(56,189,248,.16));margin-bottom:8px;"><span aria-hidden="true">🏯</span><span class="ob-text" data-i18n="bOnlineReal" data-i18n-break="（(">ルーム対戦（ルームを作る・参加）</span><span class="pro-badge" id="onlineRealPro">PRO</span></button>
       <button class="online-btn" id="qrInviteBtn" style="border-style:solid;border-color:rgba(255,204,77,.45);background:linear-gradient(135deg,rgba(255,154,60,.16),rgba(56,189,248,.12));margin-bottom:8px;"><span aria-hidden="true">📱</span><span class="ob-text" data-i18n="bQrInvite" data-i18n-break="（(">QRコード招待対戦（相手はWebで参加）</span></button>
-      <button class="online-btn" id="onlineBtn"><span>🤖</span><span data-i18n="bOnline">オンライン練習ロビー（AI相手）</span></button>
 
       <button class="btn ghost" id="wardrobeBtn" data-i18n="wardrobeTitle">👑 PRO キャラクター・名前設定</button>
       <div class="link-row">
@@ -1056,61 +1061,6 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     <div class="footer" data-i18n="statsFooter">試合結果は自動で保存されます（localStorage）</div>
   </section>
 
-  <!-- ===================== ロビー ===================== -->
-  <section id="lobbyScreen" class="screen">
-    <div class="lobby-head">
-      <h2 data-i18n="lobbyTitle">オンライン練習（AI相手）</h2>
-      <button class="back-arrow" id="lobbyBackBtn"><span aria-hidden="true">←</span><span data-i18n="back">戻る</span></button>
-    </div>
-    <div class="card lobby-panel">
-      <div class="seg-mode" id="lobbyModes">
-        <button class="sm active" data-lmode="quick" data-i18n="lmQuick">クイックマッチ</button>
-        <button class="sm" data-lmode="create" data-i18n="lmCreate">部屋を作る</button>
-        <button class="sm" data-lmode="join" data-i18n="lmJoin">部屋に参加</button>
-      </div>
-
-      <div class="status-box">
-        <div class="spinner" id="lobbySpinner" style="display:none;"></div>
-        <div style="flex:1;min-width:0;">
-          <div class="status-text" id="lobbyStatus">モードを選んで対戦相手を探しましょう</div>
-          <div class="status-sub" id="lobbySub">現在はAI相手との模擬対戦です</div>
-        </div>
-      </div>
-
-      <div class="code-box" id="lobbyCodeBox">
-        <div><div class="code-label" data-i18n="roomCode">参加コード</div><div class="code-val" id="lobbyCode">----</div></div>
-        <button class="back-mini" id="codeCopyBtn" data-i18n="copy">コピー</button>
-      </div>
-
-      <div class="join-row" id="joinRow">
-        <input class="code-input" id="joinCode" inputmode="numeric" maxlength="4" placeholder="0000" />
-        <button class="btn gold" id="joinGoBtn" style="width:auto;padding:0 16px;" data-i18n="join">参加</button>
-      </div>
-
-      <div class="rival-card" id="rivalCard">
-        <div class="avatar">👹</div>
-        <div class="rival-meta">
-          <div class="rival-name" id="rivalName">紅侍</div>
-          <div class="rival-ping" id="rivalPing">32 ms · 模擬プレイヤー</div>
-        </div>
-        <span style="font-size:var(--t13);">🌐</span>
-      </div>
-
-      <div class="chat-block">
-        <div class="group-t" data-i18n="chatTitle">スタンプ・短文チャット</div>
-        <div class="chat-log" id="lobbyLog"></div>
-        <div class="stamps" id="lobbyStamps"></div>
-        <div class="chat-input-row">
-          <input class="chat-input" id="lobbyInput" maxlength="40" data-i18n-ph="chatPh" placeholder="ひとこと送る（40文字）" />
-          <button class="chat-send" id="lobbySend" data-i18n="send">送信</button>
-        </div>
-      </div>
-
-      <button class="btn gold" id="startOnlineBtn" disabled data-i18n="startOnline">対戦開始（2人戦）</button>
-    </div>
-    <div class="footer" data-i18n="lobbyNote">※ 現在はAI相手との模擬オンライン対戦です。実際の通信対戦は「QRコード招待対戦」をご利用ください</div>
-  </section>
-
   <!-- ===================== 勝利 ===================== -->
   <section id="victoryDance" aria-hidden="true" aria-labelledby="danceWinner">
     <div class="dance-camera" aria-hidden="true"></div>
@@ -1235,16 +1185,28 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     </div>
   </div>
 
-  <!-- ===================== 一斉早抜き 編成 ===================== -->
+  <!-- ===================== ルーム対戦 ===================== -->
   <div class="modal" id="onlineModal">
     <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="onlineHeading">
-      <div class="sheet-head"><button class="back-arrow" data-close="onlineModal"><span aria-hidden="true">←</span><span data-i18n="back">戻る</span></button><h2 id="onlineHeading" data-i18n="onlTitle">🌐 オンライン対戦</h2><button class="x" data-close="onlineModal">✕</button></div>
+      <div class="sheet-head"><button class="back-arrow" data-close="onlineModal"><span aria-hidden="true">←</span><span data-i18n="back">戻る</span></button><h2 id="onlineHeading" data-i18n="onlTitle">🏯 ルーム対戦</h2><button class="x" data-close="onlineModal">✕</button></div>
       <div class="sheet-body">
-        <p class="lineup-note" data-i18n="onlLead">いま遊んでいる人とネットで対戦します。合図に合わせて全員が同じ瞬間に抜刀し、3本先取で競います。</p>
-        <div class="onl-modes">
+        <p class="lineup-note" data-i18n="onlLead">部屋を作って参加コードを友だちに伝えるか、コードを入れて部屋に入ります。合図で同時に抜刀し、3本先取で競います。</p>
+        <div class="onl-modes" id="onlQuickModes" style="display:none">
           <button class="onl-mode" id="onlQuickBtn" data-onl-mode="q1"><span class="oi">⚔️</span><span class="ot"><b data-i18n="onlQuick">クイック対戦</b><span data-i18n="onlQuickSub">1対1・ランダムマッチ</span></span><span class="oa">▶</span></button>
           <button class="onl-mode" id="onlFourBtn" data-onl-mode="q4"><span class="oi">👥</span><span class="ot"><b data-i18n="onlFour">4人対戦</b><span data-i18n="onlFourSub">2〜4人・ランダムマッチ</span></span><span class="oa">▶</span></button>
         </div>
+        <div class="onl-modes" id="onlModes">
+          <button class="onl-mode" id="onlCreateBtn"><span class="oi">🏯</span><span class="ot"><b data-i18n="onlRoomCreate">ルームを作る</b><span data-i18n="onlRoomCreateSub">参加コードを発行して相手を待つ</span></span><span class="oa">▶</span></button>
+          <button class="onl-mode" id="onlJoinBtn"><span class="oi">🔑</span><span class="ot"><b data-i18n="onlRoomJoin">ルームに参加</b><span data-i18n="onlRoomJoinSub">参加コードを入力して入る</span></span><span class="oa">▶</span></button>
+        </div>
+        <div id="onlJoinRow" style="display:none">
+          <input id="onlCodeInput" type="text" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" data-i18n-ph="onlCodePlaceholder" placeholder="ABC123" aria-label="参加コード">
+          <button class="btn gold" id="onlCodeGoBtn" data-i18n="onlJoinGo">参加する</button>
+        </div>
+        <div id="onlRoomBox" style="display:none">
+          <div><div class="code-label" data-i18n="onlCodeLabel">参加コード</div><div class="code-val" id="onlRoomCode">------</div></div>
+        </div>
+        <div class="note" id="onlRoomHint" style="display:none" data-i18n="onlCodeHint">この参加コードを相手に伝えてください。</div>
         <div class="status-box" id="onlStatusBox" style="display:none">
           <div class="spinner" id="onlSpinner"></div>
           <div style="flex:1;min-width:0;">
@@ -1258,7 +1220,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
           <button class="btn ghost" id="onlCancelBtn" data-i18n="onlCancel">キャンセル</button>
           <button class="btn gold" id="onlAiBtn" data-i18n="onlAi">AI練習に切り替える</button>
         </div>
-        <div class="note" id="onlNote" style="margin-top:10px" data-i18n="onlProOnly">オンライン対戦はPRO機能です。</div>
+        <div class="note" id="onlNote" style="margin-top:10px" data-i18n="onlProOnly">ルーム対戦はPRO機能です。PROを購入すると、ルームを作る・参加できます。</div>
       </div>
     </div>
   </div>
@@ -2169,6 +2131,141 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     ONLINE_KEYS.forEach((k, i) => { if (row[i] != null) d[k] = row[i]; });
   }
 
+  // ===== ルーム対戦の文言（全12言語） =====
+  // 初期リリースはルーム対戦だけを出し、クイックマッチはコードに温存して隠す
+  // （notes/online-match-policy.md）。表示中の文言はここで上書きする。
+  const ROOM_KEYS = ['bOnlineReal', 'onlTitle', 'onlLead', 'onlProOnly',
+    'onlRoomCreate', 'onlRoomCreateSub', 'onlRoomJoin', 'onlRoomJoinSub', 'onlJoinGo',
+    'onlCodeLabel', 'onlCodeHint', 'onlCodePlaceholder', 'onlCodeBad', 'onlRoomHost',
+    'proFree3', 'proPro3', 'h6step', 'onlLive'];
+  const roomText = {
+    ja: ['ルーム対戦（ルームを作る・参加）', '🏯 ルーム対戦',
+      '部屋を作って参加コードを友だちに伝えるか、コードを入れて部屋に入ります。1.5〜15秒の見合いのあと合図で同時に抜刀し、3本先取で競います。',
+      'ルーム対戦はPRO機能です。PROを購入すると、ルームを作る・参加できます。',
+      'ルームを作る', '参加コードを発行して相手を待つ',
+      'ルームに参加', '参加コードを入力して入る', '参加する',
+      '参加コード', 'この参加コードを相手に伝えてください。', '参加コードを入力', '参加コードを入れてください',
+      '友だちの参加を待っています…',
+      'QRコード招待対戦（相手はWeb参加）', 'ルーム対戦（ルームを作る・参加）',
+      '無料：CPU戦（初級）・1台2人戦・QRコード招待対戦／<b>Pro</b>：CPU中級・達人、4人一斉早抜き、ルーム対戦。',
+      'ルーム対戦中（{n}人）'],
+    en: ['Room match (create or join)', '🏯 Room match',
+      'Open a room and share its code with a friend, or type a code to join one. After a 1.5–15 s stand-off everyone draws at the same instant. First to 3.',
+      'Room match is a PRO feature. Buy PRO to create or join a room.',
+      'Create a room', 'Get a code and wait for your opponent',
+      'Join a room', 'Enter the room code', 'Join',
+      'Room code', 'Share this room code with a friend.', 'Enter room code', 'Please enter a room code',
+      'Waiting for a friend to join…',
+      'QR invite duel (plays in a browser)', 'Room match (create or join)',
+      'Free: CPU (easy), 2P on one device, QR invite duel / <b>Pro</b>: CPU normal/master, 4-player rush, room match.',
+      'Room match ({n} players)'],
+    'zh-Hans': ['房间对战（创建・参加）', '🏯 房间对战',
+      '创建房间把房号告诉朋友，或输入房号进入房间。对峙1.5–15秒后同时拔刀，先取3本者胜。',
+      '房间对战是PRO功能。购买PRO后可创建和参加房间。',
+      '创建房间', '生成房号等待对手',
+      '参加房间', '输入房号进入', '进入',
+      '房间号', '请把房间号告诉对手。', '输入房间号', '请输入房间号',
+      '正在等待朋友加入…',
+      'QR码邀请对战（在浏览器参加）', '房间对战（创建・参加）',
+      '免费：CPU（初级）、1台2人、QR码邀请对战／<b>Pro</b>：CPU中级・达人、4人齐拔、房间对战。',
+      '房间对战中（{n}人）'],
+    'zh-Hant': ['房間對戰（建立・參加）', '🏯 房間對戰',
+      '建立房間把房號告訴朋友，或輸入房號進入房間。對峙1.5–15秒後同時拔刀，先取3本者勝。',
+      '房間對戰為PRO功能。購買PRO後可建立與參加房間。',
+      '建立房間', '產生房號等待對手',
+      '參加房間', '輸入房號進入', '進入',
+      '房間號', '請把房間號告訴對手。', '輸入房間號', '請輸入房間號',
+      '正在等待朋友加入…',
+      'QR碼邀請對戰（在瀏覽器參加）', '房間對戰（建立・參加）',
+      '免費：CPU（初級）、1台2人、QR碼邀請對戰／<b>Pro</b>：CPU中級・達人、4人齊拔、房間對戰。',
+      '房間對戰中（{n}人）'],
+    ko: ['방 대전 (방 만들기・참가)', '🏯 방 대전',
+      '방을 만들어 방 코드를 친구에게 알려주거나, 코드를 입력해 방에 들어갑니다. 1.5–15초 대치 후 신호에 동시에 발도하고 3선승으로 겨룹니다.',
+      '방 대전은 PRO 기능입니다. PRO를 구매하면 방을 만들고 참가할 수 있습니다.',
+      '방 만들기', '방 코드를 발급하고 상대를 기다리기',
+      '방 참가', '방 코드를 입력해 들어가기', '참가',
+      '방 코드', '이 방 코드를 상대에게 알려주세요.', '방 코드 입력', '방 코드를 입력하세요',
+      '친구의 참가를 기다리는 중…',
+      'QR 코드 초대 대전 (웹으로 참가)', '방 대전 (방 만들기・참가)',
+      '무료: CPU(초급), 1대 2인, QR 코드 초대 대전 / <b>Pro</b>: CPU 중급・달인, 4인 일제 발도, 방 대전.',
+      '방 대전 중 ({n}명)'],
+    es: ['Duelo de sala (crear o unirse)', '🏯 Duelo de sala',
+      'Crea una sala y comparte su código, o escribe un código para entrar. Tras 1,5–15 s de espera todos desenvainan al mismo instante. Gana el primero a 3.',
+      'El duelo de sala es una función PRO. Compra PRO para crear o unirte a una sala.',
+      'Crear una sala', 'Obtén un código y espera al rival',
+      'Unirse a una sala', 'Introduce el código de la sala', 'Entrar',
+      'Código de sala', 'Comparte este código con tu rival.', 'Introduce el código', 'Introduce un código de sala',
+      'Esperando a que se una un amigo…',
+      'Duelo por invitación QR (se juega en el navegador)', 'Duelo de sala (crear o unirse)',
+      'Gratis: CPU (fácil), 2 jugadores en un dispositivo, duelo por invitación QR / <b>Pro</b>: CPU normal/maestro, 4 jugadores, duelo de sala.',
+      'Duelo de sala ({n} jugadores)'],
+    fr: ['Duel en salon (créer ou rejoindre)', '🏯 Duel en salon',
+      'Créez un salon et partagez son code, ou saisissez un code pour le rejoindre. Après 1,5–15 s de face-à-face, tout le monde dégaine au même instant. Premier à 3.',
+      'Le duel en salon est une fonction PRO. Achetez PRO pour créer ou rejoindre un salon.',
+      'Créer un salon', 'Obtenez un code et attendez l’adversaire',
+      'Rejoindre un salon', 'Saisissez le code du salon', 'Entrer',
+      'Code du salon', 'Partagez ce code avec votre adversaire.', 'Saisir le code', 'Saisissez un code de salon',
+      'En attente d’un ami…',
+      'Duel sur invitation QR (dans le navigateur)', 'Duel en salon (créer ou rejoindre)',
+      'Gratuit : CPU (facile), 2 joueurs sur un appareil, duel sur invitation QR / <b>Pro</b> : CPU normal/maître, 4 joueurs, duel en salon.',
+      'Duel en salon ({n} joueurs)'],
+    de: ['Raumduell (erstellen oder beitreten)', '🏯 Raumduell',
+      'Eröffne einen Raum und teile den Code, oder gib einen Code ein, um beizutreten. Nach 1,5–15 s Wartezeit ziehen alle im selben Moment. Wer zuerst 3 hat, gewinnt.',
+      'Das Raumduell ist eine PRO-Funktion. Mit PRO kannst du Räume erstellen und beitreten.',
+      'Raum erstellen', 'Code erhalten und auf den Gegner warten',
+      'Raum beitreten', 'Raumcode eingeben', 'Beitreten',
+      'Raumcode', 'Teile diesen Raumcode mit deinem Gegner.', 'Raumcode eingeben', 'Bitte einen Raumcode eingeben',
+      'Warte auf einen Freund…',
+      'QR-Einladungsduell (im Browser)', 'Raumduell (erstellen oder beitreten)',
+      'Gratis: CPU (leicht), 2 Spieler an einem Gerät, QR-Einladungsduell / <b>Pro</b>: CPU mittel/Meister, 4 Spieler, Raumduell.',
+      'Raumduell ({n} Spieler)'],
+    pt: ['Duelo em sala (criar ou entrar)', '🏯 Duelo em sala',
+      'Crie uma sala e partilhe o código, ou digite um código para entrar. Após 1,5–15 s de espera, todos sacam no mesmo instante. Quem chegar a 3 primeiro vence.',
+      'O duelo em sala é um recurso PRO. Compre PRO para criar ou entrar numa sala.',
+      'Criar uma sala', 'Receba um código e espere o adversário',
+      'Entrar numa sala', 'Digite o código da sala', 'Entrar',
+      'Código da sala', 'Partilhe este código com o adversário.', 'Digite o código', 'Digite um código de sala',
+      'À espera de um amigo…',
+      'Duelo por convite QR (no navegador)', 'Duelo em sala (criar ou entrar)',
+      'Grátis: CPU (fácil), 2 jogadores num aparelho, duelo por convite QR / <b>Pro</b>: CPU médio/mestre, 4 jogadores, duelo em sala.',
+      'Duelo em sala ({n} jogadores)'],
+    it: ['Duello in stanza (crea o entra)', '🏯 Duello in stanza',
+      'Crea una stanza e condividi il codice, o digita un codice per entrare. Dopo 1,5–15 s di attesa tutti sfoderano nello stesso istante. Vince chi arriva a 3.',
+      'Il duello in stanza è una funzione PRO. Acquista PRO per creare o entrare in una stanza.',
+      'Crea una stanza', 'Ottieni un codice e attendi l’avversario',
+      'Entra in una stanza', 'Digita il codice della stanza', 'Entra',
+      'Codice stanza', 'Condividi questo codice con l’avversario.', 'Digita il codice', 'Inserisci un codice stanza',
+      'In attesa di un amico…',
+      'Duello su invito QR (nel browser)', 'Duello in stanza (crea o entra)',
+      'Gratis: CPU (facile), 2 giocatori su un dispositivo, duello su invito QR / <b>Pro</b>: CPU medio/maestro, 4 giocatori, duello in stanza.',
+      'Duello in stanza ({n} giocatori)'],
+    th: ['ดวลห้อง (สร้าง・เข้าร่วม)', '🏯 ดวลห้อง',
+      'สร้างห้องแล้วบอกโค้ดให้เพื่อน หรือกรอกโค้ดเพื่อเข้าห้อง หลังตั้งท่า 1.5–15 วินาที ทุกคนชักดาบพร้อมกัน ชนะ 3 ครั้งก่อน',
+      'ดวลห้องเป็นฟีเจอร์ PRO ซื้อ PRO เพื่อสร้างและเข้าร่วมห้อง',
+      'สร้างห้อง', 'ออกโค้ดแล้วรอคู่ต่อสู้',
+      'เข้าร่วมห้อง', 'กรอกโค้ดห้องเพื่อเข้า', 'เข้าร่วม',
+      'โค้ดห้อง', 'บอกโค้ดนี้ให้คู่ต่อสู้', 'กรอกโค้ดห้อง', 'กรุณากรอกโค้ดห้อง',
+      'กำลังรอเพื่อนเข้าร่วม…',
+      'ดวลเชิญด้วย QR (เล่นบนเว็บ)', 'ดวลห้อง (สร้าง・เข้าร่วม)',
+      'ฟรี: CPU (ง่าย), 2 คนในเครื่องเดียว, ดวลเชิญด้วย QR / <b>Pro</b>: CPU กลาง/เซียน, 4 คนชักพร้อม, ดวลห้อง.',
+      'ดวลห้อง ({n} คน)'],
+    vi: ['Đấu phòng (tạo hoặc vào)', '🏯 Đấu phòng',
+      'Tạo phòng rồi gửi mã cho bạn, hoặc nhập mã để vào phòng. Sau 1,5–15 giây thủ thế, tất cả rút kiếm cùng lúc. Ai thắng 3 trước sẽ thắng.',
+      'Đấu phòng là tính năng PRO. Mua PRO để tạo hoặc vào phòng.',
+      'Tạo phòng', 'Nhận mã và chờ đối thủ',
+      'Vào phòng', 'Nhập mã phòng để vào', 'Vào phòng',
+      'Mã phòng', 'Hãy gửi mã phòng này cho đối thủ.', 'Nhập mã phòng', 'Vui lòng nhập mã phòng',
+      'Đang chờ bạn bè tham gia…',
+      'Đấu mời bằng QR (chơi trên web)', 'Đấu phòng (tạo hoặc vào)',
+      'Miễn phí: CPU (dễ), 2 người trên một máy, đấu mời bằng QR / <b>Pro</b>: CPU thường/cao thủ, 4 người rút cùng lúc, đấu phòng.',
+      'Đấu phòng ({n} người)'],
+  };
+  for (const [lang, row] of Object.entries(roomText)) {
+    const d = I18N[lang];
+    if (!d) continue;
+    ROOM_KEYS.forEach((k, i) => { if (row[i] != null) d[k] = row[i]; });
+  }
+
   const DEFAULTS = { se: true, bgm: true, vib: true, fs: 'sm', lang: 'ja', skipOp: false, fighter:'samurai', armor:'blue', username:'' };
   const FS_VAL = { sm: 1.3, md: 1.45, lg: 1.6 };
 
@@ -2505,7 +2602,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
       ja: [
         ['取得する情報', '本アプリは、氏名・メールアドレス・電話番号・連絡先などの個人情報を一切取得しません。アカウント登録もありません。'],
         ['端末内の保存', '設定（効果音・BGM・バイブ・文字サイズ・言語・オープニング・キャラクター・衣装色・任意のユーザー名）および戦績を、お使いの端末のブラウザ内（localStorage）に保存します。外部への送信は行いません。'],
-        ['通信対戦について', 'QRコード招待対戦とオンライン対戦（クイック1vs1・2〜4人対戦）では、試合の進行に必要なルームID・キャラクター名（任意）・反応タイム・勝敗のみを対戦用サーバー（Supabase Realtime）へ送信します。氏名・メール・電話番号・連絡先・位置情報は送信しません。CPU戦・1台2人戦・CPU相手の4人一斉早抜きは通信せず、端末内だけで動作します。'],
+        ['通信対戦について', 'QRコード招待対戦とルーム対戦（部屋を作る・参加）では、試合の進行に必要なルームID・参加コード・キャラクター名（任意）・反応タイム・勝敗のみを対戦用サーバー（Supabase Realtime）へ送信します。氏名・メール・電話番号・連絡先・位置情報は送信しません。CPU戦・1台2人戦・CPU相手の4人一斉早抜きは通信せず、端末内だけで動作します。'],
         ['解析・広告', 'アクセス解析SDK・広告SDK・トラッキングは使用していません。'],
         ['端末の機能', 'バイブレーションは対応端末の振動のみに使用します。カメラ・マイク・位置情報・写真へのアクセスは行いません。'],
         ['お子さまの利用', '個人情報を取得しないため、年齢を問わず安心してご利用いただけます。'],
@@ -2515,7 +2612,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
       en: [
         ['Information we collect', 'This app collects no personal information — no name, email, phone number, contacts, or account registration.'],
         ['Storage on your device', 'Your settings (sound, BGM, vibration, text size, language, opening, character, outfit color and optional username) and match records are stored in this browser via localStorage. Nothing is sent anywhere.'],
-        ['Online play', 'QR-invite duels and online battles (quick 1v1, 2–4 players) send only the room ID, character name (optional), reaction times and the result needed to run the match, through a match server (Supabase Realtime). Real name, email, phone number, contacts and location are never sent. CPU duels, one-device 2P and the CPU 4-player rush run entirely on the device with no networking.'],
+        ['Online play', 'QR-invite duels and room matches (create or join) send only the room ID, room code, character name (optional), reaction times and the result needed to run the match, through a match server (Supabase Realtime). Real name, email, phone number, contacts and location are never sent. CPU duels, one-device 2P and the CPU 4-player rush run entirely on the device with no networking.'],
         ['Analytics and ads', 'No analytics SDKs, ad SDKs, or tracking are used.'],
         ['Device features', 'Vibration is used only to buzz supported devices. No access to camera, microphone, location, or photos.'],
         ['Children', 'Because no personal data is collected, the app is safe for all ages.'],
@@ -3007,7 +3104,6 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     G.p1Times = []; G.p2Times = []; G.roundLogs = []; G.last = null; G.lastRival = null; G.winnerName = null;
     G.phase = 'idle';
     $('titleScreen').classList.remove('active');
-    $('lobbyScreen').classList.remove('active');
     $('battleScreen').classList.add('active');
     $('victoryOverlay').classList.remove('show');
     $('battleScreen').classList.remove('prematch');
@@ -3571,7 +3667,6 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     G.phase = 'idle'; G.celebrating=false; clearVictoryFx(); G.profile=null;
     $('victoryOverlay').classList.remove('show');
     $('battleScreen').classList.remove('active');
-    $('lobbyScreen').classList.remove('active');
     $('titleScreen').classList.add('active');
     $('speedBoard').classList.remove('show');
     if (Audio1.master) Audio1.master.gain.value = 0.9;
@@ -3898,123 +3993,21 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
   });
 
   /* ============================================================
-     8) ロビー（AI相手の模擬オンライン対戦）
+     8) チャット/スタンプ（対戦中のスタンプ）
   ============================================================ */
-  const L = { mode: 'quick', stage: 'idle', code: '', rival: null, timer: null, log: [] };
-
-  function lcode() { return String(Math.floor(1000 + Math.random() * 9000)); }
-
-  function renderLobby() {
-    const modes = $('lobbyModes').children;
-    for (let i = 0; i < modes.length; i++) {
-      modes[i].classList.toggle('active', modes[i].getAttribute('data-lmode') === L.mode);
-    }
-    const spinner = $('lobbySpinner');
-    const status = $('lobbyStatus'), sub = $('lobbySub');
-    const codeBox = $('lobbyCodeBox'), joinRow = $('joinRow'), rival = $('rivalCard');
-
-    const rm = (L.mode === 'create' || L.mode === 'join');
-    codeBox.classList.toggle('show', rm && L.stage !== 'idle' && L.stage !== 'searching');
-    joinRow.classList.toggle('show', L.mode === 'join' && L.stage === 'idle');
-    rival.classList.toggle('show', L.stage === 'matched');
-    spinner.style.display = (L.stage === 'searching' || L.stage === 'waiting') ? 'block' : 'none';
-
-    if (L.stage === 'idle') { status.textContent = t('lobbyIdle'); sub.textContent = t('lobbyIdleSub'); }
-    else if (L.stage === 'searching') { status.textContent = t('lobbySearching'); sub.textContent = t('lobbySearchingSub'); }
-    else if (L.stage === 'waiting') { status.textContent = t('lobbyWaiting'); sub.textContent = t('lobbyWaitingSub'); }
-    else if (L.stage === 'matched') {
-      status.textContent = t('lobbyMatched'); sub.textContent = t('lobbyMatchedSub');
-      $('rivalName').textContent = L.rival;
-      $('rivalPing').textContent = (rnd(18, 64)) + ' ms · ' + (S.lang === 'ja' ? '模擬プレイヤー' : 'simulated player');
-    }
-    $('startOnlineBtn').disabled = L.stage !== 'matched';
-    $('lobbyCode').textContent = L.code || '----';
-    renderChat();
-  }
-
-  function setLobbyMode(mode) {
-    clearTimeout(L.timer);
-    L.mode = mode; L.stage = 'idle'; L.rival = null;
-    if (mode === 'create') {
-      L.code = lcode();
-      L.stage = 'waiting';
-      $('joinCode').value = '';
-      L.timer = setTimeout(() => matchFound(), 1700);
-    } else if (mode === 'quick') {
-      L.code = '';
-      L.stage = 'searching';
-      L.timer = setTimeout(() => matchFound(), 1900);
-    } else {
-      L.code = lcode();
-      $('joinCode').value = L.code;
-    }
-    renderLobby();
-  }
-
-  function matchFound() {
-    L.stage = 'matched';
-    const pool = nz().rivals;
-    L.rival = pool[Math.floor(Math.random() * pool.length)];
-    Audio1.pop();
-    renderLobby();
-    if (!L.log.length) mockReply(true);
-  }
-
-  $('lobbyModes').addEventListener('click', e => {
-    const b = e.target.closest('[data-lmode]');
-    if (!b) return;
-    Audio1.ensure();
-    setLobbyMode(b.getAttribute('data-lmode'));
-  });
-  $('joinGoBtn').addEventListener('click', () => {
-    const v = ($('joinCode').value || '').replace(/\D/g, '');
-    if (v.length !== 4) { $('lobbyStatus').textContent = t('lobbyNoCode'); return; }
-    L.code = v; L.stage = 'searching'; renderLobby();
-    clearTimeout(L.timer);
-    L.timer = setTimeout(matchFound, 1500);
-  });
-  $('codeCopyBtn').addEventListener('click', async () => {
-    const btn = $('codeCopyBtn');
-    try {
-      await navigator.clipboard.writeText(L.code || '');
-      btn.textContent = t('copied');
-      setTimeout(() => { btn.textContent = t('copy'); }, 1200);
-    } catch (e) { btn.textContent = t('copied'); setTimeout(() => { btn.textContent = t('copy'); }, 1200); }
-  });
-  $('onlineBtn').addEventListener('click', () => {
-    Audio1.ensure();
-    $('titleScreen').classList.remove('active');
-    $('lobbyScreen').classList.add('active');
-    L.stage = 'idle'; L.mode = 'quick'; L.code = ''; L.rival = null;
-    L.log = [];
-    renderLobby();
-  });
-  $('lobbyBackBtn').addEventListener('click', () => {
-    clearTimeout(L.timer);
-    $('lobbyScreen').classList.remove('active');
-    $('titleScreen').classList.add('active');
-  });
-  $('startOnlineBtn').addEventListener('click', () => {
-    if (L.stage !== 'matched') return;
-    Audio1.ensure();
-    startMatch('online', { onlineName: L.rival });
-  });
-
-  /* ---- チャット/スタンプ（ロビーと対戦モーダルで共通データ） ---- */
-  const chatRoots = [$('lobbyLog'), $('battleLog')];
-  function chatRootOf(el) { return el && el.id === 'battleLog' ? 'battle' : 'lobby'; }
-
+  const CHAT = { log: [], rival: null };
+  /* ---- チャット/スタンプ（対戦中のスタンプ） ---- */
   function renderChat() {
-    ['lobbyLog', 'battleLog'].forEach(id => {
+    ['battleLog'].forEach(id => {
       const box = $(id);
       if (!box) return;
-      if (!L.log.length) {
+      if (!CHAT.log.length) {
         box.innerHTML = '<div class="chat-empty">' + t('chatEmpty') + '</div>';
         return;
       }
-      box.innerHTML = L.log.map(m => {
+      box.innerHTML = CHAT.log.map(m => {
         const side = m.side === 'me' ? 'me' : 'rival';
-        const who = m.side === 'me' ? t('you') : (m.name || L.rival || names().rivals[0]);
+        const who = m.side === 'me' ? t('you') : (m.name || CHAT.rival || names().rivals[0]);
         let body;
         if (m.kind === 'stamp') body = (STAMPS.find(s => s.id === m.stamp) || {}).em + ' ' + t('s_' + m.stamp);
         else body = m.key ? t(m.key) : (m.text || '');
@@ -4025,8 +4018,8 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
   }
 
   function pushChat(entry) {
-    L.log.push(entry);
-    if (L.log.length > 40) L.log.shift();
+    CHAT.log.push(entry);
+    if (CHAT.log.length > 40) CHAT.log.shift();
     renderChat();
   }
 
@@ -4046,10 +4039,10 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
 
   let replyTimer = null, lastReply = '';
   function mockReply(force) {
-    if (!force && L.stage !== 'matched' && !$('battleScreen').classList.contains('active')) return;
+    if (!force && !$('battleScreen').classList.contains('active')) return;
     clearTimeout(replyTimer);
     replyTimer = setTimeout(() => {
-      const rivalName = L.rival || (G.mode === 'online' ? G.onlineName : null) || nz().rivals[0];
+      const rivalName = (G.mode === 'online' || G.mode === 'onl' ? G.onlineName : null) || CHAT.rival || nz().rivals[0];
       const stampIds = ['nice', 'close', 'gg', 'again', 'come'];
       const useStamp = Math.random() < 0.55;
       let entry;
@@ -4076,7 +4069,6 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
       '<button class="stamp-btn" data-stamp="' + s.id + '"><span class="em">' + s.em + '</span><span>' + t('s_' + s.id) + '</span></button>'
     ).join('');
   }
-  buildStamps($('lobbyStamps'));
   buildStamps($('battleStamps'));
 
   document.addEventListener('click', e => {
@@ -4084,8 +4076,6 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     if (!b) return;
     sendStamp(b.getAttribute('data-stamp'));
   });
-  $('lobbySend').addEventListener('click', () => sendText($('lobbyInput').value, $('lobbyInput')));
-  $('lobbyInput').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); sendText($('lobbyInput').value, $('lobbyInput')); } });
   $('battleSend').addEventListener('click', () => sendText($('battleInput').value, $('battleInput')));
   $('battleInput').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); sendText($('battleInput').value, $('battleInput')); } });
 
@@ -4270,7 +4260,6 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
 
   function openStats() {
     $('titleScreen').classList.remove('active');
-    $('lobbyScreen').classList.remove('active');
     $('battleScreen').classList.remove('active');
     $('statsScreen').classList.add('active');
     renderStats();
@@ -4318,7 +4307,6 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
   ============================================================ */
   function refreshDynamic() {
     renderCpuAccess();
-    if ($('lobbyScreen').classList.contains('active')) renderLobby();
     if ($('battleScreen').classList.contains('active')) {
       updateBattleLabels(); renderDots(); renderRoster();
       if (G.last) { renderSpeedBoard(); renderSignalResult(); }
@@ -4328,7 +4316,6 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
       $('vicTitle').textContent = t('vicWin', { name: G.winnerName || (p1w ? p1Name() : p2Name()) });
       $('vicStats').innerHTML = renderVicStatsHtml();
     }
-    buildStamps($('lobbyStamps'));
     buildStamps($('battleStamps'));
     renderLineup();
     renderOnl();
@@ -4345,10 +4332,14 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
   ============================================================ */
   const ONL_POOL_TOPIC = 'iai-pool:v1';
   const ONL_ROOM_PREFIX = 'iai-rq:';
+  // 初期リリースは「ルームを作る・参加コードで入る」だけを出す。クイックマッチ
+  // （ランダムマッチ）はコードを温存し、ここを true に戻せば復活する
+  // （notes/online-match-policy.md）。
+  const ONL_QUICK_VISIBLE = false;
   const ONL = {
     pool: null, net: null, role: '', mode: 'q1', state: 'idle',
-    myName: '', room: '', hostKey: '', seats: [], scores: [], mySeat: 0,
-    guests: [], hostPeer: null, poolPeers: [],
+    myName: '', room: '', roomCode: '', hostKey: '', seats: [], scores: [], mySeat: 0,
+    guests: [], hostPeer: null, poolPeers: [], joinForm: false,
     offerCode: '', offerTo: [], accepted: [], offerTimer: null,
     startTimer: null, roomTimer: null, tickTimer: null, goneTimer: null, roundWatch: null,
     searchSince: 0, peerSince: 0, firstGuestAt: 0,
@@ -4385,7 +4376,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     try { CueClock.clear(); Audio1.cancelScheduled(); QRSync.reset(); } catch (_) {}
     if (ONL.pool) { try { ONL.pool.close(); } catch (_) {} ONL.pool = null; }
     if (ONL.net) { try { ONL.net.close(); } catch (_) {} ONL.net = null; }
-    ONL.state = 'idle'; ONL.role = ''; ONL.room = ''; ONL.hostKey = '';
+    ONL.state = 'idle'; ONL.role = ''; ONL.room = ''; ONL.roomCode = ''; ONL.hostKey = '';
     ONL.seats = []; ONL.scores = []; ONL.mySeat = 0; ONL.guests = []; ONL.hostPeer = null; ONL.poolPeers = [];
     ONL.offerCode = ''; ONL.offerTo = []; ONL.accepted = [];
     ONL.seq = 0; ONL.judgedSeq = 0; ONL.times = []; ONL.myTime = null; ONL.localFxSeq = 0;
@@ -4405,6 +4396,41 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
   function onlSend(ev, payload) {
     if (!ONL.net) return false;
     return ONL.net.broadcast(ev, Object.assign({ from: ONL.net.id }, payload || {}));
+  }
+
+  /* ---- ルーム対戦（部屋を作る・参加コードで入る） ---- */
+  function onlRoomCodeTyped() {
+    const el = $('onlCodeInput');
+    const code = String((el && el.value) || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+    if (el && el.value !== code) el.value = code;
+    return code;
+  }
+
+  function onlCreateRoom() {
+    Audio1.ensure();
+    onlShutdown(true);
+    ONL.notice = '';
+    ONL.mode = 'q1';
+    ONL.myName = onlMyName();
+    ONL.searchSince = Date.now();
+    const code = qrNewCode(6);
+    ONL.roomCode = code;
+    onlJoinRoom('host', code, '');
+    renderOnl();
+  }
+
+  function onlJoinCodeRoom() {
+    const code = onlRoomCodeTyped();
+    if (code.length < 4) { toast(t('onlCodeBad')); return; }
+    Audio1.ensure();
+    onlShutdown(true);
+    ONL.notice = '';
+    ONL.mode = 'q1';
+    ONL.myName = onlMyName();
+    ONL.searchSince = Date.now();
+    ONL.roomCode = code;
+    onlJoinRoom('guest', code, '');
+    renderOnl();
   }
 
   /* ---- 相手を探す（会場の presence） ---- */
@@ -4509,7 +4535,8 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     ONL.net = net;
     net.open(ONL_ROOM_PREFIX + room);
     ONL.tickTimer = setInterval(renderOnl, 1000);
-    ONL.roomTimer = setTimeout(() => { ONL.roomTimer = null; if (ONL.state === 'room') onlRoomAlone(); }, 12000);
+    // 部屋主は友だちがコードを打ち込むのを待つ（3分）。ゲストは相手が見つからなければ短く切る
+    ONL.roomTimer = setTimeout(() => { ONL.roomTimer = null; if (ONL.state === 'room') onlRoomAlone(); }, role === 'host' ? 180000 : 20000);
     renderOnl();
   }
 
@@ -5083,9 +5110,22 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     const live = onlLive();
     const box = $('onlStatusBox'); if (box) box.style.display = live ? 'flex' : 'none';
     const act = $('onlActions'); if (act) act.style.display = live ? 'flex' : 'none';
+    // ルーム対戦の入口（非表示中はクイックマッチのボタンも出さない）
+    const modes = $('onlModes'); if (modes) modes.style.display = live ? 'none' : 'grid';
+    const quick = $('onlQuickModes'); if (quick) quick.style.display = (ONL_QUICK_VISIBLE && !live) ? 'grid' : 'none';
+    const joinRow = $('onlJoinRow'); if (joinRow) joinRow.style.display = (!live && ONL.joinForm) ? 'flex' : 'none';
+    const roomBox = $('onlRoomBox');
+    if (roomBox) roomBox.style.display = (ONL.state === 'room' && ONL.role === 'host') ? 'flex' : 'none';
+    const roomHint = $('onlRoomHint');
+    if (roomHint) roomHint.style.display = (ONL.state === 'room' && ONL.role === 'host') ? '' : 'none';
+    const roomCode = $('onlRoomCode');
+    if (roomCode) roomCode.textContent = ONL.roomCode || '------';
     const q1 = $('onlQuickBtn'), q4 = $('onlFourBtn');
     if (q1) { q1.disabled = live; q1.classList.toggle('active', live && ONL.mode === 'q1'); }
     if (q4) { q4.disabled = live; q4.classList.toggle('active', live && ONL.mode === 'q4'); }
+    const createBtn = $('onlCreateBtn'), joinBtn = $('onlJoinBtn');
+    if (createBtn) createBtn.disabled = live;
+    if (joinBtn) joinBtn.disabled = live;
     let status = t('onlIdle'), sub = t('onlIdleSub'), timer = '';
     if (ONL.notice) { status = t(ONL.notice); sub = ''; }
     else if (ONL.state === 'search') {
@@ -5098,7 +5138,8 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     } else if (ONL.state === 'offer') {
       status = t('onlMatching'); sub = t('onlMatchingSub');
     } else if (ONL.state === 'joining' || ONL.state === 'room') {
-      status = t('onlRoom'); sub = t('onlRoomSub');
+      status = (ONL.state === 'room' && ONL.role === 'host') ? t('onlRoomHost') : t('onlRoom');
+      sub = (ONL.state === 'room' && ONL.role === 'host') ? '' : t('onlRoomSub');
       const n = 1 + (ONL.role === 'host' ? (ONL.guests || []).length : (ONL.hostPeer ? 1 : 0));
       timer = t('onlPeers', { n: n });
     }
@@ -5128,21 +5169,26 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     if (!proEntitled) { try { await refreshPro(); } catch (_) {} }
     if (!proEntitled) { toast(t('onlProOnly')); openModal('proModal'); return; }
     if (G.mode === 'onl' && ONL.state === 'playing') { toast(t('onlInMatch')); return; }
-    if (!onlLive()) ONL.notice = '';
+    if (!onlLive()) { ONL.notice = ''; ONL.joinForm = false; }
     renderOnl();
     openModal('onlineModal');
   }
 
   $('onlineRealBtn').addEventListener('click', onlOpen);
+  $('onlCreateBtn').addEventListener('click', onlCreateRoom);
+  $('onlJoinBtn').addEventListener('click', () => { ONL.joinForm = true; renderOnl(); const el = $('onlCodeInput'); if (el) { el.value = ''; try { el.focus(); } catch (_) {} } });
+  $('onlCodeGoBtn').addEventListener('click', onlJoinCodeRoom);
+  $('onlCodeInput').addEventListener('input', onlRoomCodeTyped);
+  $('onlCodeInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); onlJoinCodeRoom(); } });
   $('onlQuickBtn').addEventListener('click', () => { Audio1.ensure(); onlStartSearch('q1'); });
   $('onlFourBtn').addEventListener('click', () => { Audio1.ensure(); onlStartSearch('q4'); });
-  $('onlCancelBtn').addEventListener('click', () => { onlShutdown(true); ONL.notice = ''; renderOnl(); });
+  $('onlCancelBtn').addEventListener('click', () => { onlShutdown(true); ONL.notice = ''; ONL.joinForm = false; renderOnl(); });
   $('onlAiBtn').addEventListener('click', () => { onlShutdown(true); ONL.notice = ''; closeModal('onlineModal'); Audio1.ensure(); startMatch('cpu'); });
   {
     const om = $('onlineModal');
     if (om) {
-      om.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => { if (onlLive()) onlShutdown(true); ONL.notice = ''; }));
-      om.addEventListener('click', e => { if (e.target === om && onlLive()) { onlShutdown(true); ONL.notice = ''; } });
+      om.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => { if (onlLive()) onlShutdown(true); ONL.notice = ''; ONL.joinForm = false; }));
+      om.addEventListener('click', e => { if (e.target === om && onlLive()) { onlShutdown(true); ONL.notice = ''; ONL.joinForm = false; } });
     }
   }
   window.addEventListener('beforeunload', () => { if (ONL.state === 'playing' && !ONL.ended) onlSend('bye', {}); });
@@ -5153,7 +5199,6 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
   applyFontScale();
   applyI18n();
   renderStats();
-  renderLobby();
   renderCpuAccess(); refreshPro();
   document.documentElement.dataset.gameReady = "1";
   try { playOpening(false); } catch (e) { endOpening(); }
@@ -5173,7 +5218,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
   try { navigator.audioSession?.addEventListener('statechange',()=>{if(navigator.audioSession.state!=='interrupted')Audio1.recover();}); } catch(_) {}
 
   // デバッグ用（検証スクリプトが未定義キーを確認）
-  window.__iaido = { S: S, G: G, L: L, missing: missingKeys, t: t };
+  window.__iaido = { S: S, G: G, CHAT: CHAT, missing: missingKeys, t: t };
 
 /* ===================== プレイ中の設定 & QRコード招待（リアルタイム1対1） ===================== */
 const bSet = document.getElementById('battleSettingsBtn');
@@ -5976,8 +6021,6 @@ function qrGuestChrome() {
   if (vic) vic.style.display = 'none';
   const d = $('dualControls');
   if (d) d.classList.remove('show');
-  const lb = $('lobbyScreen');
-  if (lb) lb.classList.remove('active');
 }
 
 /* --- イベント受信 --- */
@@ -6165,7 +6208,6 @@ function qrGuestEnter(room) {
   QR.name = p1Name();
   qrGuestChrome();
   $('titleScreen').classList.remove('active');
-  $('lobbyScreen').classList.remove('active');
   const gw = $('guestWait');
   if (gw) gw.style.display = 'flex';
   const gc = $('guestWaitCode'); if (gc) gc.textContent = QR.code || '----';
