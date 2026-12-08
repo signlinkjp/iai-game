@@ -1270,9 +1270,9 @@ export class Stage3D {
     applyBody(a, b, plan);
     a.root.updateMatrixWorld(true);
 
-    a.saya.position.set(0, 0, 0);
-    const s = sayaWorld(a);
     const specialWeapon = isBackSword(a.weapon) || isFan(a.weapon);
+    if (specialWeapon) a.saya.position.set(0, 0, 0);
+    const s = sayaWorld(a);
     const sayaPull = isWinner && !specialWeapon
       ? kf(u, [[0, 0], [0.06, 0], [0.11, 0.10], [0.20, 0.07], [0.30, 0], [2.6, 0]])
       : 0;

@@ -148,7 +148,7 @@ test('見合いの構え: 内脚を踏み出し、外脚を後ろ外へ伸ばす
   // 後ろ外へ長く伸ばす。腰は前脚側へ寄せ、上体は相手へ35〜40°。
   for (const c of [samurai, ronin, ninja, kunoichi]) {
     const st = c.stance;
-    assert.equal(st.leftHand, 'saya', 'the left hand rests on the scabbard');
+    assert.equal(st.leftHand, c === ninja ? 'free' : 'saya', 'ninja has a free left hand; hip-sword fighters hold the scabbard');
     assert.ok(st.drop >= 0.10 && st.drop <= 0.20, 'hips drop into the stance');
     assert.ok(st.pitch >= 4 && st.pitch <= 8, 'the back leans in 5-8 degrees, no hunch');
     // 内脚は相手側へ、外脚は後ろ外へ。踏み出し量は内脚の方が必ず前。
@@ -178,7 +178,9 @@ test('見合いの構え: 内脚を踏み出し、外脚を後ろ外へ伸ばす
   }
   // 鞘は腰の前をほぼ水平に横切る: 柄尻は相手側（x>0）で胸の高さ、鞘先は外側（x<0）
   // へ下がる。y の差は鞘の長さに比べて小さい（= 水平に近い）。
-  for (const c of [samurai, ronin, ninja, kunoichi]) {
+  assert.equal(ninja.weapon, 'backSword');
+  assert.equal(ninja.saya, undefined, 'no hip mount for ninja');
+  for (const c of [samurai, ronin, kunoichi]) {
     const { a, b } = c.saya;
     assert.ok(a[0] > 0.10, 'the hilt sits on the opponent side of the waist');
     assert.ok(a[2] > 0.15, 'the hilt sits in front of the belly');
@@ -236,7 +238,7 @@ test('鞘と柄は左右で鏡像（両者とも柄が内側・鞘先が外側�
   // asks for the mirror from the seat
   const ch = fs.readFileSync(path.join(root, 'js/character.js'), 'utf8');
   assert.ok(ch.includes('const mirror = !!opts.mirror;'));
-  assert.ok(ch.includes('if (mirror) { A.x = -A.x; B.x = -B.x; }'));
+  assert.ok(ch.includes('if (mirror && !isBackSword(weapon) && !isFan(weapon)) { A.x = -A.x; B.x = -B.x; }'));
   const stage = fs.readFileSync(path.join(root, 'js/stage3d.js'), 'utf8');
   assert.ok(stage.includes('mirror: !layout[i].left,'));
 });
