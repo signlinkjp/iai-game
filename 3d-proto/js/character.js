@@ -7,6 +7,7 @@ import { clothingMaterial } from './clothing-material.js';
 import { buildRig } from './rig.js';
 import { addShogunOrnaments } from './shogun.js';
 import { stripKabuto, addRoninHair } from './ronin.js';
+import { backMount, fanMount, isBackSword, isFan, buildFan } from './weapon-modes.js';
 
 const BASE = new URL('../', import.meta.url);
 const draco = new DRACOLoader().setDecoderPath(new URL('vendor/draco/', BASE).href);
@@ -82,12 +83,15 @@ export async function createFighter(id, color, opts) {
   // fighter-config `saya`). The right-hand seat gets the mirror image so both
   // fighters hold the hilt inwards and let the tip run outwards.
   const mirror = !!opts.mirror;
-  const A = new THREE.Vector3(...cfg.saya.a);
-  const B = new THREE.Vector3(...cfg.saya.b);
-  if (mirror) { A.x = -A.x; B.x = -B.x; }
+  const weapon = cfg.weapon || 'hipSword';
+  const mount = isBackSword(weapon) ? backMount(root, rig)
+    : isFan(weapon) ? fanMount(root, rig)
+    : { a: new THREE.Vector3(...cfg.saya.a), b: new THREE.Vector3(...cfg.saya.b) };
+  const A = mount.a, B = mount.b;
+  if (mirror && !isBackSword(weapon) && !isFan(weapon)) { A.x = -A.x; B.x = -B.x; }
   const dir = B.clone().sub(A).normalize();
   const quat = basisFromDir(dir);
-  const hips = rig.bones[cfg.sayaBone] || rig.bones.Hips;
+  const hips = (isBackSword(weapon) && (rig.bones.Spine || rig.bones.Spine01 || rig.bones.Spine02)) || rig.bones[cfg.sayaBone] || rig.bones.Hips;
   const holder = new THREE.Object3D();
   holder.name = 'iai-saya';
   hips.add(holder);
@@ -98,11 +102,13 @@ export async function createFighter(id, color, opts) {
   local.decompose(holder.position, holder.quaternion, holder.scale);
   holder.updateMatrixWorld(true);
 
-  const saya = ((cfg.tachi && opts.sayaLongProto) ? opts.sayaLongProto : opts.sayaProto).clone();
-  saya.visible = cfg.showSaya !== false;
+  const saya = isFan(weapon) ? new THREE.Group() : isBackSword(weapon) && opts.shortSayaProto
+    ? opts.shortSayaProto.clone() : ((cfg.tachi && opts.sayaLongProto) ? opts.sayaLongProto : opts.sayaProto).clone();
+  saya.visible = !isFan(weapon) && cfg.showSaya !== false;
   holder.add(saya);
 
-  const katana = ((cfg.tachi && opts.katanaLongProto) ? opts.katanaLongProto : opts.katanaProto).clone();
+  const katana = isFan(weapon) ? buildFan(weapon) : isBackSword(weapon) && opts.shortKatanaProto
+    ? opts.shortKatanaProto.clone() : ((cfg.tachi && opts.katanaLongProto) ? opts.katanaLongProto : opts.katanaProto).clone();
   katana.visible = !cfg.hideSwordAtRest;
 
   const env = opts.env;
@@ -133,7 +139,8 @@ export async function createFighter(id, color, opts) {
     holder,
     saya,
     katana,
-    showSaya: cfg.showSaya !== false,
+    weapon,
+    showSaya: !isFan(weapon) && cfg.showSaya !== false,
     hideSwordAtRest: !!cfg.hideSwordAtRest,
     dispose() {
       root.traverse((o) => {

@@ -5,6 +5,7 @@ import { createFighter, preload as preloadFighter, hasModel } from './character.
 import { FIGHTERS, normalizeFighter, normalizeColor } from './fighter-config.js';
 import { resetPose, twoBoneIK, setWorldQuat, EASE, clamp01, lerp, smoothstep } from './rig.js';
 import { applyClip, loadClips, restWorld } from './mixamo.js';
+import { BACK_BLADE, BACK_DRAW_DISTANCE, isBackSword, isFan } from './weapon-modes.js';
 
 // ============================================================================
 // IAI!! 3D stage
@@ -192,6 +193,22 @@ function localToWorldDir(a, d) {
 }
 
 function swordFrame(a, u, s) {
+  const back = isBackSword(a.weapon), fan = isFan(a.weapon);
+  if ((back || fan) && !a.noDraw && u < CFG.raiseEnd) {
+    const home = s.pos.clone().addScaledVector(s.dir, GRIP);
+    const slide = back ? BACK_DRAW_DISTANCE : 0;
+    const clear = home.clone().addScaledVector(s.dir,-slide);
+    if(u <= CFG.drawStart) return {p:home,d:s.dir.clone(),slide:0,fromSaya:true};
+    if(back && u < CFG.drawEnd) {
+      const k=EASE.inOutCubic(clamp01((u-CFG.drawStart)/(CFG.drawEnd-CFG.drawStart)));
+      return {p:home.lerp(clear,k),d:s.dir.clone(),slide:k*slide,fromSaya:true};
+    }
+    const start=back?CFG.drawEnd:CFG.drawStart;
+    const k=EASE.inOutCubic(clamp01((u-start)/(CFG.raiseEnd-start)));
+    const raised=a.root.localToWorld(SW.raised.p.clone());
+    const d1=localToWorldDir(a,SW.raised.d);
+    return {p:clear.lerp(raised,k),d:V(0,1,0).applyQuaternion(qFromDir(s.dir).slerp(qFromDir(d1),k)).normalize(),slide,fromSaya:false};
+  }
   if (a.noDraw) {
     // foul round: the sword never leaves the scabbard
     return { p: s.pos.clone().addScaledVector(s.dir, GRIP), d: s.dir.clone(), slide: 0, fromSaya: true };
@@ -312,6 +329,7 @@ class Actor {
     this.applyStanceFeet();
     this.feet = { L: this.feetHome.L.clone(), R: this.feetHome.R.clone() };
 
+    this.weapon = model.weapon || 'hipSword';
     this.saya = model.saya;
     this.saya.visible = !!model.showSaya;
     this.katana = model.katana;
@@ -491,6 +509,8 @@ export class Stage3D {
     // the shogun carries a longer tachi (fighter-config `tachi`)
     this.katanaLongProto = buildKatana(this.mats, { bladeLen: 0.720, tsukaLen: 0.250, sori: 0.042 });
     this.sayaLongProto = buildSaya(this.mats, { bladeLen: 0.720, tsukaLen: 0.250, sori: 0.042 });
+    this.shortSayaProto = buildSaya(this.mats, BACK_BLADE);
+    this.shortKatanaProto = buildKatana(this.mats, BACK_BLADE);
     this.sparks = buildSparks(120);
     this.scene.add(this.sparks.points);
     this.dustRing = (() => {
@@ -610,6 +630,7 @@ export class Stage3D {
       {
         sayaProto: this.sayaProto, katanaProto: this.katanaProto,
         sayaLongProto: this.sayaLongProto, katanaLongProto: this.katanaLongProto,
+        shortSayaProto: this.shortSayaProto, shortKatanaProto: this.shortKatanaProto,
         env: this.world.env,
         // 右側に立つ体は鞘と柄を鏡像に（柄が内側・鞘先が外側へ伸びる）
         mirror: !layout[i].left,
@@ -995,7 +1016,7 @@ export class Stage3D {
         : null;
       return { clip, t: hitAge, weight: smoothstep(0, 0.13, hitAge), full: true, accent, hipScale: this.hipScale(a, clip) };
     }
-    if (isWinner && a.sheathStart != null && u >= a.sheathStart) {
+    if (isWinner && !isBackSword(a.weapon) && !isFan(a.weapon) && a.sheathStart != null && u >= a.sheathStart) {
       const sheath = clips.sheath;
       if (!sheath) return null;
       const ts = u - a.sheathStart;
@@ -1046,6 +1067,11 @@ export class Stage3D {
       a.katana.visible = true;
       a.katana.position.copy(s.pos);
       a.katana.quaternion.copy(s.quat);
+      return;
+    }
+    if (a.mode === 'target' && isBackSword(a.weapon)) {
+      const s = sayaWorld(a);
+      a.katana.position.copy(s.pos); a.katana.quaternion.copy(s.quat); a.katana.visible = true;
       return;
     }
     if (a.mode === 'target') {
@@ -1244,8 +1270,10 @@ export class Stage3D {
     applyBody(a, b, plan);
     a.root.updateMatrixWorld(true);
 
+    a.saya.position.set(0, 0, 0);
     const s = sayaWorld(a);
-    const sayaPull = isWinner
+    const specialWeapon = isBackSword(a.weapon) || isFan(a.weapon);
+    const sayaPull = isWinner && !specialWeapon
       ? kf(u, [[0, 0], [0.06, 0], [0.11, 0.10], [0.20, 0.07], [0.30, 0], [2.6, 0]])
       : 0;
     a.saya.position.set(0, sayaPull, 0);
@@ -1259,7 +1287,7 @@ export class Stage3D {
       sword = swordFrame(a, u, s);
       if (u > CFG.raiseEnd && !a.noDraw) leftMode = 'grip';
       if (u > 1.0) leftMode = 'release';
-    } else if (a.mode === 'target' && hitAge > 0) {
+    } else if (a.mode === 'target' && hitAge > 0 && !isBackSword(a.weapon)) {
       if (!a.dropFrom) a.dropFrom = { p: a.katana.position.clone(), q: a.katana.quaternion.clone() };
       const t = hitAge;
       const p0 = a.dropFrom.p;
@@ -1274,7 +1302,7 @@ export class Stage3D {
     } else {
       // still in the scabbard: a hand resting on the hilt
       const k = a.mode === 'idle' ? 0 : clamp01(Math.max(0, u) / 0.26);
-      const slide = 0.30 * EASE.outCubic(k) * (a.mode === 'idle' ? 0 : 1);
+      const slide = specialWeapon ? 0 : 0.30 * EASE.outCubic(k) * (a.mode === 'idle' ? 0 : 1);
       sword = { p: s.pos.clone().addScaledVector(s.dir, GRIP - slide), d: s.dir.clone(), slide, fromSaya: true };
     }
 
@@ -1284,11 +1312,11 @@ export class Stage3D {
       // 鞘に収まっている間は、鞘と同じ向き（反りの向きまで）にする。
       // qFromDir の基準軸は鞘の basisFromDir と違うので、そのままだと
       // 反りが鞘の外へ突き出して白い刀身が見えてしまう。
-      if (sword.fromSaya && sword.slide < 1e-4) a.katana.quaternion.copy(s.quat);
+      if (sword.fromSaya && (sword.slide < 1e-4 || isBackSword(a.weapon))) a.katana.quaternion.copy(s.quat);
       else a.katana.quaternion.copy(qFromDir(sword.d));
       if (a.hideSwordAtRest && sword.fromSaya && !isWinner && a.mode !== 'target') {
         a.katana.visible = false;
-      } else if (isWinner && a.noDraw) {
+      } else if (isWinner && a.noDraw && !specialWeapon) {
         a.katana.visible = false;
       } else {
         a.katana.visible = true;
@@ -1337,6 +1365,12 @@ export class Stage3D {
       else { rightTarget = hiltGrip.clone(); leftTarget = sayaGrip.clone(); }
     }
 
+    // Back draw and fans keep the anatomical right hand as the weapon hand;
+    // the free left hand remains in front instead of gripping a nonexistent hip saya.
+    if(specialWeapon && !(a.mode === 'target' && hitAge > 0)) {
+      if (sword) rightTarget = sword.p.clone();
+      leftTarget = a.root.localToWorld(V(0.20, 1.09, 0.24));
+    }
     const reach = (sh, t, maxD = 0.555) => {
       const d = t.clone().sub(sh);
       if (d.length() > maxD) t.copy(sh).addScaledVector(d.normalize(), maxD);
@@ -1344,14 +1378,14 @@ export class Stage3D {
     };
     reach(rShoulder, rightTarget);
     reach(lShoulder, leftTarget);
-    if (handFwd.lengthSq() > 0) {
+    if (!specialWeapon && handFwd.lengthSq() > 0) {
       rightTarget.add(handFwd);
       leftTarget.add(handFwd);
     }
     // IKは手首の骨をターゲットに置く。手のひらが刀に当たるよう、手首は少し手前へ。
     if (settled > 0.01) {
       const palm = 0.045 * settled;
-      rightTarget.addScaledVector(rightTarget.clone().sub(rShoulder).normalize(), -palm);
+      if (!specialWeapon) rightTarget.addScaledVector(rightTarget.clone().sub(rShoulder).normalize(), -palm);
       leftTarget.addScaledVector(leftTarget.clone().sub(lShoulder).normalize(), -palm);
     }
 
@@ -1359,7 +1393,7 @@ export class Stage3D {
     const rightSide = sd.clone().negate();
     // 肘は軽く外へ張る（見合いの構えは脇を締めず、両肘が左右に開く）
     const elbowOut = 0.36 + 0.20 * settled;
-    const rPole = rShoulder.clone().addScaledVector(back, 0.45 - 0.06 * settled).addScaledVector(rightSide, elbowOut).add(V(0, -0.30, 0));
+    const rPole = rShoulder.clone().addScaledVector(back, 0.45 - 0.06 * settled).addScaledVector(rightSide, elbowOut).add(V(0, isBackSword(a.weapon) && sword?.fromSaya ? 0.16 : -0.30, 0));
     const lPole = lShoulder.clone().addScaledVector(back, 0.45 - 0.06 * settled).addScaledVector(sd, elbowOut).add(V(0, -0.30, 0));
     if (B.RightArm) twoBoneIK(B.RightArm, B.RightForeArm, B.RightHand, rightTarget, rPole);
     if (B.LeftArm) twoBoneIK(B.LeftArm, B.LeftForeArm, B.LeftHand, leftTarget, lPole);
@@ -1546,7 +1580,7 @@ export class Stage3D {
       a.root.updateMatrixWorld(true);
       const s = sayaWorld(a);
       const f = swordFrame(a, u, s);
-      const tip = f.p.clone().addScaledVector(f.d, 0.60);
+      const tip = f.p.clone().addScaledVector(f.d, isFan(a.weapon) ? (a.weapon === 'leafFan' ? 0.72 : 0.38) : isBackSword(a.weapon) ? 0.44 : 0.60);
       const rootP = tip.clone().addScaledVector(f.d, -0.085);
       pos.push(rootP.x, rootP.y, rootP.z, tip.x, tip.y, tip.z);
       uvs.push(i / seg, 0, i / seg, 1);
@@ -1886,6 +1920,7 @@ class PortraitStage {
       {
         sayaProto: this.stage.sayaProto, katanaProto: this.stage.katanaProto,
         sayaLongProto: this.stage.sayaLongProto, katanaLongProto: this.stage.katanaLongProto,
+        shortSayaProto: this.stage.shortSayaProto, shortKatanaProto: this.stage.shortKatanaProto,
         env: this.stage.world.env,
       },
     ).catch((e) => { this.stage.onError(e); return null; });

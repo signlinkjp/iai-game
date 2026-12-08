@@ -69,6 +69,8 @@ export const FIGHTERS = {
   // scabbard hidden and starts the draw from over the right shoulder.
   ninja: {
     url: 'assets/ninja.glb',
+    weapon: 'backSword',
+    sayaBone: 'Spine',
     clothing: 'kunoichi',
     scale: 0.99,
     saya: { a: [0.155, 0.990, 0.225], b: [-0.641, 0.705, 0.225] },
@@ -140,9 +142,11 @@ export const FIGHTERS = {
   },
   // 武将侍・殿様・おとぼけ殿: no 3D body yet (they fall back to the samurai). They
   // keep their data for later, but the picker/CPU roster pass them over.
+  hannya: { weapon: 'hipSword', url: null, fallback: 'samurai', hidden: true },
+  tengu: { weapon: 'leafFan', url: null, fallback: 'samurai', hidden: true },
   warlord: { url: null, clothing: 'samurai', fallback: 'samurai', scale: 1.0, saya: { a: [0.165, 1.030, 0.235], b: [-0.631, 0.745, 0.235] }, envInt: 1.0, stance: { feet: { inner: { a: 0.30, b: 0.00, yaw: 46 }, outer: { a: -0.46, b: 0.08, yaw: -86 } }, knees: { inner: [0.15, 1.0], outer: [-0.40, 0.92] }, rootShift: { a: 0.12, b: 0 }, drop: 0.13, pitch: 5, yaw: 0, chestTurn: 16, headUp: -2, facePitch: 7, sayaGrip: 0.26, hiltGrip: 0.05, handFwd: 0.02, wristTwist: 1.25, fingerCurl: 1, leftHand: 'saya' }, stanceClip: 'idle', slashClip: 'slashGreat2', deathClip: 'deathSword', hidden: true },
   lord: { url: null, clothing: 'samurai', fallback: 'samurai', scale: 1.0, saya: { a: [0.165, 1.030, 0.235], b: [-0.631, 0.745, 0.235] }, envInt: 1.0, stance: { feet: { inner: { a: 0.30, b: 0.00, yaw: 46 }, outer: { a: -0.46, b: 0.08, yaw: -86 } }, knees: { inner: [0.15, 1.0], outer: [-0.40, 0.92] }, rootShift: { a: 0.12, b: 0 }, drop: 0.13, pitch: 5, yaw: 0, chestTurn: 16, headUp: -2, facePitch: 7, sayaGrip: 0.26, hiltGrip: 0.05, handFwd: 0.02, wristTwist: 1.25, fingerCurl: 1, leftHand: 'saya' }, stanceClip: 'idle', slashClip: 'slashGreat2', deathClip: 'deathSword', hidden: true },
-  jester: { url: null, clothing: 'samurai', fallback: 'samurai', scale: 1.0, saya: { a: [0.165, 1.030, 0.235], b: [-0.631, 0.745, 0.235] }, envInt: 1.0, stance: { feet: { inner: { a: 0.30, b: 0.00, yaw: 46 }, outer: { a: -0.46, b: 0.08, yaw: -86 } }, knees: { inner: [0.15, 1.0], outer: [-0.40, 0.92] }, rootShift: { a: 0.12, b: 0 }, drop: 0.13, pitch: 5, yaw: 0, chestTurn: 16, headUp: -2, facePitch: 7, sayaGrip: 0.26, hiltGrip: 0.05, handFwd: 0.02, wristTwist: 1.25, fingerCurl: 1, leftHand: 'saya' }, stanceClip: 'idle', slashClip: 'slashGreat2', deathClip: 'deathSword', hidden: true },
+  jester: { weapon: 'foldingFan', url: null, clothing: 'samurai', fallback: 'samurai', scale: 1.0, saya: { a: [0.165, 1.030, 0.235], b: [-0.631, 0.745, 0.235] }, envInt: 1.0, stance: { feet: { inner: { a: 0.30, b: 0.00, yaw: 46 }, outer: { a: -0.46, b: 0.08, yaw: -86 } }, knees: { inner: [0.15, 1.0], outer: [-0.40, 0.92] }, rootShift: { a: 0.12, b: 0 }, drop: 0.13, pitch: 5, yaw: 0, chestTurn: 16, headUp: -2, facePitch: 7, sayaGrip: 0.26, hiltGrip: 0.05, handFwd: 0.02, wristTwist: 1.25, fingerCurl: 1, leftHand: 'saya' }, stanceClip: 'idle', slashClip: 'slashGreat2', deathClip: 'deathSword', hidden: true },
 };
 
 /** The four bodies you can pick (the models with a 3D body of their own). */
