@@ -71,7 +71,10 @@ export const FIGHTERS = {
     url: 'assets/ninja.glb',
     clothing: 'kunoichi',
     scale: 0.99,
-    saya: { a: [0.155, 0.990, 0.225], b: [-0.641, 0.705, 0.225] },
+    weaponMount: 'back',
+    sayaBone: 'Spine',
+    saya: { a: [-0.20, 1.59, -0.19], b: [0.11, 0.99, -0.22] },
+    shortBlade: { bladeLen: 0.34, tsukaLen: 0.18, sori: 0.018 },
     envInt: 0.9,
     // 忍者もくノ一と同じ低い構えに揃える（右手は柄、左手は鞘）。
     stance: {
@@ -82,7 +85,7 @@ export const FIGHTERS = {
       knees: { inner: [0.15, 1.0], outer: [-0.40, 0.92] },
       rootShift: { a: 0.13, b: 0 },
       drop: 0.16, pitch: 5, yaw: 0, chestTurn: 16, headUp: -2, facePitch: 7, sayaGrip: 0.26, hiltGrip: 0.05,
-      handFwd: 0.02, wristTwist: 2.0, fingerCurl: 1, leftHand: 'saya',
+      handFwd: 0.02, wristTwist: 2.0, fingerCurl: 1, leftHand: 'free',
     },
     // 忍者も低いしゃがみ構え (Great Sword Crouching 2)。
     stanceClip: 'crouchGreat2', slashClip: 'slashOut', deathClip: 'deathShield2', impactClip: 'impact',
