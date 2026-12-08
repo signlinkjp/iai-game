@@ -84,7 +84,7 @@ export async function createFighter(id, color, opts) {
   const mirror = !!opts.mirror;
   const A = new THREE.Vector3(...cfg.saya.a);
   const B = new THREE.Vector3(...cfg.saya.b);
-  if (mirror) { A.x = -A.x; B.x = -B.x; }
+  if (mirror && cfg.weaponMount !== 'back') { A.x = -A.x; B.x = -B.x; }
   const dir = B.clone().sub(A).normalize();
   const quat = basisFromDir(dir);
   const hips = rig.bones[cfg.sayaBone] || rig.bones.Hips;
@@ -98,11 +98,11 @@ export async function createFighter(id, color, opts) {
   local.decompose(holder.position, holder.quaternion, holder.scale);
   holder.updateMatrixWorld(true);
 
-  const saya = ((cfg.tachi && opts.sayaLongProto) ? opts.sayaLongProto : opts.sayaProto).clone();
+  const saya = (cfg.shortBlade && opts.sayaShortProto ? opts.sayaShortProto : ((cfg.tachi && opts.sayaLongProto) ? opts.sayaLongProto : opts.sayaProto)).clone();
   saya.visible = cfg.showSaya !== false;
   holder.add(saya);
 
-  const katana = ((cfg.tachi && opts.katanaLongProto) ? opts.katanaLongProto : opts.katanaProto).clone();
+  const katana = (cfg.shortBlade && opts.katanaShortProto ? opts.katanaShortProto : ((cfg.tachi && opts.katanaLongProto) ? opts.katanaLongProto : opts.katanaProto)).clone();
   katana.visible = !cfg.hideSwordAtRest;
 
   const env = opts.env;
