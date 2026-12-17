@@ -26,7 +26,9 @@ test('the Mixamo sword clips are on disk and shaped for the stage', () => {
     assert.ok(clip.hipsRest > 0.9 && clip.hipsRest < 1.2, name + ' hips height');
     for (const [bone, entry] of Object.entries(clip.bones)) {
       assert.equal(entry.d.length, clip.frames * 4, `${name}/${bone} keys`);
-      assert.equal(entry.q.length, 4, `${name}/${bone} rest`);
+      // Mixamo のクリップは rest の向き (q) を持つ。BVH から作るクリップは持たない
+      // (rest の向きが単位行列なので dir だけで載る)。
+      if (entry.q) assert.equal(entry.q.length, 4, `${name}/${bone} rest`);
       if (entry.dir) assert.equal(entry.dir.length, 3, `${name}/${bone} dir`);
     }
   }
@@ -50,6 +52,49 @@ test('the Mixamo sword clips are on disk and shaped for the stage', () => {
   assert.ok(stage.includes("plan.kind === 'victory'") && stage.includes('a.katana.visible = true'),
     'after sheathing the tachi stays in the scabbard');
   assert.ok(stage.includes("from './mixamo.js'"));
+});
+
+test('CMU 剣劇の振りかぶり（iaiNukiuchi）が束に入り、侍系の一閃に割り当たっている', () => {
+  const clips = JSON.parse(fs.readFileSync(path.join(root, 'assets/mixamo/clips.json'), 'utf8'));
+  const clip = clips.iaiNukiuchi;
+  assert.ok(clip, 'iaiNukiuchi is in clips.json');
+  // Mixamo のクリップと同じ形（30fps・hips がフレーム数ぶん・共通22ボーン）
+  assert.equal(clip.fps, 30);
+  assert.equal(clip.hips.length, clip.frames);
+  assert.equal(Object.keys(clip.bones).length, 22);
+  assert.ok(clip.hipsRest > 0.9 && clip.hipsRest < 1.2);
+  // ライセンス: CMU（商用可・クレジット不要）のキーフレームだけを同梱し、BVH は置かない
+  assert.match(clip.license, /CMU Mocap/);
+  assert.equal(clip.source, '002_02_07.bvh');
+  assert.ok(!fs.readdirSync(path.join(root, 'assets/mixamo')).some((f) => f.endsWith('.bvh')),
+    'no BVH file is shipped');
+  // 短いクリップ（振りかぶり〜斬り下ろし）で、薄め始め (slashFade[0]) が
+  // 一閃の切り口 (CFG.cutEnd = 0.322 秒) より前にある
+  assert.ok(clip.duration > 0.3 && clip.duration < 0.6, 'windup + swing-down, one beat');
+  assert.ok(FIGHTERS.samurai.slashFade[0] < 0.322, 'the windup peaks before the cut');
+  // 侍・浪人・将軍は CMU、忍者・くノ一はしゃがみ構えなので Mixamo のまま
+  for (const id of ['samurai', 'ronin', 'shogun']) {
+    assert.equal(FIGHTERS[id].slashClip, 'iaiNukiuchi', id + ' cuts with the CMU windup');
+    assert.deepEqual(FIGHTERS[id].slashFade, [0.24, 0.40], id + ' fades the deep fold out early');
+    assert.ok(FIGHTERS[id].slashWeight > 0.5 && FIGHTERS[id].slashWeight < 1, id + ' softens the torso');
+  }
+  for (const id of ['ninja', 'kunoichi']) {
+    assert.notEqual(FIGHTERS[id].slashClip, 'iaiNukiuchi', id + ' keeps the Mixamo slash');
+    assert.equal(FIGHTERS[id].slashFade, undefined, id + ' uses the default fade');
+  }
+  // 舞台は体ごとの薄め方を使い、既定はこれまでと同じ
+  const stage = fs.readFileSync(path.join(root, 'js/stage3d.js'), 'utf8');
+  assert.ok(stage.includes('const [fadeA, fadeB] = a.slashFade || CFG.slashFade;'));
+  assert.ok(stage.includes('const k = a.slashWeight == null ? 1 : a.slashWeight;'));
+  assert.ok(stage.includes('slashFade: [0.58, 0.92],') && stage.includes('slashWeight: 1.0,'));
+  assert.ok(stage.includes('this.slashFade = fcfg.slashFade || CFG.slashFade;'));
+  // 変換表と変換スクリプトがリポジトリにある（BVH から作り直せる）
+  const build = fs.readFileSync('tools/build-cmu-clips.py', 'utf8');
+  assert.ok(build.includes("('iaiNukiuchi', '002_02_07.bvh', 2.90, 0.75, 2.00)"), 'the segment table');
+  assert.ok(fs.existsSync('tools/bvh2clip.py'), 'the BVH converter ships with the repo');
+  // 納刀と被弾はこれまでどおり Mixamo のクリップで繋がる
+  assert.equal(clips.sheath.frames > 10, true);
+  assert.equal(clips.impact.frames > 10, true);
 });
 
 test('the picker shows the four bodies that exist, the rest keep their data', () => {

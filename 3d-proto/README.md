@@ -115,19 +115,35 @@
   (`assets/mixamo/clips.json`) に変換し、`js/mixamo.js` が骨の向き（スイング）を合わせて
   Grab3D の A ポーズ骨格に載せ替えます（ツイストは休ませて破綻を防ぐ）。変換は
   `python3 tools/build-clips.py`（FBX は `attachments/<日付>/` から名前で探します）。
+- **CMU の剣劇モーション（居合の振りかぶり）**: `tools/bvh2clip.py` が CMU Graphics Lab
+  Motion Capture Database（`http://mocap.cs.cmu.edu`、free for all uses）の BVH を同じ形の
+  クリップに変換します。002_02_07（剣劇・120fps・18.8秒）から `--start/--dur/--speed` で
+  区間を切り出し、`iaiNukiuchi`（0.37 秒）は**上段へ振りかぶって斬り下ろす胴と胸**。
+  一閃の切り口が 0.32 秒なので、2 倍速にして 0.24 秒で振りかぶり切るようにしています。
+  変換元の BVH は再配布できないため、**変換済みのキーフレームだけ**を `clips.json` に
+  入れます（`python3 tools/build-cmu-clips.py --check` で食い違いを確認、BVH は
+  `CMU_BVH_DIR` か `/workspace/downloads/motion-sources/cmu-bvh-samples` から読みます）。
+  納刀と残心にも CMU の区間を当ててみましたが、002_02_09 は歩きながら体が回るため
+  鞘口 IK と噛み合わず、002_02_07 の腰への収めも刀身が前腕を貫いたので、
+  **納刀は Mixamo の Sheathing Sword のまま**にしています。
 - **どの体がどのクリップを使うか**（`js/fighter-config.js` の `stanceClip` / `slashClip` /
-  `deathClip` / `impactClip`）:
+  `deathClip` / `impactClip` / `slashFade` / `slashWeight`）:
 
   | 体 | 見合い | 一閃 | 倒れる |
   | --- | --- | --- | --- |
-  | 侍・浪人 | `idleGreat2`（Great Sword Idle 2） | `slashGreat3`（Great Sword Slash 3） | `deathSword` |
+  | 侍・浪人 | `idleGreat2`（Great Sword Idle 2） | `iaiNukiuchi`（CMU 剣劇の振りかぶり） | `deathSword` |
   | 忍者 | `crouchGreat2`（Great Sword Crouching 2） | `slashOut` | `deathShield2` |
   | くノ一 | `crouchShield`（Sword And Shield Crouch Idle） | `slashShield` | `deathShield2` |
-  | 将軍（hidden） | `idleGreat2` | `slashGreat2` | `deathBack` |
+  | 将軍（hidden） | `idleGreat2` | `iaiNukiuchi` | `deathBack` |
 
   見合いのクリップは胴と頭に 0.38 の重さでだけ乗り、脚・足・手元（柄と鞘を握る手）は
   `js/stage3d.js` の手続きが作ります。忍者・くノ一はしゃがみ構えのクリップなので、
   上体が低い構えのまま呼吸します。
+- **一閃の CMU クリップの重み**: 一閃は胴と頭にだけクリップを乗せ（腕は刀の軌道へ IK、
+  脚は踏み込みの手続き）、`slashFade` で薄める時刻、`slashWeight` で効き具合を体ごとに
+  決めます。侍・浪人・将軍は `slashFade` [0.24, 0.40] / `slashWeight` 0.85 で、
+  振りかぶり（0.24 秒）までは CMU のまま、斬り下ろしの前屈が深くなりすぎる前に
+  手続きの一閃へ戻します。忍者・くノ一は既定（[0.58, 0.92] / 1.0）のまま Mixamo の斬撃。
 - **被弾（`impactClip` = Great Sword Impact）**: 刃が当たった瞬間、上体だけが仰け反ります。
   倒れのクリップ（`deathShield2` ほか）の 0 秒目はまだ立ち姿なので、切り口の 0.46 秒だけ
   仰け反りを重ねて薄く抜き、脚が崩れる前に消します（`RECOIL`）。重みはクリップの時間だけで
@@ -177,6 +193,8 @@ node tools/build-3d-proto.mjs     # 3d-proto/index.html と www/ を再生成（
 node --test tests/basic.test.mjs tests/3d-integration.test.mjs
 python3 tools/e2e-3d.py           # Playwright 390x844 で通しプレイ（要 playwright）
 python3 tools/e2e-3d-rounds.py    # 2本目以降の見合いカメラ・3Dオープニング・コンソール0件
+python3 tools/e2e-3d-iai-mocap.py /path/to/out   # 構え→抜刀/斬撃(連続18コマ)→納刀→残心の確認撮影
+python3 tools/build-cmu-clips.py --check        # clips.json の CMU 区間が変換表と一致するか
 ```
 
 ## 試遊版について

@@ -44,6 +44,10 @@ const CFG = {
   raiseEnd: 0.252,
   cutEnd: 0.322,
   followEnd: 0.46,
+  // 斬撃のクリップを薄め始める時刻。CMU の居合は斬り下ろしのあと深く前屈するので、
+  // 体ごとの `slashFade` / `slashWeight` で早めに抜き、手続きの踏み込みに戻す。
+  slashFade: [0.58, 0.92],
+  slashWeight: 1.0,
   idleBreath: 1.0,
   trailLife: 1.1,
 };
@@ -342,6 +346,9 @@ class Actor {
     this.slashClip = fcfg.slashClip || 'slashGreat';
     this.deathClip = fcfg.deathClip || 'deathBack';
     this.impactClip = fcfg.impactClip || 'impact';
+    // 斬撃クリップの効き具合（CMU の居合は前屈が深いので、体ごとに薄める）
+    this.slashFade = fcfg.slashFade || CFG.slashFade;
+    this.slashWeight = fcfg.slashWeight == null ? CFG.slashWeight : fcfg.slashWeight;
     this.sheathStart = null;
   }
 
@@ -1010,9 +1017,11 @@ export class Stage3D {
     if (isWinner) {
       const clip = clips[a.slashClip] || clips.slashGreat;
       if (!clip) return null;
-      const w = smoothstep(0.02, 0.11, u) * (1 - smoothstep(0.58, 0.92, u));
+      const [fadeA, fadeB] = a.slashFade || CFG.slashFade;
+      const w = smoothstep(0.02, 0.11, u) * (1 - smoothstep(fadeA, fadeB, u));
       if (w <= 0.002 || a.noDraw) return null;
-      return { clip, t: Math.max(0, u - 0.02), weight: w, groups: { torso: 1, head: 0.9, arms: 0, legs: 0 } };
+      const k = a.slashWeight == null ? 1 : a.slashWeight;
+      return { clip, t: Math.max(0, u - 0.02), weight: w, groups: { torso: k, head: 0.9 * k, arms: 0, legs: 0 } };
     }
     if (a.mode === 'fouler') return null;
     // かわす側: 刃が近づいた瞬間、上体だけが反射で仰け反る（脚と構えは手続きのまま）

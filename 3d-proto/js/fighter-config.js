@@ -42,7 +42,11 @@ export const FIGHTERS = {
       handFwd: 0.02, wristTwist: 1.25, fingerCurl: 1, leftHand: 'saya',
     },
     // 2026-12-06 の追加分: 立ち構えは Great Sword Idle 2、斬撃は切れのいい Great Sword Slash 3。
-    stanceClip: 'idleGreat2', slashClip: 'slashGreat3', deathClip: 'deathSword', impactClip: 'impact',
+    // 2026-12-17: 一閃の振りかぶりは CMU 剣劇（002_02_07）の居合へ差し替え。
+    // iaiNukiuchi = 振りかぶり→斬り下ろし（0.30 秒で切り口、一閃の 0.32 秒に合う）。
+    // 納刀・勝ち名乗りは鞘口 IK が合う Mixamo のクリップのまま。
+    stanceClip: 'idleGreat2', slashClip: 'iaiNukiuchi', deathClip: 'deathSword', impactClip: 'impact',
+    slashFade: [0.24, 0.40], slashWeight: 0.85,
   },
   kunoichi: {
     url: 'assets/kunoichi.glb',
@@ -109,7 +113,8 @@ export const FIGHTERS = {
       drop: 0.13, pitch: 5, yaw: 0, chestTurn: 16, headUp: -2, facePitch: 7, sayaGrip: 0.26, hiltGrip: 0.05,
       handFwd: 0.02, wristTwist: 1.25, fingerCurl: 1, leftHand: 'saya',
     },
-    stanceClip: 'idleGreat2', slashClip: 'slashGreat2', deathClip: 'deathBack', impactClip: 'impact',
+    stanceClip: 'idleGreat2', slashClip: 'iaiNukiuchi', deathClip: 'deathBack', impactClip: 'impact',
+    slashFade: [0.24, 0.40], slashWeight: 0.85,
     hidden: true,
   },
   // Not yet modelled — these three fall back to the samurai model.
@@ -135,8 +140,9 @@ export const FIGHTERS = {
       drop: 0.13, pitch: 5, yaw: 0, chestTurn: 16, headUp: -2, facePitch: 7, sayaGrip: 0.26, hiltGrip: 0.05,
       handFwd: 0.02, wristTwist: 1.25, fingerCurl: 1, leftHand: 'saya',
     },
-    // 浪人も一閃は Great Sword Slash 3（Combo は振りかぶりが長く、切り口に間に合わない）。
-    stanceClip: 'idleGreat2', slashClip: 'slashGreat3', deathClip: 'deathSword', impactClip: 'impact',
+    // 浪人も一閃は CMU の居合（振りかぶり→斬り下ろし）。納刀は侍と同じ Mixamo の Sheathing Sword。
+    stanceClip: 'idleGreat2', slashClip: 'iaiNukiuchi', deathClip: 'deathSword', impactClip: 'impact',
+    slashFade: [0.24, 0.40], slashWeight: 0.85,
   },
   // 武将侍・殿様・おとぼけ殿: no 3D body yet (they fall back to the samurai). They
   // keep their data for later, but the picker/CPU roster pass them over.
