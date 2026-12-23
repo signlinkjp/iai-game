@@ -886,7 +886,9 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
   /* ===== 一本決着リザルト（次の一本へ / 通信Ready・10秒カウント） ===== */
   #roundResult{position:absolute;inset:0;z-index:24;display:none;align-items:center;justify-content:center;
     padding:16px;background:rgba(8,6,5,.68);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);}
-  #roundResult.show{display:flex;}
+  #roundResult.show{display:flex;animation:rrFadeIn .22s ease-out both;}
+  @keyframes rrFadeIn{from{opacity:0;}to{opacity:1;}}
+  @media(prefers-reduced-motion:reduce){#roundResult.show{animation:none;}}
   .rr-card{width:min(100%,360px);max-height:100%;overflow-y:auto;text-align:center;
     background:linear-gradient(160deg,rgba(30,23,21,.97),rgba(14,10,9,.98));border:2px solid rgba(255,183,3,.6);
     border-radius:18px;padding:14px 14px 12px;box-shadow:0 18px 46px rgba(0,0,0,.6);}
@@ -4458,11 +4460,11 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     if (typeof loseRt !== 'number' || !isFinite(loseRt)) return 'reasonTimeout';
     return 'reasonFastest';
   }
-  // 斬撃演出（2D koukaniFX / 3Dの一閃）を少し見せてからリザルトを出す
+  // 斬撃演出（2D koukaniFX / 3Dの一閃）と残心の余韻を見せてからリザルトを出す
   function showRoundResult(kind, opts) {
     opts = opts || {};
     rrClearReveal();
-    const delay = (opts.delay === undefined) ? 480 : opts.delay;
+    const delay = (opts.delay === undefined) ? 1980 : opts.delay;
     RR.revealTimer = setTimeout(() => {
       RR.revealTimer = null;
       if (G.phase === 'finished') return;

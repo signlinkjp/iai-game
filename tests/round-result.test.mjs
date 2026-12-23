@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import vm from 'node:vm';
 
 const html = fs.readFileSync('index.html', 'utf8');
 
@@ -47,7 +48,7 @@ test('ローカル戦は「次の一本へ」を押すまで次へ進まない�
 
 test('斬撃演出を少し見せてからリザルトを出す（2D koukaniFX / 3Dの一閃を隠さない）', () => {
   const sched = sliceBetween('function showRoundResult(kind, opts) {', 'function rrReveal(kind, opts) {');
-  assert.match(sched, /const delay = \(opts\.delay === undefined\) \? 480 : opts\.delay;/);
+  assert.match(sched, /const delay = \(opts\.delay === undefined\) \? 1980 : opts\.delay;/);
   assert.match(sched, /RR\.revealTimer = setTimeout\(\(\) => \{/);
   assert.match(sched, /if \(G\.phase === 'finished'\) return;/);
   assert.match(sched, /rrReveal\(kind, Object\.assign\(\{\}, opts, \{ revealDelay: delay \}\)\);/);
@@ -154,4 +155,58 @@ test('リザルト文言（理由・ボタン・Ready・10秒カウント）は�
   assert.equal(rows.ja[idx('rrNext')], '次の一本へ');
   assert.equal(rows.en[idx('rrNext')], 'Next round');
   assert.match(rows.ja[idx('rrAutoIn')], /10|{s}/);
+});
+
+test('結果表示までの残心は1980ms・途中退出や再予約では古い表示を出さない', () => {
+  const src = sliceBetween('function showRoundResult(kind, opts) {', 'function rrReveal(kind, opts) {');
+  const timers = new Map();
+  let clock = 0, id = 0, active = true;
+  const revealed = [];
+  const ctx = {
+    RR: { revealTimer: null },
+    G: { phase: 'resolved' },
+    $: () => ({ classList: { contains: () => active } }),
+    setTimeout: (fn, ms) => { timers.set(++id, { fn, at: clock + ms }); return id; },
+    clearTimeout: key => timers.delete(key),
+    rrClearReveal: () => { timers.delete(ctx.RR.revealTimer); ctx.RR.revealTimer = null; },
+    rrReveal: (kind, opts) => revealed.push({ kind, delay: opts.revealDelay }),
+  };
+  vm.createContext(ctx);
+  vm.runInContext(src, ctx);
+  function advance(ms) {
+    clock += ms;
+    for (const [key, item] of timers) if (item.at <= clock) { timers.delete(key); item.fn(); }
+  }
+  for (const kind of ['local', 'qr', 'onl']) {
+    ctx.showRoundResult(kind, {});
+    const before = revealed.length;
+    advance(1979);
+    assert.equal(revealed.length, before);
+    advance(1);
+    assert.deepEqual(revealed.at(-1), { kind, delay: 1980 });
+    assert.equal(revealed.length, before + 1);
+  }
+  ctx.showRoundResult('local', {});
+  advance(1000);
+  ctx.showRoundResult('qr', {});
+  advance(980);
+  assert.equal(revealed.length, 3);
+  advance(1000);
+  assert.equal(revealed.length, 4);
+  ctx.showRoundResult('local', {});
+  ctx.rrClearReveal();
+  advance(1980);
+  assert.equal(revealed.length, 4);
+  ctx.showRoundResult('local', {});
+  active = false;
+  advance(1980);
+  assert.equal(revealed.length, 4);
+  active = true;
+  ctx.G.phase = 'finished';
+  ctx.showRoundResult('local', {});
+  advance(1980);
+  assert.equal(revealed.length, 4);
+  assert.match(html, /#roundResult\.show\{display:flex;animation:rrFadeIn \.22s ease-out both;\}/);
+  assert.match(html, /@media\(prefers-reduced-motion:reduce\)\{#roundResult\.show\{animation:none;\}\}/);
+  assert.equal(Math.max(5000, 10000 - 1980), 8020);
 });
