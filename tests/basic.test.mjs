@@ -263,3 +263,56 @@ test('all 12 locales carry the online battle wording', () => {
     row.forEach((v, i) => assert.ok(typeof v === 'string' && v.trim().length > 0, `${lang}:${keys[i]} is empty`));
   }
 });
+
+test('2D iaido cut FX uses koukaniFX sprite sheets with a full-screen cover canvas', () => {
+  const html = fs.readFileSync('index.html', 'utf8');
+  // koukaniFX の書き出しを512pxセルに再パックした軽量 WebP スプライトシート（商用OK・クレジット不要）
+  const sheets = ['assets/fx/koukanifx/iai_cut_color.webp', 'assets/fx/koukanifx/iai_cut_mono.webp'];
+  let total = 0;
+  for (const f of sheets) {
+    assert.ok(fs.existsSync(f), `missing ${f}`);
+    const size = fs.statSync(f).size;
+    assert.ok(size > 8000, `${f} looks empty`);
+    total += size;
+  }
+  assert.ok(total <= 1024 * 1024, `FX sprite sheets must stay light (got ${total} bytes)`);
+  // 全画面 cover キャンバス。HUD・合図バナー・スピードボード・操作ボタンの上に置く
+  assert.match(html, /<canvas id="cutFx" aria-hidden="true"><\/canvas>/);
+  assert.match(html, /#cutFx\{position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:14;/);
+  assert.match(html, /#battleScreen \.hud-top, #battleScreen \.pro-roster, #battleScreen \.signal-banner,\s*\n\s*#battleScreen \.speed-board, #battleScreen \.controls\{z-index:22;\}/);
+  // 交点（両侍の中間・胸の高さ）から画面の四辺を覆う正方形スケール → 四角い枠が出ない
+  assert.match(html, /const side = 2 \* Math\.max\(cx, cr\.width - cx, cy, cr\.height - cy\) \* 1\.02;/);
+  assert.match(html, /cy = \(sr\.bottom - padB - ih\) \+ ih \* 0\.265;/);
+  // 白黒インパクト2コマ → 斬撃＋閃光22コマ（24fps・hold は koukaniFX スプライトシートJSONのまま）
+  assert.match(html, /holds: \[1, 1, 1, 2, 1, 1, 1, 1, 2, 2, 1, 1, 2, 3, 2\]/);
+  assert.match(html, /frames: 2, alpha: 0\.92/);
+  assert.match(html, /function playCutFx\(/);
+  assert.match(html, /function stopCutFx\(/);
+  assert.match(html, /function cutFxGeometry\(/);
+  // 2D の決着演出はすべて playCutFx（勝った側に合わせて左右反転）を通る
+  for (const call of ['playCutFx(!isP1)', "playCutFx(winner !== 'p1')", 'playCutFx(false)',
+    'playCutFx(Number(p.winner) !== ONL.mySeat)', 'playCutFx(!winnerIsMe)']) {
+    assert.ok(html.includes(call), `missing ${call}`);
+  }
+  // 演出OFF・お手付き・reduced-motion 用に従来の白フラッシュ＋斬撃ラインも残す
+  assert.match(html, /function legacySlashFx\(/);
+  assert.match(html, /function clearVictoryFx\(\)\{\s*\n\s*stopCutFx\(\);/);
+});
+
+test('the 必殺演出 setting (ON/OFF) is stored, localised in 12 languages, and resets with the rest', () => {
+  const html = fs.readFileSync('index.html', 'utf8');
+  assert.match(html, /username:'', fx: true \};/);
+  assert.match(html, /segFx: \['fx', \[\{ v: true, k: 'on' \}, \{ v: false, k: 'off' \}\]\]/);
+  assert.match(html, /id="segFx"/);
+  assert.match(html, /data-i18n="optFx"/);
+  assert.match(html, /function cutFxEnabled\(\) \{ return S\.fx !== false && !cutFxReduced\(\); \}/);
+  // 47号: 全12言語にラベルがあること
+  const i = html.indexOf('const CUT_FX_I18N = {');
+  assert.ok(i > 0, 'CUT_FX_I18N not found');
+  const rows = Function('return ' + html.slice(i + 'const CUT_FX_I18N = '.length, html.indexOf('};', i) + 1))();
+  assert.deepEqual(Object.keys(rows).sort(), ['de', 'en', 'es', 'fr', 'it', 'ja', 'ko', 'pt', 'th', 'vi', 'zh-Hans', 'zh-Hant']);
+  for (const [lang, row] of Object.entries(rows)) {
+    assert.ok(typeof row.optFx === 'string' && row.optFx.trim(), `${lang}: optFx is empty`);
+    assert.ok(typeof row.optFxHint === 'string' && row.optFxHint.trim(), `${lang}: optFxHint is empty`);
+  }
+});

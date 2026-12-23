@@ -109,3 +109,12 @@ CPU戦・2人対戦・4人一斉早抜きの合図は従来どおり端末内の
 python3 tools/lineup-check.py          # 全12言語の表記＋6編成の起動/入力/勝敗/履歴/エラー0
 python3 tools/lineup-check.py --headed # 画面を見ながら
 ```
+
+## 2D版 居合カット演出：koukaniFX（2026-12-23・feat/iai-2d-koukanifx）
+- 2D版の決着（一撃）演出を **koukaniFX**（852話 / https://852wa.github.io/koukaniFX/ ・Apache-2.0・書き出し素材は商用OK／クレジット不要）のスプライトシートに差し替え。3D版（feat/iai-3d-mocap）には入れていない
+- 構成：白黒インパクトフレーム2コマ（83ms）→ 斬撃「交差」＋閃光「十字」22コマ・24fps（0.917秒）。`playCutFx(mirror)` で勝った側に合わせて左右反転（左が勝てば左→右、右が勝てば右→左）
+- 素材：`assets/fx/koukanifx/iai_cut_color.webp`（2048×2048・512pxセル×15コマ・521KB）＋ `iai_cut_mono.webp`（1024×512・2コマ・15KB）＝合計 536KB。koukaniFX の 1080×1080 透過PNG連番を再パックしたもの
+- 描画：`#cutFx`（対戦画面いっぱいの canvas・z-index 14）へ **cover** で描く。交点＝両侍の中間・胸の高さ（スピードボード表示後のレイアウトから自動計算）で、正方形が画面の四辺を覆うので枠が見えない
+- HUD・「一本!!」バナー・スピードボード・操作ボタンは z-index 22 の上に置き、文字やボタンを隠さない。演出後は canvas をクリアして余韻だけ残す
+- 設定「表示 › 必殺演出 ON/OFF」（既定ON・全12言語）。OFF・お手付き・`prefers-reduced-motion` では従来の白フラッシュ＋斬撃ラインに戻る
+- 差し替え箇所：`resolveRound` / `resolvePro` / `onlLocalFx` / `onlFxUnlessLocal` / `qrLocalSlashFx` / `qrGuestRound`（すべて `playCutFx(...)` 経由）

@@ -829,6 +829,13 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
   .vic-round-row.pro .mr{color:#efe7db;white-space:nowrap;}
   .vic-round-row.pro .mr.win{color:#ffd166;font-weight:900;}
   .vic-round-row.pro .mr.foul{color:#ff9482;}
+
+  /* ===== koukaniFX 2D居合カット演出（2026-12-23） =====
+     #cutFx は対戦画面の全画面 cover キャンバス（z:14）。
+     その上に HUD・合図バナー・スピードボード・操作ボタンを置き、文字やボタンを隠さない。 */
+  #cutFx{position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:14; display:block;}
+  #battleScreen .hud-top, #battleScreen .pro-roster, #battleScreen .signal-banner,
+  #battleScreen .speed-board, #battleScreen .controls{z-index:22;}
 </style>
 </head>
 <body>
@@ -1019,6 +1026,8 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
         </button>
       </div>
     </div>
+    <!-- koukaniFX 2D居合カット演出（全画面cover・HUD/ボタンはこの上） -->
+    <canvas id="cutFx" aria-hidden="true"></canvas>
   </section>
 
   <!-- ===================== 戦績・ランキング ===================== -->
@@ -1112,6 +1121,8 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
           <div class="group-t" data-i18n="gDisplay">表示</div>
           <div class="srow"><div><div class="lab" data-i18n="optFont">文字サイズ</div><div class="hint" data-i18n="optFontHint">画面全体に反映</div></div>
             <div class="seg" id="segFont"></div></div>
+          <div class="srow"><div><div class="lab" data-i18n="optFx">必殺演出</div><div class="hint" data-i18n="optFxHint">斬撃エフェクト・フラッシュ</div></div>
+            <div class="seg" id="segFx"></div></div>
           <div class="srow"><div><div class="lab" id="languageLabel" data-i18n="optLang">言語</div><div class="hint" data-i18n="optLangHint">Language</div></div>
             <div id="segLang"><select id="languageSelect" aria-labelledby="languageLabel"></select></div></div>
         </div>
@@ -1900,6 +1911,23 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
   };
   for (const [lang, ov] of Object.entries(ROLE_2026_12)) Object.assign(I18N[lang], ov);
 
+  // 設定：必殺演出（koukaniFX カット演出）のON/OFF。全12言語。
+  const CUT_FX_I18N = {
+    ja: { optFx: '必殺演出', optFxHint: '斬撃エフェクト・フラッシュ' },
+    en: { optFx: 'Cut-in effects', optFxHint: 'Slash effects & flash' },
+    'zh-Hans': { optFx: '必杀演出', optFxHint: '斩击特效与闪光' },
+    'zh-Hant': { optFx: '必殺演出', optFxHint: '斬擊特效與閃光' },
+    ko: { optFx: '필살 연출', optFxHint: '참격 이펙트·플래시' },
+    es: { optFx: 'Efectos de corte', optFxHint: 'Efectos de tajo y destello' },
+    fr: { optFx: 'Effets de coupe', optFxHint: 'Effets de tranche et flash' },
+    de: { optFx: 'Schnitt-Effekte', optFxHint: 'Schnitt-Effekte & Blitz' },
+    pt: { optFx: 'Efeitos de corte', optFxHint: 'Efeitos de golpe e flash' },
+    it: { optFx: 'Effetti di taglio', optFxHint: 'Effetti e flash del taglio' },
+    th: { optFx: 'เอฟเฟกต์ผ่าฟัน', optFxHint: 'เอฟเฟกต์การฟันและแฟลช' },
+    vi: { optFx: 'Hiệu ứng chém', optFxHint: 'Hiệu ứng chém và chớp sáng' }
+  };
+  for (const [lang, ov] of Object.entries(CUT_FX_I18N)) Object.assign(I18N[lang], ov);
+
   // Updated rules and accessibility text in all supported locales.
   const policyText = {
     ja:['見合い中はBGM・効果音が止まります。1.5〜15秒後の合図で抜刀してください。','無料：CPU初級・1台2人戦・オンライン2人戦。PRO：CPU中級・達人、2〜4人戦・トーナメント・フレンド部屋。','CPU戦（初級のみ）','CPU中級・達人','初級無料・中級／達人はPRO · 3本先取','PROを購入','購入を復元','PRO購入済み','CPU中級・達人にはPROが必要です。','WebではCPU初級のみ。PRO購入・復元はiOSアプリで。','購入状況を確認できませんでした。'],
@@ -2266,7 +2294,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     ROOM_KEYS.forEach((k, i) => { if (row[i] != null) d[k] = row[i]; });
   }
 
-  const DEFAULTS = { se: true, bgm: true, vib: true, fs: 'sm', lang: 'ja', skipOp: false, fighter:'samurai', armor:'blue', username:'' };
+  const DEFAULTS = { se: true, bgm: true, vib: true, fs: 'sm', lang: 'ja', skipOp: false, fighter:'samurai', armor:'blue', username:'', fx: true };
   const FS_VAL = { sm: 1.3, md: 1.45, lg: 1.6 };
 
   function loadSettings() {
@@ -2563,6 +2591,184 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
   if (ctx2d) drawBg();
 
   /* ============================================================
+     3b) koukaniFX 2D居合カット演出（IAI!! 2D版だけ）
+     - koukaniFX（852話 / Apache-2.0、書き出し素材は商用OK・クレジット不要）の
+       1080×1080 透過PNG連番（斬撃「交差」＋閃光「十字」／白黒インパクトフレーム）を
+       512pxセルに再パックした WebP スプライトシート（合計 約530KB）。
+     - 対戦画面いっぱいの canvas に cover で描く（四角い枠を見せない）。
+       交点＝両侍の中間・胸の高さ（スピードボード表示後の立ち位置から算出）。
+     - 1〜2コマ目（83ms）は白黒インパクトフレーム、その後 0.9秒で斬撃が消えて余韻を残す。
+     - 設定「必殺演出」OFF / prefers-reduced-motion のときは従来の白フラッシュに戻す。
+     ============================================================ */
+  const CUT_FX = {
+    cv: null, ctx: null, raf: 0, token: 0, playing: false, mirror: false, start: 0,
+    geo: null, drawnSlot: -1, imgs: {}, warmed: false,
+    color: {
+      src: 'assets/fx/koukanifx/iai_cut_color.webp', cols: 4, cell: 512, fps: 24, total: 22,
+      // koukaniFX スプライトシートJSONの start/hold（15コマ・合計22コマ）
+      holds: [1, 1, 1, 2, 1, 1, 1, 1, 2, 2, 1, 1, 2, 3, 2]
+    },
+    mono: {
+      src: 'assets/fx/koukanifx/iai_cut_mono.webp', cols: 2, cell: 512, frames: 2, alpha: 0.92
+    }
+  };
+  const CUT_COLOR_SLOT = (() => {
+    const out = [];
+    CUT_FX.color.holds.forEach((hold, cell) => { for (let i = 0; i < hold; i++) out.push(cell); });
+    return out;
+  })();
+  function preloadCutFx() {
+    [['color', CUT_FX.color.src], ['mono', CUT_FX.mono.src]].forEach(([key, src]) => {
+      if (CUT_FX.imgs[key]) return;
+      const im = new Image();
+      im.decoding = 'async';
+      im.src = src;
+      // 初回の drawImage でデコードが走らないよう、読み込み時に前もってデコードしておく
+      try { if (im.decode) im.decode().catch(() => {}); } catch (e) {}
+      CUT_FX.imgs[key] = im;
+    });
+  }
+  preloadCutFx();
+
+  // 画像のデコードとキャンバスの初回描画（テクスチャ生成）を、見合いの待ち時間のうちに済ませておく。
+  // 本番の一撃で最初の1枚がカクつかないようにするためのウォームアップ（透明になるので目には見えない）。
+  function warmCutFx() {
+    if (CUT_FX.warmed) return;
+    const cv = $('cutFx');
+    if (!cv) return;
+    const im = CUT_FX.imgs.color, mo = CUT_FX.imgs.mono;
+    if (!im || !mo || !im.complete || !im.naturalWidth || !mo.complete || !mo.naturalWidth) return;
+    if (!CUT_FX.ctx) { try { CUT_FX.ctx = cv.getContext('2d'); } catch (e) { return; } }
+    const r = cv.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
+    const ctx = CUT_FX.ctx;
+    try {
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, r.width, r.height);
+      ctx.globalAlpha = 0.01;
+      ctx.drawImage(im, 0, 0, 512, 512, 0, 0, r.width, r.height);
+      ctx.drawImage(mo, 0, 0, 512, 512, 0, 0, r.width, r.height);
+      ctx.globalAlpha = 1;
+      ctx.clearRect(0, 0, r.width, r.height);
+    } catch (e) {}
+    CUT_FX.warmed = true;
+  }
+
+  function cutFxReduced() {
+    try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; }
+  }
+  function cutFxEnabled() { return S.fx !== false && !cutFxReduced(); }
+
+  // 従来の白フラッシュ＋斬撃ライン（演出OFF・お手付き・reduced-motion 用）
+  function legacySlashFx() {
+    const flash = $('slashFlash');
+    if (flash) {
+      flash.style.transition = 'none'; flash.style.opacity = '0.72';
+      setTimeout(() => { flash.style.transition = 'opacity .18s ease'; flash.style.opacity = '0'; }, 70);
+    }
+    const impact = $('impact');
+    if (impact) { impact.classList.remove('hit'); void impact.offsetWidth; impact.classList.add('hit'); }
+  }
+  function shakeArena() {
+    const arena = $('arena');
+    if (arena) { arena.classList.remove('shake'); void arena.offsetWidth; arena.classList.add('shake'); setTimeout(() => arena.classList.remove('shake'), 430); }
+  }
+
+  // 斬撃の交点（cover の中心）。スピードボードが出て立ち位置が上がった後のレイアウトで測る。
+  // （最初の rAF で呼ばれる：resolveRound のDOM更新（速度ボード表示・ダッシュ）が済んだ後の配置）
+  function cutFxGeometry() {
+    const cv = CUT_FX.cv;
+    if (!cv) return null;
+    const cr = cv.getBoundingClientRect();
+    if (!cr.width || !cr.height) return null;
+    const cx = cr.width / 2;
+    const stage = document.querySelector('.samurai-stage');
+    const img = document.querySelector('#samuraiLeft img') || document.querySelector('#samuraiRight img');
+    let cy = cr.height * 0.5;
+    if (stage && img) {
+      const sr = stage.getBoundingClientRect();
+      const padB = parseFloat(getComputedStyle(stage).paddingBottom) || 0;
+      const ih = img.offsetHeight || 0;
+      if (ih > 60) {
+        // 侍の画像下辺＝ステージ下辺−下パディング。胸（画像の上から26.5%）を交点にする。
+        cy = (sr.bottom - padB - ih) + ih * 0.265;
+      }
+    }
+    cy = Math.max(0, Math.min(cr.height, cy));
+    // 交点から画面の四辺すべてを覆う正方形（×1.02）→ スプライトの枠が画面内に出ない。
+    const side = 2 * Math.max(cx, cr.width - cx, cy, cr.height - cy) * 1.02;
+    return { cx: cx, cy: cy, side: side, w: cr.width, h: cr.height };
+  }
+
+  function drawCutFxSlot(slot) {
+    const ctx = CUT_FX.ctx, geo = CUT_FX.geo;
+    if (!ctx || !geo) return;
+    ctx.save();
+    ctx.clearRect(0, 0, geo.w, geo.h);
+    if (CUT_FX.mirror) { ctx.translate(geo.w, 0); ctx.scale(-1, 1); }
+    const dx = geo.cx - geo.side / 2, dy = geo.cy - geo.side / 2;
+    const mono = CUT_FX.mono, col = CUT_FX.color;
+    const monoImg = CUT_FX.imgs.mono, colImg = CUT_FX.imgs.color;
+    if (slot < mono.frames) {
+      if (monoImg && monoImg.complete && monoImg.naturalWidth) {
+        ctx.globalAlpha = mono.alpha;
+        ctx.drawImage(monoImg, slot * mono.cell, 0, mono.cell, mono.cell, dx, dy, geo.side, geo.side);
+      }
+    } else if (colImg && colImg.complete && colImg.naturalWidth) {
+      ctx.globalAlpha = 1;
+      const cell = CUT_COLOR_SLOT[Math.min(slot, CUT_COLOR_SLOT.length - 1)];
+      ctx.drawImage(colImg, (cell % col.cols) * col.cell, Math.floor(cell / col.cols) * col.cell, col.cell, col.cell, dx, dy, geo.side, geo.side);
+    }
+    ctx.restore();
+  }
+
+  function stopCutFx() {
+    CUT_FX.token++;
+    CUT_FX.playing = false;
+    if (CUT_FX.raf) { cancelAnimationFrame(CUT_FX.raf); CUT_FX.raf = 0; }
+    CUT_FX.drawnSlot = -1;
+    const ctx = CUT_FX.ctx;
+    if (ctx && CUT_FX.cv) {
+      try { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, CUT_FX.cv.width, CUT_FX.cv.height); ctx.restore(); } catch (e) {}
+    }
+  }
+
+  // 斬撃の一撃を再生（mirror=true で右の侍の斬撃＝右→左）。
+  function playCutFx(mirror) {
+    if (!cutFxEnabled()) return false;
+    if (!CUT_FX.cv) CUT_FX.cv = $('cutFx');
+    if (!CUT_FX.cv) return false;
+    if (!CUT_FX.ctx) { try { CUT_FX.ctx = CUT_FX.cv.getContext('2d'); } catch (e) { CUT_FX.ctx = null; } }
+    const ctx = CUT_FX.ctx, cv = CUT_FX.cv;
+    if (!ctx) return false;
+    if (!CUT_FX.imgs.color) preloadCutFx();
+    const rect = cv.getBoundingClientRect();
+    if (!rect.width || !rect.height) return false;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    cv.width = Math.round(rect.width * dpr); cv.height = Math.round(rect.height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.imageSmoothingEnabled = true;
+    try { ctx.imageSmoothingQuality = 'high'; } catch (e) {}
+    CUT_FX.geo = null; CUT_FX.mirror = !!mirror; CUT_FX.start = 0; CUT_FX.drawnSlot = -1; CUT_FX.playing = true;
+    const token = ++CUT_FX.token;
+    if (CUT_FX.raf) cancelAnimationFrame(CUT_FX.raf);
+    const step = (ts) => {
+      if (!CUT_FX.playing || token !== CUT_FX.token) return;
+      if (!CUT_FX.geo) { const g = cutFxGeometry(); if (g) CUT_FX.geo = g; }
+      if (!CUT_FX.start) CUT_FX.start = ts;
+      const elapsed = ts - CUT_FX.start;
+      const slot = Math.floor(elapsed * CUT_FX.color.fps / 1000);
+      if (slot >= CUT_FX.color.total) { stopCutFx(); return; }
+      if (slot !== CUT_FX.drawnSlot) { CUT_FX.drawnSlot = slot; drawCutFxSlot(slot); }
+      CUT_FX.raf = requestAnimationFrame(step);
+    };
+    CUT_FX.raf = requestAnimationFrame(step);
+    return true;
+  }
+
+  /* ============================================================
      4) i18n 適用
   ============================================================ */
   function escHtml(value) {
@@ -2666,6 +2872,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
       segBgm: ['bgm', [{ v: true, k: 'on' }, { v: false, k: 'off' }]],
       segVib: ['vib', [{ v: true, k: 'on' }, { v: false, k: 'off' }]],
       segFont: ['fs', [{ v: 'sm', k: 'fSm' }, { v: 'md', k: 'fMd' }, { v: 'lg', k: 'fLg' }]],
+      segFx: ['fx', [{ v: true, k: 'on' }, { v: false, k: 'off' }]],
       segOp: ['skipOp', [{ v: false, k: 'opShow' }, { v: true, k: 'opSkip2' }]]
     };
     Object.keys(map).forEach(idBox => {
@@ -3177,6 +3384,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     const chip = $('rtChip'); if (chip) chip.classList.remove('show');
     setWaitingSignal();
     renderDots();
+    warmCutFx();
     if (isMultiMatch()) {
       clearMultiGrace();
       G.parts.forEach(p => { p.rt = null; p.target = null; });
@@ -3435,14 +3643,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     G.roundLogs.push(G.last);
 
     if (!anyFoul) Audio1.slash();
-    const flash = $('slashFlash');
-    flash.style.transition = 'none'; flash.style.opacity = '0.72';
-    setTimeout(() => { flash.style.transition = 'opacity .18s ease'; flash.style.opacity = '0'; }, 70);
-    const impact = $('impact');
-    impact.classList.remove('hit'); void impact.offsetWidth; impact.classList.add('hit');
-    const arena = $('arena');
-    arena.classList.remove('shake'); void arena.offsetWidth; arena.classList.add('shake');
-    setTimeout(() => arena.classList.remove('shake'), 430);
+    if (!anyFoul && playCutFx(!isP1)) { shakeArena(); } else { legacySlashFx(); shakeArena(); }
     IaiDiag.verdict.push({ role: 'local', round: G.round, winner: G.last.winner, p1Rt: G.last.p1Rt, p2Rt: G.last.p2Rt, foul: anyFoul, at: Date.now() });
 
     if (isP1) {
@@ -3527,14 +3728,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     // 演出（自分の斬撃はタップの瞬間に出し済みなら重ねない）
     if (!opts.localFx) {
       if (!opts.foul) Audio1.slash();
-      const flash = $('slashFlash');
-      flash.style.transition = 'none'; flash.style.opacity = '0.72';
-      setTimeout(() => { flash.style.transition = 'opacity .18s ease'; flash.style.opacity = '0'; }, 70);
-      const impact = $('impact');
-      impact.classList.remove('hit'); void impact.offsetWidth; impact.classList.add('hit');
-      const arena = $('arena');
-      arena.classList.remove('shake'); void arena.offsetWidth; arena.classList.add('shake');
-      setTimeout(() => arena.classList.remove('shake'), 430);
+      if (!opts.foul && playCutFx(winner !== 'p1')) { shakeArena(); } else { legacySlashFx(); shakeArena(); }
     }
     IaiDiag.verdict.push({ role: G.mode === 'qr' ? 'host' : 'local', round: G.round, winner: winner, p1Rt: p1t, p2Rt: p2t, foul: !!opts.foul, at: Date.now() });
 
@@ -3850,6 +4044,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
   const DANCE_MS=5400;
   let danceSerial=0;
   function clearVictoryFx(){
+    stopCutFx();
     Voice1.stop(); danceSerial++;
     $('arena').classList.remove('celebrate');$('victoryFx').replaceChildren();
     const d=$('victoryDance');d.classList.remove('show');d.setAttribute('aria-hidden','true');
@@ -4704,15 +4899,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
 
   function onlLocalFx(rt) {
     Audio1.slash(); Vib.tap();
-    const flash = $('slashFlash');
-    if (flash) {
-      flash.style.transition = 'none'; flash.style.opacity = '0.72';
-      setTimeout(() => { flash.style.transition = 'opacity .18s ease'; flash.style.opacity = '0'; }, 70);
-    }
-    const impact = $('impact');
-    if (impact) { impact.classList.remove('hit'); void impact.offsetWidth; impact.classList.add('hit'); }
-    const arena = $('arena');
-    if (arena) { arena.classList.remove('shake'); void arena.offsetWidth; arena.classList.add('shake'); setTimeout(() => arena.classList.remove('shake'), 430); }
+    if (playCutFx(false)) { shakeArena(); } else { legacySlashFx(); shakeArena(); }
     const chip = $('rtChip');
     if (chip) { chip.textContent = (rt / 1000).toFixed(3) + t('sec'); chip.classList.add('show'); }
     try { IaiDiag.tap.push({ role: ONL.role, seq: ONL.seq, rt: rt, at: Date.now(), chipShown: !!chip && chip.classList.contains('show') }); } catch (_) {}
@@ -4837,15 +5024,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
   function onlFxUnlessLocal(p) {
     if (p.foul || ONL.localFxSeq === Number(p.seq)) return;
     Audio1.slash();
-    const flash = $('slashFlash');
-    if (flash) {
-      flash.style.transition = 'none'; flash.style.opacity = '0.72';
-      setTimeout(() => { flash.style.transition = 'opacity .18s ease'; flash.style.opacity = '0'; }, 70);
-    }
-    const impact = $('impact');
-    if (impact) { impact.classList.remove('hit'); void impact.offsetWidth; impact.classList.add('hit'); }
-    const arena = $('arena');
-    if (arena) { arena.classList.remove('shake'); void arena.offsetWidth; arena.classList.add('shake'); setTimeout(() => arena.classList.remove('shake'), 430); }
+    if (playCutFx(Number(p.winner) !== ONL.mySeat)) { shakeArena(); } else { legacySlashFx(); shakeArena(); }
   }
 
   function onlRenderDuel(p) {
@@ -5756,18 +5935,7 @@ function qrLocalTap(rt) {
 function qrLocalSlashFx(rt) {
   QR.localFxSeq = QR.seq;
   Audio1.slash(); Vib.tap();
-  const flash = $('slashFlash');
-  if (flash) {
-    flash.style.transition = 'none'; flash.style.opacity = '0.72';
-    setTimeout(() => { flash.style.transition = 'opacity .18s ease'; flash.style.opacity = '0'; }, 70);
-  }
-  const impact = $('impact');
-  if (impact) { impact.classList.remove('hit'); void impact.offsetWidth; impact.classList.add('hit'); }
-  const arena = $('arena');
-  if (arena) {
-    arena.classList.remove('shake'); void arena.offsetWidth; arena.classList.add('shake');
-    setTimeout(() => arena.classList.remove('shake'), 430);
-  }
+  if (playCutFx(false)) { shakeArena(); } else { legacySlashFx(); shakeArena(); }
   const chip = $('rtChip');
   if (chip) { chip.textContent = (rt / 1000).toFixed(3) + t('sec'); chip.classList.add('show'); }
   IaiDiag.tap.push({
@@ -5935,14 +6103,7 @@ function qrGuestRound(m) {
 
   if (!m.foulBy && !(m.localFx || QR.localFxSeq === m.seq)) {
     Audio1.slash();
-    const flash = $('slashFlash');
-    flash.style.transition = 'none'; flash.style.opacity = '0.72';
-    setTimeout(() => { flash.style.transition = 'opacity .18s ease'; flash.style.opacity = '0'; }, 70);
-    const impact = $('impact');
-    impact.classList.remove('hit'); void impact.offsetWidth; impact.classList.add('hit');
-    const arena = $('arena');
-    arena.classList.remove('shake'); void arena.offsetWidth; arena.classList.add('shake');
-    setTimeout(() => arena.classList.remove('shake'), 430);
+    if (playCutFx(!winnerIsMe)) { shakeArena(); } else { legacySlashFx(); shakeArena(); }
   }
   if (winnerIsMe) {
     $('samuraiLeft').classList.add('dash-right');
