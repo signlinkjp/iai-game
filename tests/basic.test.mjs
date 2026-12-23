@@ -237,13 +237,19 @@ test('the home screen offers ルーム対戦: 部屋を作る / コードで入�
   assert.match(html, /Room match is a PRO feature|ルーム対戦はPRO機能です/);
 });
 
-test('the online battle entry asks for PRO and never unlocks it from the page', () => {
+test('ルーム主催（作成）はPRO限定・無料ゲストはPROホストのルームに参加できる／ページからPROを解放しない', () => {
   const html = fs.readFileSync('index.html', 'utf8');
+  // ルームを作る（ホスト）はPRO限定。無料ならPRO案内を開く
+  const createIdx = html.indexOf("$('onlCreateBtn').addEventListener('click'");
+  assert.ok(createIdx > 0);
+  const createBody = html.slice(createIdx, createIdx + 300);
+  assert.match(createBody, /if \(!proEntitled\)/);
+  assert.match(createBody, /openModal\('proModal'\)/);
+  // ルーム対戦のモーダル自体は誰でも開ける（無料ゲストがコードで参加できる）
   const start = html.indexOf('async function onlOpen()');
   assert.ok(start > 0);
-  const body = html.slice(start, html.indexOf('$(\'onlineRealBtn\').addEventListener', start));
-  assert.match(body, /if \(!proEntitled\)/);
-  assert.match(body, /openModal\('proModal'\)/);
+  const body = html.slice(start, html.indexOf("$('onlineRealBtn').addEventListener", start));
+  assert.doesNotMatch(body, /openModal\('proModal'\); return;/);
   // ページ側のフラグやURLパラメータでPROを解放する抜け道がないこと
   assert.ok(!/pro=1|SAFARI_TRIAL = true/.test(html));
 });

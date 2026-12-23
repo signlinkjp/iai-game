@@ -836,6 +836,82 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
   #cutFx{position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:14; display:block;}
   #battleScreen .hud-top, #battleScreen .pro-roster, #battleScreen .signal-banner,
   #battleScreen .speed-board, #battleScreen .controls{z-index:22;}
+
+  /* ===== 3D duel stage（feat/iai-3d-mocap の月夜の決闘場を統合／PROの3Dモード） ===== */
+  #stage3d{position:absolute;inset:0;width:100%;height:100%;display:none;z-index:3;background:#05060a;}
+  body.iai3d #stage3d{display:block;}
+  body.iai3d #battleScreen{background:#05060a;}
+  body.iai3d #battleScreen .arena{background:#05060a;}
+  body.iai3d #battleScreen .samurai-wrap{visibility:hidden;}
+  body.iai3d #impact{display:none;}
+  body.iai3d #victoryFx{display:none!important;}
+  body.iai3d #bgCanvas{visibility:hidden;}
+  .iai-portrait-3d{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;
+    border-radius:14px;background:radial-gradient(72% 78% at 50% 34%,#33405e 0%,#1a2237 52%,#0b0e17 100%);}
+  .wardrobe-preview{position:relative;overflow:hidden;}
+
+  /* ===== 3D title / opening: the moonlit ground behind the real title screen ===== */
+  #stage3dLayer{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;visibility:hidden;
+    transition:opacity .8s ease;}
+  #stage3dLayer::after{content:'';position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(180deg,rgba(4,7,14,.04) 0%,rgba(4,7,14,.10) 26%,rgba(4,7,14,.30) 44%,rgba(4,7,14,.66) 62%,rgba(4,7,14,.86) 100%);}
+  body.iai3d-title #stage3dLayer{opacity:1;visibility:visible;}
+  body.iai3d-opening #stage3dLayer{z-index:55;}
+  body.iai3d-opening #titleScreen{opacity:0;pointer-events:none;}
+  body.iai3d-title #stage3d{display:block;}
+  body.iai3d-title #app{background:#05080f;}
+  body.iai3d-title #opening{background:transparent;}
+  body.iai3d #bgCanvas,body.iai3d-title #bgCanvas{visibility:hidden;}
+  body.iai3d-title .op-bg-img{background:radial-gradient(125% 72% at 50% 32%,rgba(4,7,14,0) 0%,rgba(4,7,14,.16) 46%,rgba(3,5,11,.74) 100%);
+    filter:none;}
+  body.iai3d-title .op-samurai{display:none;}
+  body.iai3d-title #titleScreen{background:transparent;}
+  body.iai3d-title .title-wrap{
+    background:none;border-color:transparent;
+    box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;}
+  body.iai3d-title .title-sub,body.iai3d-title .subtitle,body.iai3d-title .mini-stats,
+  body.iai3d-title .badge{text-shadow:0 2px 12px rgba(0,0,0,.95),0 1px 3px rgba(0,0,0,.9);}
+
+  /* ===== 2D / 3D view switch & host stage picker ===== */
+  .view-row{display:flex;align-items:center;gap:8px;margin:10px 0 0;}
+  .view-row .view-lab{flex:none;font-size:var(--t11);font-weight:900;color:#ffe1a8;letter-spacing:.03em;}
+  .view-row .seg-mode{flex:1;min-width:0;}
+  .seg-mode .sm .lock{font-size:.82em;font-weight:900;opacity:.92;}
+  .view-row .sm[data-locked="true"],.stage-pick .sm[data-locked="true"]{border-color:#d5b36b;color:#ffe1a8;}
+  .stage-pick{display:flex;align-items:center;gap:8px;margin:0 0 10px;}
+  .stage-pick .stage-lab{flex:none;font-size:var(--t11);font-weight:900;color:#ffe1a8;}
+  .stage-pick .seg-mode{flex:1;min-width:0;}
+  .onl-start-row{margin:6px 0 4px;}
+  .onl-start-row .btn{margin:0;}
+  /* ===== 一本決着リザルト（次の一本へ / 通信Ready・10秒カウント） ===== */
+  #roundResult{position:absolute;inset:0;z-index:24;display:none;align-items:center;justify-content:center;
+    padding:16px;background:rgba(8,6,5,.68);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);}
+  #roundResult.show{display:flex;}
+  .rr-card{width:min(100%,360px);max-height:100%;overflow-y:auto;text-align:center;
+    background:linear-gradient(160deg,rgba(30,23,21,.97),rgba(14,10,9,.98));border:2px solid rgba(255,183,3,.6);
+    border-radius:18px;padding:14px 14px 12px;box-shadow:0 18px 46px rgba(0,0,0,.6);}
+  .rr-badge{display:inline-block;padding:3px 12px;border-radius:999px;background:rgba(255,183,3,.16);border:1px solid var(--gold);
+    color:var(--gold);font-size:var(--t11);font-weight:900;letter-spacing:.05em;}
+  .rr-winner{margin-top:6px;font-size:var(--t21);font-weight:900;color:#fff;line-height:1.25;overflow-wrap:anywhere;
+    text-shadow:0 2px 10px rgba(0,0,0,.7);}
+  .rr-reason{margin-top:3px;font-size:var(--t12);font-weight:800;color:#ffd894;line-height:1.35;overflow-wrap:anywhere;}
+  .rr-times{display:grid;gap:5px;margin:10px 0 8px;}
+  .rr-row{display:flex;align-items:center;justify-content:space-between;gap:8px;background:rgba(255,255,255,.07);
+    border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:6px 9px;font-size:var(--t12);}
+  .rr-row.win{background:rgba(255,183,3,.18);border-color:var(--gold);}
+  .rr-who{flex:1;min-width:0;text-align:left;font-weight:800;color:#fff;overflow-wrap:anywhere;line-height:1.25;}
+  .rr-t{flex:none;font-weight:900;color:#ffe9c0;font-variant-numeric:tabular-nums;white-space:nowrap;}
+  .rr-t small{font-size:.82em;opacity:.85;font-weight:700;}
+  .rr-score{font-size:var(--t19);font-weight:900;color:var(--gold);letter-spacing:.08em;font-variant-numeric:tabular-nums;margin:2px 0;overflow-wrap:anywhere;}
+  .rr-score small{display:block;font-size:.5em;color:#cfc6ba;letter-spacing:.02em;font-weight:700;margin-bottom:2px;}
+  .rr-count{margin-top:6px;font-size:var(--t12);font-weight:900;color:#fff;line-height:1.4;background:rgba(56,189,248,.12);
+    border:1px solid rgba(56,189,248,.45);border-radius:10px;padding:6px 8px;overflow-wrap:anywhere;}
+  .rr-count b{color:#7dd3fc;font-variant-numeric:tabular-nums;}
+  .rr-btn{margin-top:10px;}
+  .rr-btn:disabled{opacity:.62;}
+  .rr-note{margin-top:6px;font-size:var(--t10);color:#c8c0b5;line-height:1.4;overflow-wrap:anywhere;}
+  .rr-home{margin-top:8px;display:inline-block;background:none;border:none;color:#b9b0a5;font-size:var(--t11);
+    text-decoration:underline;padding:6px 10px;cursor:pointer;}
 </style>
 </head>
 <body>
@@ -905,6 +981,11 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
         <button class="diff-pill" data-diff="master" data-i18n="diffMaster">CPU 達人</button>
       </div>
 
+      <div class="view-row">
+        <span class="view-lab" data-i18n="viewTitle">ステージ</span>
+        <div class="seg-mode" id="viewToggle" role="group" aria-label="2D / 3D"></div>
+      </div>
+
       <div class="mode-grid">
         <button class="mode-btn" id="startCpuBtn">
           <div class="mbody">
@@ -969,6 +1050,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     <div class="pro-roster" id="proRoster"></div>
 
     <div class="arena" id="arena">
+      <canvas id="stage3d" aria-hidden="true"></canvas>
       <div id="netChip" aria-live="polite"></div>
       <div class="signal-banner" id="signalBanner"><img id="signalBrush" alt="" width="654" height="273"><div class="signal-text" id="signalText" aria-live="polite">見合い…</div><div class="rt-chip" id="rtChip" aria-live="polite"></div></div>
 
@@ -1029,6 +1111,21 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     <!-- koukaniFX 2D居合カット演出（全画面cover・HUD/ボタンはこの上） -->
     <canvas id="cutFx" aria-hidden="true"></canvas>
   </section>
+
+  <!-- ===== 一本決着リザルト（2D/3D共通・次の一本へ / 通信は10秒カウント＋Ready） ===== -->
+  <div id="roundResult" aria-hidden="true" role="dialog" aria-modal="false" aria-labelledby="rrRound">
+    <div class="rr-card">
+      <div class="rr-badge" id="rrRound"></div>
+      <div class="rr-winner" id="rrWinner"></div>
+      <div class="rr-reason" id="rrReason"></div>
+      <div class="rr-times" id="rrTimes"></div>
+      <div class="rr-score" id="rrScore"></div>
+      <div class="rr-count" id="rrCount" hidden></div>
+      <button class="btn gold rr-btn" id="rrNextBtn"></button>
+      <div class="rr-note" id="rrNote"></div>
+      <button class="rr-home" id="rrHomeBtn"></button>
+    </div>
+  </div>
 
   <!-- ===================== 戦績・ランキング ===================== -->
   <section id="statsScreen" class="screen">
@@ -1123,6 +1220,8 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
             <div class="seg" id="segFont"></div></div>
           <div class="srow"><div><div class="lab" data-i18n="optFx">必殺演出</div><div class="hint" data-i18n="optFxHint">斬撃エフェクト・フラッシュ</div></div>
             <div class="seg" id="segFx"></div></div>
+          <div class="srow"><div><div class="lab" data-i18n="viewTitle">ステージ</div><div class="hint" data-i18n="viewHint">2D / 3D（3DはPRO）</div></div>
+            <div class="seg" id="segView"></div></div>
           <div class="srow"><div><div class="lab" id="languageLabel" data-i18n="optLang">言語</div><div class="hint" data-i18n="optLangHint">Language</div></div>
             <div id="segLang"><select id="languageSelect" aria-labelledby="languageLabel"></select></div></div>
         </div>
@@ -1202,6 +1301,11 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
       <div class="sheet-head"><button class="back-arrow" data-close="onlineModal"><span aria-hidden="true">←</span><span data-i18n="back">戻る</span></button><h2 id="onlineHeading" data-i18n="onlTitle">🏯 ルーム対戦</h2><button class="x" data-close="onlineModal">✕</button></div>
       <div class="sheet-body">
         <p class="lineup-note" data-i18n="onlLead">部屋を作って参加コードを友だちに伝えるか、コードを入れて部屋に入ります。合図で同時に抜刀し、3本先取で競います。</p>
+        <div class="stage-pick" id="onlStageRow">
+          <div class="stage-lab" data-i18n="hostStage">ステージ（ホストが選択）</div>
+          <div class="seg-mode" id="onlStageSeg" role="group"></div>
+        </div>
+        <div class="note" data-i18n="charPerDevice" style="margin:0 0 8px"></div>
         <div class="onl-modes" id="onlQuickModes" style="display:none">
           <button class="onl-mode" id="onlQuickBtn" data-onl-mode="q1"><span class="oi">⚔️</span><span class="ot"><b data-i18n="onlQuick">クイック対戦</b><span data-i18n="onlQuickSub">1対1・ランダムマッチ</span></span><span class="oa">▶</span></button>
           <button class="onl-mode" id="onlFourBtn" data-onl-mode="q4"><span class="oi">👥</span><span class="ot"><b data-i18n="onlFour">4人対戦</b><span data-i18n="onlFourSub">2〜4人・ランダムマッチ</span></span><span class="oa">▶</span></button>
@@ -1227,6 +1331,9 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
           </div>
         </div>
         <div class="onl-seats" id="onlSeats"></div>
+        <div class="onl-start-row" id="onlStartRow" style="display:none">
+          <button class="btn gold" id="onlStartNowBtn" data-i18n="onlStartNow">このメンバーで対戦開始</button>
+        </div>
         <div class="onl-actions" id="onlActions" style="display:none">
           <button class="btn ghost" id="onlCancelBtn" data-i18n="onlCancel">キャンセル</button>
           <button class="btn gold" id="onlAiBtn" data-i18n="onlAi">AI練習に切り替える</button>
@@ -1323,6 +1430,11 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
       </div>
       <div class="sheet-body">
         <p style="font-size:var(--t13);color:var(--muted);line-height:1.6;margin:0 0 10px;" data-i18n="qrLead">相手がアプリを入れていなくても、スマホのカメラでこのQRコードを読むだけでWebブラウザから1対1対戦に参加できます。ゲスト側は対戦と結果のみ表示され、対戦終了で自動終了します。</p>
+        <div class="stage-pick" id="qrStageRow">
+          <div class="stage-lab" data-i18n="hostStage">ステージ（ホストが選択）</div>
+          <div class="seg-mode" id="qrStageSeg" role="group"></div>
+        </div>
+        <div class="note" data-i18n="charPerDevice" style="margin:0 0 8px"></div>
         <div class="code-box" style="display:flex;margin-bottom:10px;">
           <div><div class="code-label" data-i18n="roomCode">参加コード</div><div class="code-val" id="qrRoomCode">----</div></div>
           <button class="back-mini" id="qrRefreshBtn">🔄 再発行</button>
@@ -1952,27 +2064,38 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
   // Each row: title, explanation, character, color, nickname, placeholder, save, locked preview, saved,
   // six character names, seven color names. All supported languages.
   const wardrobeText = {
-    ja:['👑 PRO キャラクター・名前設定','PROでは6種類のキャラクター、7色の鎧・衣装から選べます。色でキャラクター名も変化します。好きなユーザー名を登録できます。強さや勝敗判定は変わりません。','キャラクター','鎧・衣装の色','ユーザー名（任意）','空欄でキャラクター名','保存して使う','無料ではプレビューのみ。使用・保存にはPROが必要です。','保存しました。','侍','忍者','くノ一','武将侍','殿様','おとぼけ殿','蒼','紅','黒','白','翠','金','紫'],
-    en:['👑 PRO Character & name','PRO offers six characters and seven outfit colors. The character name changes with the color. Set an optional username. No gameplay advantage.','Character','Armor / outfit color','Username (optional)','Blank = character name','Save & equip','Free preview only. PRO is required to equip or save.','Saved.','Samurai','Ninja','Kunoichi','Warlord','Lord','Jester lord','Azure','Crimson','Obsidian','Ivory','Jade','Gold','Violet'],
-    'zh-Hans':['👑 PRO角色与名称','PRO可选6种角色、7种衣甲颜色。颜色改变角色名称，可设置昵称。不影响能力。','角色','衣甲颜色','昵称（可选）','留空使用角色名','保存并使用','免费仅预览，使用需PRO。','已保存。','武士','忍者','女忍者','武将','领主','搞笑领主','苍','红','黑','白','翠','金','紫'],
-    'zh-Hant':['👑 PRO角色與名稱','PRO可選6種角色、7種衣甲顏色。顏色改變角色名稱，可設定暱稱。不影響能力。','角色','衣甲顏色','暱稱（選填）','留空使用角色名','儲存並使用','免費僅預覽，使用需PRO。','已儲存。','武士','忍者','女忍者','武將','領主','搞笑領主','蒼','紅','黑','白','翠','金','紫'],
-    ko:['👑 PRO 캐릭터 및 이름','PRO에서 캐릭터 6종과 복장 색상 7종을 선택합니다. 색상에 따라 캐릭터 이름이 바뀌며 닉네임을 설정할 수 있습니다. 능력은 동일합니다.','캐릭터','갑옷/복장 색상','닉네임(선택)','빈칸은 캐릭터 이름','저장 및 장착','무료는 미리보기만 가능합니다.','저장됨.','사무라이','닌자','쿠노이치','무장','영주','익살 영주','청','홍','흑','백','녹','금','자'],
-    es:['👑 PRO Personaje y nombre','PRO: seis personajes, siete colores de atuendo y nombre opcional. El nombre del personaje cambia con el color. Sin ventajas de juego.','Personaje','Color de atuendo','Nombre opcional','Vacío = personaje','Guardar y equipar','Vista previa gratis. Requiere PRO para usar.','Guardado.','Samurái','Ninja','Kunoichi','Guerrero','Señor','Señor cómico','Azul','Carmesí','Negro','Marfil','Jade','Oro','Violeta'],
-    fr:['👑 PRO Personnage et nom','PRO : six personnages, sept couleurs de tenue, pseudo facultatif. Le nom du personnage change selon la couleur. Aucun avantage de jeu.','Personnage','Couleur de tenue','Pseudo facultatif','Vide = personnage','Enregistrer et équiper','Aperçu gratuit. PRO requis pour équiper.','Enregistré.','Samouraï','Ninja','Kunoichi','Guerrier','Seigneur','Seigneur comique','Azur','Pourpre','Noir','Ivoire','Jade','Or','Violet'],
-    de:['👑 PRO Figur & Name','PRO: sechs Figuren, sieben Rüstungsfarben, optionaler Name. Die Farbe ändert den Figurennamen. Kein Spielvorteil.','Figur','Rüstungsfarbe','Optionaler Name','Leer = Figurenname','Speichern & ausrüsten','Gratis-Vorschau. PRO zum Ausrüsten nötig.','Gespeichert.','Samurai','Ninja','Kunoichi','Kriegsherr','Fürst','Spaßfürst','Azur','Rot','Schwarz','Weiß','Jade','Gold','Violett'],
-    pt:['👑 PRO Personagem e nome','PRO: seis personagens, sete cores e nome opcional. A cor muda o nome do personagem. Sem vantagem no jogo.','Personagem','Cor da roupa','Nome opcional','Vazio = personagem','Salvar e equipar','Prévia grátis. PRO para equipar.','Salvo.','Samurai','Ninja','Kunoichi','Guerreiro','Senhor','Senhor cômico','Azul','Carmesim','Preto','Marfim','Jade','Ouro','Violeta'],
-    it:['👑 PRO Personaggio e nome','PRO: sei personaggi, sette colori e nome facoltativo. Il colore cambia il nome del personaggio. Nessun vantaggio di gioco.','Personaggio','Colore abito','Nome facoltativo','Vuoto = personaggio','Salva ed equipaggia','Anteprima gratuita. Serve PRO per usare.','Salvato.','Samurai','Ninja','Kunoichi','Guerriero','Signore','Signore comico','Azzurro','Cremisi','Nero','Avorio','Giada','Oro','Viola'],
-    th:['👑 PRO ตัวละครและชื่อ','PRO เลือกตัวละคร 6 แบบ สีชุด 7 สี และชื่อผู้เล่นได้ สีจะเปลี่ยนชื่อตัวละคร ไม่มีผลต่อความสามารถ','ตัวละคร','สีชุด','ชื่อผู้เล่น (ไม่บังคับ)','ว่าง = ชื่อตัวละคร','บันทึกและใช้','ฟรีดูตัวอย่างเท่านั้น ต้องมี PRO เพื่อใช้','บันทึกแล้ว','ซามูไร','นินจา','คุโนะอิจิ','แม่ทัพ','เจ้าเมือง','เจ้าเมืองตลก','ฟ้า','แดง','ดำ','ขาว','เขียว','ทอง','ม่วง'],
-    vi:['👑 PRO Nhân vật và tên','PRO có sáu nhân vật, bảy màu trang phục và tên tùy chọn. Màu đổi tên nhân vật. Không tăng sức mạnh.','Nhân vật','Màu trang phục','Tên tùy chọn','Trống = tên nhân vật','Lưu và sử dụng','Xem thử miễn phí. Cần PRO để dùng.','Đã lưu.','Samurai','Ninja','Kunoichi','Võ tướng','Lãnh chúa','Lãnh chúa hài','Lam','Đỏ','Đen','Trắng','Lục','Vàng','Tím']
+    ja:['👑 PRO キャラクター・名前設定','PROでは4種類のキャラクター、7色の鎧・衣装から選べます。色でキャラクター名も変化します。好きなユーザー名を登録できます。強さや勝敗判定は変わりません。','キャラクター','鎧・衣装の色','ユーザー名（任意）','空欄でキャラクター名','保存して使う','無料ではプレビューのみ。使用・保存にはPROが必要です。','保存しました。','侍','忍者','くノ一','武将侍','殿様','おとぼけ殿','蒼','紅','黒','白','翠','金','紫'],
+    en:['👑 PRO Character & name','PRO offers four characters and seven outfit colors. The character name changes with the color. Set an optional username. No gameplay advantage.','Character','Armor / outfit color','Username (optional)','Blank = character name','Save & equip','Free preview only. PRO is required to equip or save.','Saved.','Samurai','Ninja','Kunoichi','Warlord','Lord','Jester lord','Azure','Crimson','Obsidian','Ivory','Jade','Gold','Violet'],
+    'zh-Hans':['👑 PRO角色与名称','PRO可选4种角色、7种衣甲颜色。颜色改变角色名称，可设置昵称。不影响能力。','角色','衣甲颜色','昵称（可选）','留空使用角色名','保存并使用','免费仅预览，使用需PRO。','已保存。','武士','忍者','女忍者','武将','领主','搞笑领主','苍','红','黑','白','翠','金','紫'],
+    'zh-Hant':['👑 PRO角色與名稱','PRO可選4種角色、7種衣甲顏色。顏色改變角色名稱，可設定暱稱。不影響能力。','角色','衣甲顏色','暱稱（選填）','留空使用角色名','儲存並使用','免費僅預覽，使用需PRO。','已儲存。','武士','忍者','女忍者','武將','領主','搞笑領主','蒼','紅','黑','白','翠','金','紫'],
+    ko:['👑 PRO 캐릭터 및 이름','PRO에서 캐릭터 4종과 복장 색상 7종을 선택합니다. 색상에 따라 캐릭터 이름이 바뀌며 닉네임을 설정할 수 있습니다. 능력은 동일합니다.','캐릭터','갑옷/복장 색상','닉네임(선택)','빈칸은 캐릭터 이름','저장 및 장착','무료는 미리보기만 가능합니다.','저장됨.','사무라이','닌자','쿠노이치','무장','영주','익살 영주','청','홍','흑','백','녹','금','자'],
+    es:['👑 PRO Personaje y nombre','PRO: cuatro personajes, siete colores de atuendo y nombre opcional. El nombre del personaje cambia con el color. Sin ventajas de juego.','Personaje','Color de atuendo','Nombre opcional','Vacío = personaje','Guardar y equipar','Vista previa gratis. Requiere PRO para usar.','Guardado.','Samurái','Ninja','Kunoichi','Guerrero','Señor','Señor cómico','Azul','Carmesí','Negro','Marfil','Jade','Oro','Violeta'],
+    fr:['👑 PRO Personnage et nom','PRO : quatre personnages, sept couleurs de tenue, pseudo facultatif. Le nom du personnage change selon la couleur. Aucun avantage de jeu.','Personnage','Couleur de tenue','Pseudo facultatif','Vide = personnage','Enregistrer et équiper','Aperçu gratuit. PRO requis pour équiper.','Enregistré.','Samouraï','Ninja','Kunoichi','Guerrier','Seigneur','Seigneur comique','Azur','Pourpre','Noir','Ivoire','Jade','Or','Violet'],
+    de:['👑 PRO Figur & Name','PRO: vier Figuren, sieben Rüstungsfarben, optionaler Name. Die Farbe ändert den Figurennamen. Kein Spielvorteil.','Figur','Rüstungsfarbe','Optionaler Name','Leer = Figurenname','Speichern & ausrüsten','Gratis-Vorschau. PRO zum Ausrüsten nötig.','Gespeichert.','Samurai','Ninja','Kunoichi','Kriegsherr','Fürst','Spaßfürst','Azur','Rot','Schwarz','Weiß','Jade','Gold','Violett'],
+    pt:['👑 PRO Personagem e nome','PRO: quatro personagens, sete cores e nome opcional. A cor muda o nome do personagem. Sem vantagem no jogo.','Personagem','Cor da roupa','Nome opcional','Vazio = personagem','Salvar e equipar','Prévia grátis. PRO para equipar.','Salvo.','Samurai','Ninja','Kunoichi','Guerreiro','Senhor','Senhor cómico','Azul','Carmesim','Preto','Marfim','Jade','Ouro','Violeta'],
+    it:['👑 PRO Personaggio e nome','PRO: quattro personaggi, sette colori e nome facoltativo. Il colore cambia il nome del personaggio. Nessun vantaggio di gioco.','Personaggio','Colore abito','Nome facoltativo','Vuoto = personaggio','Salva ed equipaggia','Anteprima gratuita. Serve PRO per usare.','Salvato.','Samurai','Ninja','Kunoichi','Guerriero','Signore','Signore comico','Azzurro','Cremisi','Nero','Avorio','Giada','Oro','Viola'],
+    th:['👑 PRO ตัวละครและชื่อ','PRO เลือกตัวละคร 4 แบบ สีชุด 7 สี และชื่อผู้เล่นได้ สีจะเปลี่ยนชื่อตัวละคร ไม่มีผลต่อความสามารถ','ตัวละคร','สีชุด','ชื่อผู้เล่น (ไม่บังคับ)','ว่าง = ชื่อตัวละคร','บันทึกและใช้','ฟรีดูตัวอย่างเท่านั้น ต้องมี PRO เพื่อใช้','บันทึกแล้ว','ซามูไร','นินจา','คุโนะอิจิ','แม่ทัพ','เจ้าเมือง','เจ้าเมืองตลก','ฟ้า','แดง','ดำ','ขาว','เขียว','ทอง','ม่วง'],
+    vi:['👑 PRO Nhân vật và tên','PRO có bốn nhân vật, bảy màu trang phục và tên tùy chọn. Màu đổi tên nhân vật. Không tăng sức mạnh.','Nhân vật','Màu trang phục','Tên tùy chọn','Trống = tên nhân vật','Lưu và sử dụng','Xem thử miễn phí. Cần PRO để dùng.','Đã lưu.','Samurai','Ninja','Kunoichi','Võ tướng','Lãnh chúa','Lãnh chúa hài','Lam','Đỏ','Đen','Trắng','Lục','Vàng','Tím']
   };
   const wardrobeKeys=['wardrobeTitle','wardrobeExplain','wardrobeCharacter','wardrobeColor','wardrobeUser','wardrobePlaceholder','wardrobeSave','wardrobeLocked','wardrobeSaved'];
-  const fighterIds=['samurai','ninja','kunoichi','warlord','lord','jester'];
+  const fighterIds=['samurai','ninja','kunoichi','shogun','ronin','warlord','lord','jester'];
+  // 実際に選べる4人（3Dの実体がある侍・忍者・くノ一・浪人）。武将侍・将軍・殿様・
+  // おとぼけ殿は名前・ボイス・立ち絵のデータを残したまま、選択・CPUのロスターから外す。
+  const rosterIds=['samurai','ninja','kunoichi','ronin'];
+  // the six names carried by the table above (将軍 and 浪人 are patched below)
+  const tableFighterIds=['samurai','ninja','kunoichi','warlord','lord','jester'];
   const colorIds=['blue','red','black','white','green','gold','purple'];
   for(const [lang,row] of Object.entries(wardrobeText)){
     wardrobeKeys.forEach((k,i)=>I18N[lang][k]=row[i]);
-    fighterIds.forEach((id,i)=>I18N[lang]['fighter_'+id]=row[9+i]);
+    tableFighterIds.forEach((id,i)=>I18N[lang]['fighter_'+id]=row[9+i]);
     colorIds.forEach((id,i)=>I18N[lang]['color_'+id]=row[15+i]);
   }
+  // 将軍 is the seventh roster entry; its name is set here so the six-name rows above stay put.
+  const shogunNames={ja:'将軍',en:'Shogun','zh-Hans':'将军','zh-Hant':'將軍',ko:'쇼군',es:'Shogun',fr:'Shogun',de:'Shogun',pt:'Xogum',it:'Shogun',th:'โชกุน',vi:'Shogun'};
+  for(const [lang,n] of Object.entries(shogunNames)) I18N[lang].fighter_shogun=n;
+  // 浪人 — the plain samurai (no kabuto), fifth roster entry
+  const roninNames={ja:'浪人',en:'Ronin','zh-Hans':'浪人','zh-Hant':'浪人',ko:'로닌',es:'Ronin',fr:'Ronin',de:'Ronin',pt:'Ronin',it:'Ronin',th:'โรนิน',vi:'Ronin'};
+  for(const [lang,n] of Object.entries(roninNames)) I18N[lang].fighter_ronin=n;
   const danceTitles={ja:'勝利の演舞',en:'Victory dance','zh-Hans':'胜利剑舞','zh-Hant':'勝利劍舞',ko:'승리의 검무',es:'Danza de victoria',fr:'Danse de victoire',de:'Siegestanz',pt:'Dança da vitória',it:'Danza della vittoria',th:'ระบำแห่งชัยชนะ',vi:'Kiếm vũ chiến thắng'};
   for(const [lang,title] of Object.entries(danceTitles))I18N[lang].danceTitle=title;
   const trialLabels={ja:'試遊版：PRO無料開放中（購入なし）',en:'Preview: PRO unlocked (no purchase)', 'zh-Hans':'试玩版：PRO免费开放（无需购买）','zh-Hant':'試玩版：PRO免費開放（無需購買）',ko:'체험판: PRO 무료 개방 (구매 없음)',es:'Prueba: PRO desbloqueado (sin compra)',fr:'Essai : PRO débloqué (sans achat)',de:'Testversion: PRO freigeschaltet (ohne Kauf)',pt:'Teste: PRO liberado (sem compra)',it:'Prova: PRO sbloccato (senza acquisto)',th:'รุ่นทดลอง: ปลดล็อก PRO (ไม่ต้องซื้อ)',vi:'Bản thử: mở khóa PRO (không mua)'};
@@ -2294,7 +2417,188 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     ROOM_KEYS.forEach((k, i) => { if (row[i] != null) d[k] = row[i]; });
   }
 
-  const DEFAULTS = { se: true, bgm: true, vib: true, fs: 'sm', lang: 'ja', skipOp: false, fighter:'samurai', armor:'blue', username:'', fx: true };
+  // ===== 2D/3D ハイブリッド・PROゲート・4人ルームの文言（全12言語）=====
+  // roomText / onlineText / policyText の後に適用して、最終的な表記をここで確定する。
+  const HYBRID_KEYS = ['view2d','view3d','viewTitle','viewHint','hostStage','onlStartNow','onlRoomNote',
+    'charPerDevice','stage3dLoading','stage3dFail','proStageLocked','h6step','howtoNote','proNote',
+    'mCpuDesc','mProDesc','proFree1','proFree2','proFree3','proFree4','proPro1','proPro2','proPro3','proPro4','proCpu'];
+  const hybridText = {
+    ja: ['2D','3D','ステージ','2D / 3D（3DはPRO）','ステージ（ホストが選択）','このメンバーで対戦開始（{n}人）',
+      '最大4人まで通信対戦できます。',
+      'キャラクターはそれぞれの端末で選べます（PROのキャラクター設定で変更）。',
+      '3Dステージを準備しています…','3Dステージを開始できませんでした。2Dで表示します。','3DモードはPRO機能です。',
+      '無料：2DでCPU戦（初級・中級・達人）・1台2人対戦・QRコード招待対戦／<b>Pro</b>：2D/3D切替、ルーム対戦（最大4人）、キャラクター設定。',
+      '3D表示・ルーム対戦・キャラクター設定はPro機能です。Pro購入後にご利用いただけます。',
+      'Pro機能は買い切りでご利用いただけます。',
+      '無料 · 2D・3本先取（反応速度を記録）',
+      'PRO · 人数とCPUを選んで、2D/3Dで同時に抜刀して最速を競う',
+      'CPU戦（初級・中級・達人／すべて無料）','1台2人対戦（2D）','QRコード招待対戦（2D・相手はWeb参加）','定型スタンプ・短文チャット',
+      '2D / 3D ステージ切替（すべての難易度）','4人一斉早抜き（人間1〜2人＋CPU0〜3人）','ルーム対戦（ルームを作る・参加／最大4人）','キャラクター4種・7色の衣装・名前設定',
+      'CPU戦（初級・中級・達人）'],
+    en: ['2D','3D','Stage','2D / 3D (3D is PRO)','Stage (host picks)','Start with this lineup ({n})',
+      'Up to 4 players can play online.',
+      'Each device picks its own character (PRO Character & name).',
+      'Preparing the 3D stage…','Could not start the 3D stage. Showing 2D.','3D mode is a PRO feature.',
+      'Free: 2D CPU duels (easy / normal / master), 2P on one device, QR invite duel / <b>Pro</b>: 2D/3D switch, room match (up to 4), characters.',
+      '3D view, room match and character settings are PRO features, available after purchase.',
+      'PRO features are available as a one-time purchase.',
+      'Free · 2D · first to 3 (reaction times recorded)',
+      'PRO · pick your lineup and race the draw in 2D or 3D',
+      'CPU duels (easy / normal / master — all free)','2P on one device (2D)','QR invite duel (2D, opponent joins in a browser)','Preset stamps & short chat',
+      '2D / 3D stage switch (every difficulty)','4-player rush (1–2 humans + 0–3 CPU)','Room match (create or join, up to 4 players)','4 characters, 7 outfit colours, name settings',
+      'CPU duels (easy / normal / master)'],
+    'zh-Hans': ['2D','3D','画面','2D / 3D（3D为PRO）','画面（由房主选择）','按此阵容开始对战（{n}人）',
+      '最多4人可联机对战。','角色可在各自设备上选择（在PRO角色设置中更改）。',
+      '正在准备3D舞台…','无法启动3D舞台，将以2D显示。','3D模式为PRO功能。',
+      '免费：2D CPU对战（初级・中级・达人）、1台2人对战、QR码邀请对战／<b>Pro</b>：2D/3D切换、房间对战（最多4人）、角色设置。',
+      '3D显示、房间对战、角色设置为PRO功能，购买后可用。','PRO功能为一次性购买。',
+      '免费 · 2D · 三局先胜（记录反应时间）','PRO · 选择人数与CPU，在2D/3D中同时拔刀比拼最快',
+      'CPU对战（初级・中级・达人／全部免费）','1台2人对战（2D）','QR码邀请对战（2D・对方用浏览器参加）','固定贴图・短文聊天',
+      '2D / 3D舞台切换（所有难度）','4人齐拔（1–2名玩家 + 0–3名CPU）','房间对战（创建・参加／最多4人）','4种角色・7色服装・名称设置',
+      'CPU对战（初级・中级・达人）'],
+    'zh-Hant': ['2D','3D','畫面','2D / 3D（3D為PRO）','畫面（由房主選擇）','按此陣容開始對戰（{n}人）',
+      '最多4人可連線對戰。','角色可在各自裝置上選擇（在PRO角色設定中更改）。',
+      '正在準備3D舞台…','無法啟動3D舞台，將以2D顯示。','3D模式為PRO功能。',
+      '免費：2D CPU對戰（初級・中級・達人）、1台2人對戰、QR碼邀請對戰／<b>Pro</b>：2D/3D切換、房間對戰（最多4人）、角色設定。',
+      '3D顯示、房間對戰、角色設定為PRO功能，購買後可用。','PRO功能為一次性購買。',
+      '免費 · 2D · 三本先勝（記錄反應時間）','PRO · 選擇人數與CPU，在2D/3D中同時拔刀比拼最快',
+      'CPU對戰（初級・中級・達人／全部免費）','1台2人對戰（2D）','QR碼邀請對戰（2D・對方用瀏覽器參加）','固定貼圖・短文聊天',
+      '2D / 3D舞台切換（所有難度）','4人齊拔（1–2名玩家 + 0–3名CPU）','房間對戰（建立・參加／最多4人）','4種角色・7色服裝・名稱設定',
+      'CPU對戰（初級・中級・達人）'],
+    ko: ['2D','3D','스테이지','2D / 3D (3D는 PRO)','스테이지 (방장 선택)','이 멤버로 대전 시작 ({n}명)',
+      '최대 4명까지 온라인 대전이 가능합니다.','캐릭터는 각 기기의 설정(PRO 캐릭터·이름 설정)에서 고를 수 있습니다.',
+      '3D 스테이지를 준비하는 중…','3D 스테이지를 시작할 수 없습니다. 2D로 표시합니다.','3D 모드는 PRO 기능입니다.',
+      '무료: 2D CPU 대전(초급·중급·달인), 1대 2인 대전, QR 코드 초대 대전 / <b>Pro</b>: 2D/3D 전환, 방 대전(최대 4명), 캐릭터 설정.',
+      '3D 표시·방 대전·캐릭터 설정은 PRO 기능이며, 구매 후 이용할 수 있습니다.','PRO 기능은 1회 구매로 이용할 수 있습니다.',
+      '무료 · 2D · 3선승(반응 속도 기록)','PRO · 인원과 CPU를 골라 2D/3D에서 동시에 발도해 가장 빠른 사람을 가립니다',
+      'CPU 대전(초급·중급·달인 / 모두 무료)','1대 2인 대전(2D)','QR 코드 초대 대전(2D · 상대는 웹 참가)','정형 스탬프·짧은 채팅',
+      '2D / 3D 스테이지 전환(모든 난이도)','4인 동시 발도(인간 1~2명 + CPU 0~3명)','방 대전(방 만들기·참가 / 최대 4명)','캐릭터 4종·7색 의상·이름 설정',
+      'CPU 대전(초급·중급·달인)'],
+    es: ['2D','3D','Escenario','2D / 3D (3D es PRO)','Escenario (lo elige el anfitrión)','Empezar con este grupo ({n})',
+      'Hasta 4 jugadores en línea.','Cada dispositivo elige su personaje (PRO Personaje y nombre).',
+      'Preparando el escenario 3D…','No se pudo iniciar el escenario 3D. Se muestra en 2D.','El modo 3D es una función PRO.',
+      'Gratis: CPU en 2D (fácil / normal / maestro), 2 jugadores en un dispositivo, duelo por invitación QR / <b>Pro</b>: cambio 2D/3D, duelo de sala (hasta 4), personajes.',
+      'La vista 3D, el duelo de sala y la personalización son funciones PRO tras la compra.','Las funciones PRO se obtienen con una compra única.',
+      'Gratis · 2D · primero a 3 (tiempos de reacción registrados)','PRO · elige participantes y CPU y desenvainad en 2D o 3D',
+      'CPU (fácil / normal / maestro — todo gratis)','2 jugadores en un dispositivo (2D)','Duelo por invitación QR (2D, el rival entra en un navegador)','Stickers y chat breve',
+      'Cambio de escenario 2D / 3D (todas las dificultades)','Duelo a 4 (1–2 humanos + 0–3 CPU)','Duelo de sala (crear o unirse, hasta 4 jugadores)','4 personajes, 7 colores de atuendo y nombre',
+      'CPU (fácil / normal / maestro)'],
+    fr: ['2D','3D','Scène','2D / 3D (3D = PRO)','Scène (choisie par l’hôte)','Lancer avec cette composition ({n})',
+      'Jusqu’à 4 joueurs en ligne.','Chaque appareil choisit son personnage (PRO Personnage et nom).',
+      'Préparation de la scène 3D…','Impossible de lancer la scène 3D. Affichage en 2D.','Le mode 3D est une fonction PRO.',
+      'Gratuit : CPU en 2D (facile / normal / maître), 2 joueurs sur un appareil, duel sur invitation QR / <b>Pro</b> : bascule 2D/3D, duel en salon (jusqu’à 4), personnages.',
+      'Vue 3D, duel en salon et personnalisation sont des fonctions PRO après achat.','Les fonctions PRO s’obtiennent par achat unique.',
+      'Gratuit · 2D · premier à 3 (temps de réaction enregistrés)','PRO · choisissez participants et CPU, dégainez en 2D ou 3D',
+      'CPU (facile / normal / maître — tout gratuit)','2 joueurs sur un appareil (2D)','Duel sur invitation QR (2D, l’adversaire joue dans un navigateur)','Stickers et chat court',
+      'Bascule de scène 2D / 3D (toutes difficultés)','Duel à 4 (1–2 humains + 0–3 CPU)','Duel en salon (créer ou rejoindre, jusqu’à 4 joueurs)','4 personnages, 7 couleurs de tenue et nom',
+      'CPU (facile / normal / maître)'],
+    de: ['2D','3D','Bühne','2D / 3D (3D = PRO)','Bühne (vom Host gewählt)','Mit dieser Aufstellung starten ({n})',
+      'Bis zu 4 Spieler online.','Jedes Gerät wählt seine Figur (PRO Figur & Name).',
+      '3D-Bühne wird vorbereitet…','3D-Bühne konnte nicht starten. Anzeige in 2D.','Der 3D-Modus ist eine PRO-Funktion.',
+      'Gratis: CPU in 2D (leicht / mittel / Meister), 2 Spieler an einem Gerät, QR-Einladungsduell / <b>Pro</b>: 2D/3D-Wechsel, Raumduell (bis 4), Figuren.',
+      '3D-Ansicht, Raumduell und Figuren sind PRO-Funktionen nach dem Kauf.','PRO-Funktionen gibt es als Einmalkauf.',
+      'Gratis · 2D · 3 Punkte (Reaktionszeiten werden gespeichert)','PRO · Teilnehmer und CPU wählen, in 2D oder 3D gemeinsam ziehen',
+      'CPU (leicht / mittel / Meister — alles gratis)','2 Spieler an einem Gerät (2D)','QR-Einladungsduell (2D, Gegner spielt im Browser)','Sticker und Kurzchat',
+      'Bühnenwechsel 2D / 3D (alle Schwierigkeiten)','4-Spieler-Rush (1–2 Menschen + 0–3 CPU)','Raumduell (erstellen oder beitreten, bis 4 Spieler)','4 Figuren, 7 Rüstungsfarben und Name',
+      'CPU (leicht / mittel / Meister)'],
+    pt: ['2D','3D','Palco','2D / 3D (3D é PRO)','Palco (escolhido pelo anfitrião)','Começar com esta equipa ({n})',
+      'Até 4 jogadores online.','Cada aparelho escolhe o seu personagem (PRO Personagem e nome).',
+      'A preparar o palco 3D…','Não foi possível iniciar o palco 3D. A mostrar em 2D.','O modo 3D é um recurso PRO.',
+      'Grátis: CPU em 2D (fácil / médio / mestre), 2 jogadores num aparelho, duelo por convite QR / <b>Pro</b>: alternar 2D/3D, duelo em sala (até 4), personagens.',
+      'Vista 3D, duelo em sala e personalização são recursos PRO após a compra.','Os recursos PRO são comprados uma única vez.',
+      'Grátis · 2D · primeiro a 3 (tempos de reação registados)','PRO · escolha participantes e CPU e saque em 2D ou 3D',
+      'CPU (fácil / médio / mestre — tudo grátis)','2 jogadores num aparelho (2D)','Duelo por convite QR (2D, adversário entra no navegador)','Stickers e chat curto',
+      'Alternar palco 2D / 3D (todas as dificuldades)','Duelo a 4 (1–2 humanos + 0–3 CPU)','Duelo em sala (criar ou entrar, até 4 jogadores)','4 personagens, 7 cores de traje e nome',
+      'CPU (fácil / médio / mestre)'],
+    it: ['2D','3D','Scena','2D / 3D (3D è PRO)','Scena (scelta dall’host)','Inizia con questa formazione ({n})',
+      'Fino a 4 giocatori online.','Ogni dispositivo sceglie il proprio personaggio (PRO Personaggio e nome).',
+      'Preparazione della scena 3D…','Impossibile avviare la scena 3D. Visualizzazione in 2D.','La modalità 3D è una funzione PRO.',
+      'Gratis: CPU in 2D (facile / medio / maestro), 2 giocatori su un dispositivo, duello su invito QR / <b>Pro</b>: cambio 2D/3D, duello in stanza (fino a 4), personaggi.',
+      'Vista 3D, duello in stanza e personalizzazione sono funzioni PRO dopo l’acquisto.','Le funzioni PRO si ottengono con un acquisto unico.',
+      'Gratis · 2D · primo a 3 (tempi di reazione registrati)','PRO · scegli partecipanti e CPU e sfodera in 2D o 3D',
+      'CPU (facile / medio / maestro — tutto gratis)','2 giocatori su un dispositivo (2D)','Duello su invito QR (2D, l’avversario gioca nel browser)','Sticker e chat breve',
+      'Cambio scena 2D / 3D (tutte le difficoltà)','Duello a 4 (1–2 umani + 0–3 CPU)','Duello in stanza (crea o entra, fino a 4 giocatori)','4 personaggi, 7 colori di abito e nome',
+      'CPU (facile / medio / maestro)'],
+    th: ['2D','3D','ฉาก','2D / 3D (3D เป็น PRO)','ฉาก (เจ้าของห้องเลือก)','เริ่มดวลกับสมาชิกชุดนี้ ({n} คน)',
+      'ดวลออนไลน์ได้สูงสุด 4 คน','แต่ละเครื่องเลือกตัวละครของตัวเองได้ (ตั้งค่าตัวละคร PRO)',
+      'กำลังเตรียมฉาก 3D…','ไม่สามารถเริ่มฉาก 3D ได้ จะแสดงเป็น 2D','โหมด 3D เป็นฟีเจอร์ PRO',
+      'ฟรี: ดวล CPU ใน 2D (ง่าย・กลาง・เซียน), 2 คนในเครื่องเดียว, ดวลเชิญด้วย QR / <b>Pro</b>: สลับ 2D/3D, ดวลห้อง (สูงสุด 4 คน), ตั้งค่าตัวละคร',
+      'ฉาก 3D, ดวลห้อง และตั้งค่าตัวละครเป็นฟีเจอร์ PRO ใช้ได้หลังซื้อ','ฟีเจอร์ PRO ซื้อครั้งเดียวใช้ได้ถาวร',
+      'ฟรี · 2D · ชนะ 3 ครั้ง (บันทึกเวลาตอบสนอง)','PRO · เลือกจำนวนคนและ CPU แล้วชักดาบพร้อมกันใน 2D/3D เพื่อชิงความเร็ว',
+      'ดวล CPU (ง่าย・กลาง・เซียน / ฟรีทั้งหมด)','ดวล 2 คนในเครื่องเดียว (2D)','ดวลเชิญด้วย QR (2D・คู่แข่งเข้าทางเว็บ)','สติกเกอร์และแชตสั้น',
+      'สลับฉาก 2D / 3D (ทุกระดับความยาก)','ชักดาบพร้อม 4 คน (คน 1–2 + CPU 0–3)','ดวลห้อง (สร้าง・เข้าร่วม / สูงสุด 4 คน)','ตัวละคร 4 แบบ・สีชุด 7 สี・ตั้งชื่อ',
+      'ดวล CPU (ง่าย・กลาง・เซียน)'],
+    vi: ['2D','3D','Sân khấu','2D / 3D (3D là PRO)','Sân khấu (chủ phòng chọn)','Bắt đầu với đội này ({n} người)',
+      'Tối đa 4 người đấu trực tuyến.','Mỗi thiết bị tự chọn nhân vật của mình (PRO Nhân vật & tên).',
+      'Đang chuẩn bị sân khấu 3D…','Không thể khởi động sân khấu 3D. Hiển thị 2D.','Chế độ 3D là tính năng PRO.',
+      'Miễn phí: CPU 2D (dễ / thường / cao thủ), 2 người trên một máy, đấu mời bằng QR / <b>Pro</b>: chuyển 2D/3D, đấu phòng (tối đa 4), nhân vật.',
+      'Hiển thị 3D, đấu phòng và tùy chỉnh nhân vật là tính năng PRO sau khi mua.','Tính năng PRO mua một lần.',
+      'Miễn phí · 2D · thắng 3 trước (ghi thời gian phản xạ)','PRO · chọn người và CPU, rút kiếm cùng lúc ở 2D hoặc 3D',
+      'Đấu CPU (dễ / thường / cao thủ — miễn phí toàn bộ)','2 người trên một máy (2D)','Đấu mời bằng QR (2D, đối thủ vào bằng trình duyệt)','Nhãn dán và chat ngắn',
+      'Chuyển sân khấu 2D / 3D (mọi độ khó)','Rút kiếm đồng loạt 4 người (1–2 người + 0–3 CPU)','Đấu phòng (tạo hoặc vào, tối đa 4 người)','4 nhân vật, 7 màu trang phục, tên',
+      'Đấu CPU (dễ / thường / cao thủ)']
+  };
+  for (const [lang, row] of Object.entries(hybridText)) {
+    const d = I18N[lang];
+    if (!d) continue;
+    HYBRID_KEYS.forEach((k, i) => { if (row[i] != null) d[k] = row[i]; });
+  }
+
+  // PRO案内のステータス文（3D/ルーム/キャラ設定の案内へ更新）
+  const hybridProStatus = {
+    ja: { proRequired: 'PROを購入すると、3D表示・ルーム対戦・キャラクター設定が使えます。', proWeb: 'PROの購入・復元はiOSアプリで行えます。' },
+    en: { proRequired: 'Buy PRO to unlock the 3D stage, room matches and character settings.', proWeb: 'Buy or restore PRO in the iOS app.' },
+    'zh-Hans': { proRequired: '购买PRO后可使用3D显示、房间对战和角色设置。', proWeb: '请在iOS应用中购买或恢复PRO。' },
+    'zh-Hant': { proRequired: '購買PRO後可使用3D顯示、房間對戰和角色設定。', proWeb: '請在iOS應用程式中購買或回復PRO。' },
+    ko: { proRequired: 'PRO를 구매하면 3D 표시, 방 대전, 캐릭터 설정을 쓸 수 있습니다.', proWeb: 'PRO 구매·복원은 iOS 앱에서 할 수 있습니다.' },
+    es: { proRequired: 'Compra PRO para usar la vista 3D, el duelo de sala y la personalización.', proWeb: 'Compra o restaura PRO en la app de iOS.' },
+    fr: { proRequired: 'Achetez PRO pour débloquer la vue 3D, le duel en salon et les personnages.', proWeb: 'Achat et restauration de PRO dans l’app iOS.' },
+    de: { proRequired: 'Mit PRO stehen 3D-Ansicht, Raumduell und Figuren zur Verfügung.', proWeb: 'PRO kaufen oder wiederherstellen in der iOS-App.' },
+    pt: { proRequired: 'Compre PRO para usar a vista 3D, o duelo em sala e os personagens.', proWeb: 'Compre ou restaure PRO no app iOS.' },
+    it: { proRequired: 'Acquista PRO per usare la vista 3D, il duello in stanza e i personaggi.', proWeb: 'Acquista o ripristina PRO nell’app iOS.' },
+    th: { proRequired: 'ซื้อ PRO เพื่อใช้ฉาก 3D, ดวลห้อง และตั้งค่าตัวละคร', proWeb: 'ซื้อหรือกู้คืน PRO ได้ในแอป iOS' },
+    vi: { proRequired: 'Mua PRO để dùng hiển thị 3D, đấu phòng và tùy chỉnh nhân vật.', proWeb: 'Mua hoặc khôi phục PRO trong ứng dụng iOS.' }
+  };
+  for (const [lang, row] of Object.entries(hybridProStatus)) {
+    if (I18N[lang]) Object.assign(I18N[lang], row);
+  }
+
+  // ===== 一本決着リザルト（次の一本へ / 通信Ready・10秒カウント）: 全12言語 =====
+  const RR_KEYS = ['rrTitle','reasonFastest','reasonFoul','reasonTimeout','rrScore','rrNext',
+    'rrLocalNote','rrAutoIn','rrReady','rrReadyAll','rrWaiting','rrWaitingHost','rrNetNote'];
+  const rrText = {
+    ja: ['{round} 決着','早抜き勝利','お手付き（フライング）で決着','タイムアップ（未反応）','スコア','次の一本へ',
+      '押すとすぐに次の一本が始まります','自動開始まで {s} 秒','準備完了 {a}/{b}','全員準備完了！','他のプレイヤーを待っています…','ホストの開始を待っています…','全員が押すか10秒で次の一本が始まります'],
+    en: ['{round} — Result','Fastest draw','Decided by a foul (false start)','Time up — no reaction','Score','Next round',
+      'Starts the next round right away','Auto-start in {s}s','Ready {a}/{b}','Everyone is ready!','Waiting for the others…','Waiting for the host to start…','The next round starts when everyone is ready or after 10s'],
+    'zh-Hans': ['{round} 结果','最快拔刀获胜','因抢跑（犯规）落败','时间到（未反应）','比分','下一本',
+      '按下后立即开始下一本','{s} 秒后自动开始','已准备 {a}/{b}','全员准备完毕！','正在等待其他玩家…','正在等待房主开始…','全员按下或10秒后开始下一本'],
+    'zh-Hant': ['{round} 結果','最快拔刀獲勝','因搶跑（犯規）落敗','時間到（未反應）','比分','下一本',
+      '按下後立即開始下一本','{s} 秒後自動開始','已準備 {a}/{b}','全員準備完畢！','正在等待其他玩家…','正在等待房主開始…','全員按下或10秒後開始下一本'],
+    ko: ['{round} 결과','가장 빠른 발도 승리','부정 출발(플라잉)로 결판','시간 초과(무반응)','점수','다음 한 본',
+      '누르면 바로 다음 한 본이 시작됩니다','자동 시작까지 {s}초','준비 완료 {a}/{b}','전원 준비 완료!','다른 플레이어를 기다리는 중…','호스트의 시작을 기다리는 중…','전원이 누르거나 10초 후 다음 한 본이 시작됩니다'],
+    es: ['{round} — resultado','Victoria por desenvaine más rápido','Decidido por una salida en falso (falta)','Tiempo agotado — sin reacción','Marcador','Siguiente asalto',
+      'Empieza el siguiente asalto al instante','Inicio automático en {s} s','Listos {a}/{b}','¡Todos listos!','Esperando a los demás…','Esperando a que el anfitrión empiece…','El siguiente asalto empieza cuando todos estén listos o tras 10 s'],
+    fr: ['{round} — résultat','Victoire au dégainé le plus rapide','Décidé par un faux départ (faute)','Temps écoulé — aucune réaction','Score','Manche suivante',
+      'Lance la manche suivante immédiatement','Début auto dans {s} s','Prêts {a}/{b}','Tout le monde est prêt !','En attente des autres…','En attente du lancement par l’hôte…','La manche suivante démarre quand tous sont prêts ou après 10 s'],
+    de: ['{round} — Ergebnis','Schnellster Zug gewinnt','Durch Fehlstart (Foul) entschieden','Zeit um — keine Reaktion','Punktestand','Nächste Runde',
+      'Startet die nächste Runde sofort','Auto-Start in {s} s','Bereit {a}/{b}','Alle bereit!','Warte auf die anderen…','Warte auf den Host…','Nächste Runde startet, wenn alle bereit sind oder nach 10 s'],
+    pt: ['{round} — resultado','Vitória pelo saque mais rápido','Decidido por uma falsa partida (falta)','Tempo esgotado — sem reação','Pontuação','Próxima rodada',
+      'Inicia a próxima rodada na hora','Início automático em {s} s','Prontos {a}/{b}','Todos prontos!','Aguardando os outros…','Aguardando o anfitrião iniciar…','A próxima rodada começa quando todos estiverem prontos ou após 10 s'],
+    it: ['{round} — risultato','Vince chi sfodera prima','Deciso da una falsa partenza (fallo)','Tempo scaduto — nessuna reazione','Punteggio','Prossimo assalto',
+      'Avvia subito il prossimo assalto','Avvio automatico tra {s} s','Pronti {a}/{b}','Tutti pronti!','In attesa degli altri…','In attesa dell’host…','Il prossimo assalto inizia quando tutti sono pronti o dopo 10 s'],
+    th: ['{round} — ผล','ชนะด้วยการชักดาบเร็วที่สุด','ตัดสินด้วยการออกตัวก่อนสัญญาณ (ฟาวล์)','หมดเวลา — ไม่มีการตอบสนอง','คะแนน','ดาบถัดไป',
+      'กดแล้วเริ่มดาบถัดไปทันที','เริ่มอัตโนมัติใน {s} วินาที','พร้อมแล้ว {a}/{b}','ทุกคนพร้อมแล้ว!','กำลังรอผู้เล่นคนอื่น…','กำลังรอเจ้าของห้องเริ่ม…','ดาบถัดไปจะเริ่มเมื่อทุกคนพร้อมหรือครบ 10 วินาที'],
+    vi: ['{round} — kết quả','Thắng nhờ rút kiếm nhanh nhất','Phân định do xuất phát sớm (lỗi)','Hết giờ — không phản ứng','Điểm','Ván tiếp theo',
+      'Nhấn để bắt đầu ván tiếp theo ngay','Tự động bắt đầu sau {s} giây','Sẵn sàng {a}/{b}','Tất cả đã sẵn sàng!','Đang chờ người chơi khác…','Đang chờ chủ phòng bắt đầu…','Ván tiếp theo bắt đầu khi mọi người sẵn sàng hoặc sau 10 giây']
+  };
+  for (const [lang, row] of Object.entries(rrText)) {
+    const d = I18N[lang];
+    if (!d) continue;
+    RR_KEYS.forEach((k, i) => { if (row[i] != null) d[k] = row[i]; });
+  }
+
+  const DEFAULTS = { se: true, bgm: true, vib: true, fs: 'sm', lang: 'ja', skipOp: false, viewMode:'2d', fighter:'samurai', armor:'blue', username:'', fx: true };
   const FS_VAL = { sm: 1.3, md: 1.45, lg: 1.6 };
 
   function loadSettings() {
@@ -2633,6 +2937,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
   // 画像のデコードとキャンバスの初回描画（テクスチャ生成）を、見合いの待ち時間のうちに済ませておく。
   // 本番の一撃で最初の1枚がカクつかないようにするためのウォームアップ（透明になるので目には見えない）。
   function warmCutFx() {
+    if (G.view3d) return; // 3Dモードはステージが斬撃を描く
     if (CUT_FX.warmed) return;
     const cv = $('cutFx');
     if (!cv) return;
@@ -2737,6 +3042,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
 
   // 斬撃の一撃を再生（mirror=true で右の侍の斬撃＝右→左）。
   function playCutFx(mirror) {
+    if (G.view3d) return false; // 3Dモードは3Dステージの一閃に任せる（2Dのflashへは落とす）
     if (!cutFxEnabled()) return false;
     if (!CUT_FX.cv) CUT_FX.cv = $('cutFx');
     if (!CUT_FX.cv) return false;
@@ -2834,7 +3140,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     const f = $('proFreeList'), p = $('proProList');
     if (!f || !p) return;
     f.innerHTML = [1, 2, 3, 4].map(i => '<li>' + t('proFree' + i) + '</li>').join('');
-    p.innerHTML = '<li>'+t('proCpu')+'</li><li>'+t('wardrobeTitle')+'</li>'+[1, 2, 3, 4].map(i => '<li>' + t('proPro' + i) + '</li>').join('');
+    p.innerHTML = [1, 2, 3, 4].map(i => '<li>' + t('proPro' + i) + '</li>').join('');
   }
 
   /* ============================================================
@@ -2953,6 +3259,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     openingDone = false;
     openingEl.className = '';
     openingEl.style.display = 'block';
+    FX3D('opening', title3dCast());
     $('opSub').textContent = t('opSub');
     $('opSkip').textContent = t('opSkip');
 
@@ -2987,6 +3294,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     opTimers.push(setTimeout(() => {
       bangs.classList.add('morph');
       cross.classList.add('in');
+      FX3D('clash');
       opSound(() => Audio1.swish());
     }, 1180));
     // クロス完成：閃光・火花・「シャキーン」
@@ -3007,6 +3315,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     clearTimeout(openingTimer);
     opTimers.forEach(clearTimeout); opTimers.length = 0;
     openingEl.classList.add('done');
+    FX3D('title', title3dCast());
     setTimeout(() => { if (openingDone) { openingEl.classList.add('gone'); openingEl.style.display = 'none'; } }, 480);
   }
   $('opSkip').addEventListener('click', endOpening);
@@ -3069,7 +3378,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     p1Times: [], p2Times: [], roundLogs: [],
     targets: { r1: 0, r2: 0, r3: 0 },
     lastRival: null, last: null, onlineName: null, winnerName: null, profile:null, celebrating:false, resultRecorded:false,
-    line: null, parts: []
+    line: null, parts: [], view3d: false
   };
 
   /* 一斉早抜きの編成（人間1〜2人＋CPU0〜3人＝合計2〜4人）。PRO限定。 */
@@ -3089,18 +3398,22 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     return { humans, cpus, diff };
   }
 
-  function buildParts(line) {
+  function buildParts(line, profile) {
     const pool = names().rivals;
-    const parts = [{ id: 'p1', kind: 'human', slot: 1, icon: '🔵', armor: 'blue', name: p1Name(), score: 0, rt: null }];
+    const myF = (profile && rosterIds.includes(profile.fighter)) ? profile.fighter : 'samurai';
+    // 4人の体（侍・忍者・くノ一・浪人）が重ならないよう、自分の次のキャラから順に割り当てる
+    const nextFighter = (k) => rosterIds[(rosterIds.indexOf(myF) + k) % rosterIds.length];
+    const parts = [{ id: 'p1', kind: 'human', slot: 1, icon: '🔵', armor: 'blue', fighter: myF, name: p1Name(), score: 0, rt: null }];
     let ri = 0;
     if (line.humans === 2) {
-      parts.push({ id: 'p2', kind: 'human', slot: 2, icon: '🔴', armor: 'red', name: pool[ri++], score: 0, rt: null });
+      parts.push({ id: 'p2', kind: 'human', slot: 2, icon: '🔴', armor: 'red', fighter: nextFighter(1), name: pool[ri++], score: 0, rt: null });
     }
     // CPUは名前の色（紅→翠→金）と鎧の色・アイコンを揃える
     const armor = ['red', 'green', 'gold'], icons = ['🔴', '🟢', '🟡'];
     for (let i = 0; i < line.cpus; i++) {
       const idx = Math.min(ri, 2);
       parts.push({ id: 'c' + i, kind: 'cpu', icon: icons[idx], armor: armor[idx],
+        fighter: nextFighter(1 + ri),
         name: pool[idx] || pool[0], diff: line.diff, score: 0, rt: null, target: null });
       ri++;
     }
@@ -3120,7 +3433,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
   function p1Name() { if (G.mode === 'onl' && ONL.seats[ONL.mySeat]) return ONL.seats[ONL.mySeat].name; return G.profile ? profileName(G.profile) : names().p1; }
   let lastCpuFighter = null;
   function chooseCpuProfile(){
-    const choices=fighterIds.filter(id=>id!==lastCpuFighter);
+    const choices=rosterIds.filter(id=>id!==lastCpuFighter);
     const fighter=choices[Math.floor(Math.random()*choices.length)];
     lastCpuFighter=fighter;
     const colors=colorIds.filter(id=>id!==(G.profile?.armor||"blue"));
@@ -3282,6 +3595,13 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     $('app').style.setProperty('--match-scene', 'url("' + lastScene + '")');
   }
 
+  function matchView3D(mode, opts) {
+    if (mode === 'cpu' || mode === '2p' || mode === 'pro4p') return !!(proEntitled && S.viewMode === '3d');
+    if (mode === 'qr') return !!(opts && opts.stageMode === '3d');
+    if (mode === 'onl') return ONL.stageMode === '3d';
+    return false;
+  }
+
   function startMatch(mode, opts) {
     opts = opts || {};
     if (openingTimer) { /* noop */ }
@@ -3291,19 +3611,33 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     }
     if ((mode === 'cpu' && !cpuAllowed(G.diff)) || (mode === 'pro4p' && !proEntitled)) { openModal('proModal'); return; }
     if (mode === 'onl') {
-      if (!proEntitled) { openModal('proModal'); return; }
+      // ルーム主催はPRO限定。PROホストのルームには無料のゲストも参加できる
+      if (ONL.role === 'host' && !proEntitled) { openModal('proModal'); return; }
       if (!ONL.seats || ONL.seats.length < 2) return;
     }
     chooseMatchScene();
     Voice1.preload();
     G.mode = mode;
+    G.view3d = matchView3D(mode, opts);
+    if (G.view3d) { if (!stageReady()) ensureStage3D(); }
+    else stageLeave();
     G.profile = equippedProfile(); G.cpuProfile=mode==="cpu"?chooseCpuProfile():null; G.celebrating=false; G.resultRecorded=false; clearVictoryFx();
+    if (mode === 'qr') {
+      if (opts.myProfile) G.profile = normalizeProfile(opts.myProfile);
+      if (opts.foeProfile) G.cpuProfile = normalizeProfile(opts.foeProfile);
+    } else if (mode === 'onl') {
+      const mine = ONL.seats[ONL.mySeat];
+      if (mine) G.profile = normalizeProfile({ fighter: mine.fighter, armor: mine.armor, username: '' });
+      const foe = ONL.seats.length === 2 ? ONL.seats[1 - ONL.mySeat] : ONL.seats.find((s, i) => i !== ONL.mySeat);
+      if (foe) G.cpuProfile = normalizeProfile({ fighter: foe.fighter, armor: foe.armor, username: '' });
+    }
     clearMultiGrace();
-    G.parts = mode === 'pro4p' ? buildParts(G.line)
+    G.parts = mode === 'pro4p' ? buildParts(G.line, G.profile)
       : (mode === 'onl' && ONL.seats.length > 2
-        ? ONL.seats.map((s, i) => ({ id: s.key, kind: 'human', slot: i + 1, icon: s.icon, armor: s.armor, name: s.name, score: 0, rt: null }))
+        ? ONL.seats.map((s, i) => ({ id: s.key, kind: 'human', slot: i + 1, icon: s.icon, armor: s.armor, fighter: rosterIds.includes(s.fighter) ? s.fighter : 'samurai', name: s.name, score: 0, rt: null }))
         : []);
     renderPlayerSprite();
+    FX3D('show', stage3dCast());
     if (opts.onlineName !== undefined) G.onlineName = opts.onlineName;
     if (mode !== 'online' && mode !== 'qr') G.onlineName = null;
     G.p1 = 0; G.p2 = 0; G.round = 1;
@@ -3340,6 +3674,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     $('samuraiRight').className = 'samurai-wrap right';
     $('speedBoard').classList.remove('show');
     $('shobuBanner').classList.remove('show');
+    FX3D('idle');
     const st = $('signalText');
     const steps = [
       { cls: 'cd-3', txt: '3', delay: 0, sfx: () => Audio1.tap() },
@@ -3364,6 +3699,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
   }
 
   function startRound() {
+    rrClose();
     T.clear();
     CueClock.clear();
     Audio1.cancelScheduled();
@@ -3384,6 +3720,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     const chip = $('rtChip'); if (chip) chip.classList.remove('show');
     setWaitingSignal();
     renderDots();
+    FX3D('idle');
     warmCutFx();
     if (isMultiMatch()) {
       clearMultiGrace();
@@ -3413,6 +3750,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     // 通信対戦では Web Audio の時計へ予約済み。二重に鳴らさない。
     if (!(opts && opts.audio === false)) Audio1.cue();
     Vib.cue();
+    FX3D('cue');
 
     if (G.mode === 'qr') return; // 合図と判定はQR側（同期タイマー）が回す
     const cpuDiff = G.mode === 'pro4p' ? (G.line && G.line.diff) : G.diff;
@@ -3447,6 +3785,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
   }
 
   function handleSlash(who) {
+    if ($('roundResult') && $('roundResult').classList.contains('show')) return;
     if ($('victoryDance').classList.contains('show') || $('victoryOverlay').classList.contains('show')) return;
     if (G.mode === 'onl') { onlTapped(); return; }
     if (G.mode === 'pro4p') { handleProSlash(who); return; }
@@ -3613,6 +3952,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
       rt: p.rt, score: p.score, win: p === winner }));
 
     if (!winner) {
+      FX3D('round', stage3dRound('p1', false, -1));
       // 点なし（全員お手付き／誰も抜刀せず）→ この一本はやり直し
       ['singleSlashBtn', 'p1SlashBtn', 'p2SlashBtn'].forEach(id => $(id).classList.add('locked-out'));
       const st = $('signalText');
@@ -3625,8 +3965,8 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
       G.roundLogs.push(G.last);
       renderDots(); renderRoster(); renderSpeedBoard();
       $('speedBoard').classList.add('show');
-      G.round++;
-      T.set(startRound, 2400);
+      // 次の一本へを押すまで待つ（決着が見えるリザルト画面）
+      showRoundResult('local', {});
       return;
     }
 
@@ -3664,6 +4004,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     const chipEl = $('rtChip'); if (chipEl) chipEl.classList.remove('show');
 
     const decided = G.parts.some(p => p.score >= 3);
+    FX3D('round', stage3dRound(isP1 ? 'p1' : 'p2', decided, G.parts.indexOf(winner)));
     if (decided) {
       G.phase = 'finished';
       $('roundLabel').textContent = t('roundN', { n: Math.min(G.round, 5) });
@@ -3675,8 +4016,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
       G.celebrating = true;
       T.set(() => startVictoryDance(isP1 ? 'p1' : 'p2'), 1100);
     } else {
-      G.round++;
-      T.set(startRound, 2250);
+      showRoundResult('local', {});
     }
   }
 
@@ -3748,6 +4088,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     const chipEl = $('rtChip'); if (chipEl) chipEl.classList.remove('show');
 
     const decided = G.p1 >= 3 || G.p2 >= 3;
+    FX3D('round', stage3dRound(winner, decided));
     if (decided) {
       G.phase = 'finished';
       $('roundLabel').textContent = t('roundN', { n: Math.min(G.round, 5) });
@@ -3761,8 +4102,8 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
       // Briefly retain the last round's reaction display (including a late tap), then cut to the separate scene.
       T.set(() => startVictoryDance(winner), 1100);
     } else {
-      G.round++;
-      T.set(startRound, 2250);
+      if (G.mode === 'qr') showRoundResult('qr', { host: QR.role === 'host', seq: QR.seq, total: 2 });
+      else showRoundResult('local', {});
     }
   }
 
@@ -3853,7 +4194,408 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
   bind('p2SlashBtn', 'p2');
 
   $('backTitleBtn').addEventListener('click', () => { T.clear(); goTitle(); });
+  /* ============================================================
+     7.5) 2D / 3D ハイブリッドステージ（feat/iai-3d-mocap の 3D 舞台を統合）
+     - 2D: koukaniFX のカット演出（従来どおり）
+     - 3D: js/stage3d.js の WebGL 舞台（PRO、またはPROホストのルーム/QRに参加した端末）
+     - ステージは必要になったときだけ遅延読み込みする（無料ユーザーはダウンロードしない）
+  ============================================================ */
+  let stagePromise = null, stageBusy3d = false, stageAutoTried = false;
+  function stageReady() { try { const s = window.IAI_STAGE; return !!(s && s.ready); } catch (_) { return false; } }
+  function ensureStage3D() {
+    if (stageReady()) return Promise.resolve(window.IAI_STAGE);
+    if (stagePromise) return stagePromise;
+    stagePromise = import('./js/stage3d.js').then(async (m) => {
+      const stage = new m.Stage3D({ canvas: document.getElementById('stage3d') });
+      window.IAI_STAGE = stage;
+      await stage.load();
+      try { window.dispatchEvent(new Event('iai3d-ready')); } catch (_) {}
+      applyStage3DWhenReady();
+      return stage;
+    }).catch((err) => {
+      try { console.warn('[IAI3D] 3D stage unavailable, keeping 2D:', err && err.message); } catch (_) {}
+      window.IAI3D_FAILED = true;
+      stagePromise = null;
+      return null;
+    });
+    return stagePromise;
+  }
+  function stageLeave() {
+    try {
+      const s = window.IAI_STAGE;
+      if (s && s.ready && (s.active || document.body.classList.contains('iai3d-title'))) s.hide();
+    } catch (_) {}
+    document.body.classList.remove('iai3d', 'iai3d-title', 'iai3d-opening');
+  }
+  function viewIs3D() { return !!(proEntitled && S.viewMode === '3d'); }
+  function title3DAllowed() { return !!(proEntitled && S.viewMode === '3d' && !qrIsGuest()); }
+  const FX3D = (fn, arg) => {
+    try {
+      const s = window.IAI_STAGE;
+      if (!s || !s.ready) return undefined;
+      const isTitle = fn === 'title' || fn === 'opening' || fn === 'clash';
+      const allow = isTitle ? title3DAllowed() : !!G.view3d;
+      if (!allow) return undefined;
+      const always = fn === 'show' || fn === 'hide' || isTitle;
+      if (!always && !s.active) return undefined;
+      return typeof s[fn] === 'function' ? s[fn](arg) : undefined;
+    } catch (err) {
+      try { console.warn('[IAI3D]', err); } catch (_) {}
+      return undefined;
+    }
+  };
+  FX3D.ok = () => { try { const s = window.IAI_STAGE; return s && s.ready ? s : null; } catch (_) { return null; } };
+  // Who is on the stage: exactly the drawings each device would show.
+  function title3dCast() {
+    const me = equippedProfile() || { fighter: 'samurai', armor: 'blue' };
+    return [{ fighter: me.fighter, armor: me.armor }, { fighter: 'samurai', armor: 'red' }];
+  }
+  function stage3dCast() {
+    const me = G.profile || { fighter: 'samurai', armor: 'blue' };
+    if (isMultiMatch() && G.parts.length) {
+      return G.parts.map((p, i) => ({
+        fighter: p.fighter || (i % 2 === 0 ? 'samurai' : 'kunoichi'),
+        armor: p.armor || (i === 0 ? me.armor : ['red', 'green', 'gold'][i - 1] || 'red'),
+      }));
+    }
+    const foe = G.cpuProfile || { fighter: 'samurai', armor: 'red' };
+    return [
+      { fighter: me.fighter, armor: me.armor },
+      { fighter: foe.fighter, armor: foe.armor },
+    ];
+  }
+  // One round, in the stage's terms. The verdict itself is already decided above.
+  function stage3dRound(side, decided, winnerIndex) {
+    const last = G.last || {};
+    const foul = !!last.foul;
+    if (isMultiMatch()) {
+      const winner = (typeof winnerIndex === 'number' && winnerIndex >= 0) ? winnerIndex
+        : (typeof last.proWinner === 'number' ? last.proWinner : -1);
+      return {
+        winner,
+        times: G.parts.map(p => p.rt),
+        foulBy: -1,
+        allFoul: !!(last.allFoul || (foul && !G.parts.some(p => typeof p.rt === 'number'))),
+        final: !!decided,
+      };
+    }
+    return {
+      winner: side === 'p1' ? 0 : side === 'p2' ? 1 : -1,
+      times: [G.p1Rt, G.p2Rt],
+      foulBy: last.foulBy === 'p1' ? 0 : last.foulBy === 'p2' ? 1 : -1,
+      allFoul: !!last.allFoul,
+      final: !!decided,
+    };
+  }
+  // ステージの読み込みが終わったとき、いま見ている画面に 3D を貼り直す。
+  function applyStage3DWhenReady() {
+    try {
+      const s = window.IAI_STAGE;
+      if (!s || !s.ready) return;
+      if ($('battleScreen').classList.contains('active') && G.view3d) {
+        if (!s.active || s.mode !== 'battle') {
+          FX3D('show', stage3dCast());
+          if (G.phase === 'ready' || G.phase === 'grace') FX3D('cue');
+        }
+        return;
+      }
+      if (!title3DAllowed()) return;
+      const op = $('opening');
+      const playing = op && !op.classList.contains('gone') && op.style.display !== 'none' && !op.classList.contains('done');
+      if (playing) {
+        if (!document.body.classList.contains('iai3d-opening')) FX3D('opening', title3dCast());
+        return;
+      }
+      if ($('titleScreen').classList.contains('active') && !document.body.classList.contains('iai3d-title')) FX3D('title', title3dCast());
+    } catch (_) {}
+  }
+  async function setViewMode(mode) {
+    if (mode !== '3d') {
+      S.viewMode = '2d'; saveSettings(); renderViewControls();
+      if (!qrIsGuest()) stageLeave();
+      return;
+    }
+    if (!proEntitled) { openModal('proModal'); return; }
+    if (viewIs3D() && stageReady()) return;
+    if (stageBusy3d) return;
+    stageBusy3d = true;
+    if (!stageReady()) toast(t('stage3dLoading'));
+    const s = await ensureStage3D();
+    stageBusy3d = false;
+    if (!s) { toast(t('stage3dFail')); return; }
+    if (!proEntitled) return;
+    S.viewMode = '3d'; saveSettings(); renderViewControls();
+    applyStage3DWhenReady();
+    if ($('battleScreen').classList.contains('active') && G.view3d) FX3D('show', stage3dCast());
+  }
+  function stageSegHtml(pick) {
+    return ['2d', '3d'].map(v => {
+      const on = (pick === '3d') ? v === '3d' : v === '2d';
+      const lock = v === '3d' && !proEntitled;
+      return '<button class="sm' + (on ? ' active' : '') + '" data-hoststage="' + v + '"' + (lock ? ' data-locked="true"' : '') + '>' +
+        (v === '2d' ? '2D' : '3D') + (lock ? ' 🔒 PRO' : '') + '</button>';
+    }).join('');
+  }
+  function renderViewControls() {
+    const v3 = viewIs3D();
+    const box = $('viewToggle');
+    if (box) box.innerHTML = ['2d', '3d'].map(v => {
+      const on = v3 ? v === '3d' : v === '2d';
+      const lock = v === '3d' && !proEntitled;
+      return '<button class="sm' + (on ? ' active' : '') + '" data-view="' + v + '"' + (lock ? ' data-locked="true"' : '') + '>' +
+        escHtml(t(v === '2d' ? 'view2d' : 'view3d')) + (lock ? '<span class="lock"> 🔒 PRO</span>' : '') + '</button>';
+    }).join('');
+    const seg = $('segView');
+    if (seg) seg.innerHTML = ['2d', '3d'].map(v => {
+      const on = v3 ? v === '3d' : v === '2d';
+      const lock = v === '3d' && !proEntitled;
+      return '<button data-view="' + v + '"' + (lock ? ' data-locked="true"' : '') + (on ? ' class="on"' : '') + '>' +
+        (v === '2d' ? '2D' : '3D') + (lock ? ' 🔒' : '') + '</button>';
+    }).join('');
+    try {
+      const onlSeg = $('onlStageSeg');
+      if (onlSeg) onlSeg.innerHTML = stageSegHtml(proEntitled && ONL.pickStage === '3d' ? '3d' : '2d');
+    } catch (_) {}
+    try {
+      const qrSeg = $('qrStageSeg');
+      if (qrSeg) qrSeg.innerHTML = stageSegHtml(proEntitled && QR.stagePick === '3d' ? '3d' : '2d');
+    } catch (_) {}
+  }
+  function syncStage3DWithSettings() {
+    renderViewControls();
+    if (!proChecked) return; // 購入状態を確認する前は保存済みのviewModeを消さない
+    if (!proEntitled) {
+      if (S.viewMode === '3d') { S.viewMode = '2d'; saveSettings(); renderViewControls(); }
+      if (!qrIsGuest() && document.body.classList.contains('iai3d-title')) stageLeave();
+      return;
+    }
+    if (S.viewMode === '3d' && !stageReady() && !stageAutoTried) {
+      stageAutoTried = true;
+      ensureStage3D().then((s) => { if (s && proEntitled && S.viewMode === '3d') applyStage3DWhenReady(); });
+    } else if (S.viewMode === '3d' && stageReady()) {
+      applyStage3DWhenReady();
+    } else if (S.viewMode !== '3d' && !qrIsGuest() && document.body.classList.contains('iai3d-title')) {
+      stageLeave(); // 設定リセットなどで 2D に戻ったとき
+    }
+  }
+  // 2D / 3D 切替（ホームのトグル・設定）
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-view]');
+    if (!b) return;
+    if (b.getAttribute('data-locked') === 'true') { openModal('proModal'); return; }
+    setViewMode(b.getAttribute('data-view'));
+  });
+  // ホストのステージ選択（ルーム対戦 / QRコード招待）
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-hoststage]');
+    if (!b) return;
+    const stage = b.getAttribute('data-hoststage') === '3d' ? '3d' : '2d';
+    if (stage === '3d' && !proEntitled) {
+      // 開いているモーダルよりPRO案内を前に出す（QR/ルームのモーダルは後ろに隠れてしまうため）
+      if (b.closest('#qrStageSeg')) closeModal('qrInviteModal');
+      else if (b.closest('#onlStageSeg')) closeModal('onlineModal');
+      openModal('proModal');
+      return;
+    }
+    const inOnl = !!b.closest('#onlStageSeg');
+    const inQr = !!b.closest('#qrStageSeg');
+    const apply = () => {
+      if (inOnl) {
+        ONL.pickStage = stage;
+        if (ONL.role === 'host' && ONL.state === 'room') ONL.stageMode = stage;
+        renderOnl(); renderViewControls();
+      } else if (inQr) {
+        if (QR.matchStarted) return;
+        QR.stagePick = stage; QR.stageMode = stage;
+        renderQrInvite(); renderViewControls();
+      }
+    };
+    if (stage === '3d' && !stageReady()) {
+      ensureStage3D().then(ok => { if (ok) apply(); else toast(t('stage3dFail')); });
+      return;
+    }
+    apply();
+  });
+
+  /* ============================================================
+     7.6) 一本決着リザルト（次の一本へ / 通信Ready・10秒カウント）2D/3D共通
+     - ローカル（CPU・1台2人・4人一斉）: 「次の一本へ」を押すまで次へ進まない
+     - 通信（QR・ルーム）: 各自のボタンで Ready、全員Readyか10秒でホストが次を開始
+     - 3本先取の決勝（end / finished）は従来どおり最終結果画面へ
+  ============================================================ */
+  const RR = {
+    show: false, kind: '', host: false, seq: 0, total: 2,
+    ready: {}, mine: false, advanced: false, remoteCount: null,
+    deadline: 0, timer: null, tick: null, revealTimer: null,
+  };
+  function rrClearReveal() { if (RR.revealTimer) { clearTimeout(RR.revealTimer); RR.revealTimer = null; } }
+  try { window.__iaiRR = RR; } catch (_) {}
+  function rrReadyCount() { let n = 0; for (const k in RR.ready) if (RR.ready[k]) n++; return n; }
+  function rrMarkReady(key) { if (key) RR.ready[key] = true; }
+  function rrActiveKeys(kind) {
+    if (kind === 'onl') { try { return ONL.seats.filter(s => !ONL.left[s.key]).map(s => s.key); } catch (_) { return []; } }
+    return ['host', 'guest'];
+  }
+  function rrTimeText(rt) {
+    if (rt === 'FOUL') return escHtml(t('foul'));
+    if (typeof rt !== 'number' || !isFinite(rt) || rt < 0) return escHtml(t('noResp'));
+    return (rt / 1000).toFixed(3) + escHtml(t('sec')) + ' <small>' + Math.round(rt) + ' ms</small>';
+  }
+  function rrReasonKey(L) {
+    if (!L) return 'roundNoScore';
+    if (Array.isArray(L.mrow)) {
+      if (L.allFoul) return 'roundAllFoul';
+      const win = L.mrow.find(r => r.win);
+      if (!win || typeof win.rt !== 'number' || !isFinite(win.rt)) return 'roundNoScore';
+      return 'reasonFastest';
+    }
+    if (L.allFoul) return 'roundAllFoul';
+    if (L.winner !== 'p1' && L.winner !== 'p2') return 'roundNoScore';
+    if (L.foul && L.foulBy) return 'reasonFoul';
+    const winRt = L.winner === 'p1' ? L.p1Rt : L.p2Rt;
+    const loseRt = L.winner === 'p1' ? L.p2Rt : L.p1Rt;
+    if (typeof winRt !== 'number' || !isFinite(winRt)) return 'roundNoScore';
+    if (typeof loseRt !== 'number' || !isFinite(loseRt)) return 'reasonTimeout';
+    return 'reasonFastest';
+  }
+  // 斬撃演出（2D koukaniFX / 3Dの一閃）を少し見せてからリザルトを出す
+  function showRoundResult(kind, opts) {
+    opts = opts || {};
+    rrClearReveal();
+    const delay = (opts.delay === undefined) ? 480 : opts.delay;
+    RR.revealTimer = setTimeout(() => {
+      RR.revealTimer = null;
+      if (G.phase === 'finished') return;
+      if (!$('battleScreen').classList.contains('active')) return;
+      rrReveal(kind, Object.assign({}, opts, { revealDelay: delay }));
+    }, delay);
+  }
+  function rrReveal(kind, opts) {
+    opts = opts || {};
+    const L = G.last || {};
+    const multi = Array.isArray(L.mrow) && L.mrow.length > 0;
+    const roundNo = Number(L.round) || G.round;
+    const rk = rrReasonKey(L);
+    const hasWinner = rk === 'reasonFastest' || rk === 'reasonFoul' || rk === 'reasonTimeout';
+    let who = G.winnerName || '';
+    let rows;
+    if (multi) {
+      const w = L.mrow.find(r => r.win);
+      who = w ? w.name : '';
+      rows = L.mrow.map(r => '<div class="rr-row' + (r.win ? ' win' : '') + '"><span class="rr-who">' + escHtml((r.icon ? r.icon + ' ' : '') + r.name) + '</span><span class="rr-t">' + rrTimeText(r.rt) + '</span></div>').join('');
+    } else {
+      if (!who) who = L.winner === 'p1' ? p1Name() : (L.winner === 'p2' ? p2Name() : '');
+      rows = [[p1Name(), L.p1Rt, L.winner === 'p1'], [p2Name(), L.p2Rt, L.winner === 'p2']].map(([nm, rt, win]) =>
+        '<div class="rr-row' + (win ? ' win' : '') + '"><span class="rr-who">' + escHtml(nm) + '</span><span class="rr-t">' + rrTimeText(rt) + '</span></div>').join('');
+    }
+    $('rrRound').textContent = t('rrTitle', { round: t('roundN', { n: Math.min(roundNo, 5) }) });
+    if (hasWinner && who) {
+      $('rrWinner').textContent = t(rk === 'reasonFoul' && !multi ? 'verdictFoul' : 'verdict', { name: who });
+      $('rrReason').textContent = t(rk);
+      $('rrReason').hidden = false;
+    } else {
+      $('rrWinner').textContent = t(rk);
+      $('rrReason').textContent = '';
+      $('rrReason').hidden = true;
+    }
+    $('rrTimes').innerHTML = rows;
+    const scoreVal = multi ? G.parts.map(p => p.score).join(' - ') : (G.p1 + ' - ' + G.p2);
+    $('rrScore').innerHTML = '<small>' + escHtml(t('rrScore')) + '</small>' + escHtml(scoreVal);
+    rrCloseTimers();
+    RR.show = true; RR.kind = kind; RR.host = !!opts.host; RR.seq = Number(opts.seq) || 0;
+    RR.total = Math.max(2, Number(opts.total) || 2); RR.ready = {}; RR.mine = false; RR.advanced = false;
+    RR.remoteCount = null; RR.deadline = 0;
+    const btn = $('rrNextBtn'), cnt = $('rrCount'), note = $('rrNote');
+    btn.disabled = false; btn.textContent = t('rrNext');
+    $('rrHomeBtn').textContent = t('vicHome');
+    if (kind === 'local') {
+      cnt.hidden = true; cnt.textContent = '';
+      note.textContent = t('rrLocalNote'); note.hidden = false;
+    } else {
+      cnt.hidden = false;
+      note.textContent = t('rrNetNote'); note.hidden = false;
+      // 決着の瞬間から10秒以内に次の一本へ（リザルト表示までの遅延ぶんを差し引く）
+      const budget = Math.max(5000, 10000 - (Number(opts.revealDelay) || 0));
+      RR.deadline = Date.now() + budget;
+      RR.tick = setInterval(rrTick, 200);
+      rrTick();
+      // ホストは10秒で自動的に次の一本を開始（全員Readyが先に揃えばそちらが優先）
+      if (RR.host) RR.timer = setTimeout(() => { RR.timer = null; if (RR.show && !RR.advanced) rrHostAdvance(); }, budget);
+    }
+    $('roundResult').classList.add('show');
+    $('roundResult').setAttribute('aria-hidden', 'false');
+  }
+  function rrTick() {
+    if (!RR.show || RR.kind === 'local') return;
+    const el = $('rrCount'); if (!el) return;
+    const left = Math.max(0, Math.ceil((RR.deadline - Date.now()) / 1000));
+    const a = RR.host ? rrReadyCount() : (RR.remoteCount != null ? RR.remoteCount : (RR.mine ? 1 : 0));
+    const b = RR.total;
+    const readyTxt = a >= b ? t('rrReadyAll') : t('rrReady', { a: a, b: b });
+    el.innerHTML = '<b>' + escHtml(t('rrAutoIn', { s: left })) + '</b> ・ ' + escHtml(readyTxt);
+  }
+  function rrCloseTimers() {
+    if (RR.timer) { clearTimeout(RR.timer); RR.timer = null; }
+    if (RR.tick) { clearInterval(RR.tick); RR.tick = null; }
+    rrClearReveal();
+  }
+  function rrClose() {
+    rrCloseTimers();
+    RR.show = false; RR.kind = ''; RR.host = false; RR.seq = 0; RR.ready = {};
+    RR.mine = false; RR.advanced = false; RR.remoteCount = null; RR.deadline = 0;
+    const el = $('roundResult');
+    if (el) { el.classList.remove('show'); el.setAttribute('aria-hidden', 'true'); }
+  }
+  // ホスト：全員Readyか10秒経過で次の一本へ（二重遷移しない）
+  function rrHostAdvance() {
+    if (!RR.show || !RR.host || RR.advanced) return;
+    RR.advanced = true;
+    rrClose();
+    G.round++;
+    startRound();
+  }
+  function rrAfterReadyChange(broadcast, kind) {
+    if (!RR.show || RR.advanced) return;
+    const keys = rrActiveKeys(kind);
+    const a = keys.filter(k => RR.ready[k]).length;
+    if (keys.length >= 2) RR.total = keys.length;
+    if (a >= RR.total) { rrHostAdvance(); return; }
+    rrTick();
+    if (broadcast) {
+      if (kind === 'onl' && typeof onlSend === 'function') onlSend('readycount', { seq: RR.seq, ready: a, total: RR.total });
+      else if (kind === 'qr' && typeof qrSend === 'function') qrSend('readycount', { seq: RR.seq, ready: a, total: RR.total });
+    }
+  }
+  function rrNextPressed() {
+    if (!RR.show || RR.mine || RR.advanced) return;
+    RR.mine = true;
+    try { Audio1.ensure(); Audio1.tap(); } catch (_) {}
+    const btn = $('rrNextBtn'); if (btn) btn.disabled = true;
+    if (RR.kind === 'local') {
+      RR.advanced = true;
+      rrClose();
+      G.round++;
+      startRound();
+      return;
+    }
+    if (btn) btn.textContent = t('rrWaiting');
+    if (RR.host) {
+      rrMarkReady(RR.kind === 'onl' ? (ONL.net ? ONL.net.id : 'host') : 'host');
+      rrAfterReadyChange(true, RR.kind);
+    } else {
+      try {
+        if (RR.kind === 'onl') { if (typeof onlSend === 'function') onlSend('ready', { seq: RR.seq }); }
+        else if (typeof qrSend === 'function') qrSend('ready', { seq: RR.seq });
+      } catch (_) {}
+      rrTick();
+    }
+  }
+  $('rrNextBtn').addEventListener('click', rrNextPressed);
+  $('rrHomeBtn').addEventListener('click', () => { rrClose(); T.clear(); goTitle(); });
+
   function goTitle() {
+    rrClose();
+    FX3D('title', title3dCast());
     try { if (typeof onlAutoLeave === 'function') onlAutoLeave(); } catch (_) {}
     try { qrAutoLeave(); } catch (_) {}
     $('app').style.removeProperty('--match-scene');
@@ -3865,6 +4607,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     $('speedBoard').classList.remove('show');
     if (Audio1.master) Audio1.master.gain.value = 0.9;
     Audio1.syncBgm();
+    if (!title3DAllowed()) stageLeave();
   }
   $('vicHomeBtn').addEventListener('click', () => { T.clear(); G.phase = 'idle'; $('victoryOverlay').classList.remove('show'); goTitle(); });
   $('vicRetryBtn').addEventListener('click', () => {
@@ -3878,16 +4621,16 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
 
   /* CPU entitlement: never grant from browser storage or mock purchase. */
   const IAI_PRODUCT = 'jp.signlink.Iai.pro';
-  let proEntitled = SAFARI_TRIAL, proBusy = false;
+  let proEntitled = SAFARI_TRIAL, proBusy = false, proChecked = false;
   function storeKit() { return window.Capacitor?.isNativePlatform?.() ? window.Capacitor.Plugins?.StoreKit : null; }
-  function cpuAllowed(diff) { return diff === 'easy' || (proEntitled && ['normal','master'].includes(diff)); }
+  function cpuAllowed(diff) { return ['easy', 'normal', 'master'].includes(diff); }
   function renderCpuAccess() {
     if (!cpuAllowed(G.diff)) G.diff = 'easy';
     document.querySelectorAll('.diff-pill').forEach(b => {
-      const diff=b.dataset.diff, locked=!cpuAllowed(diff);
-      b.dataset.locked=String(locked);
+      const diff=b.dataset.diff;
+      b.dataset.locked='false';
       b.classList.toggle('active',diff===G.diff);
-      b.innerHTML='<span class="dp-main">'+escHtml(t('diff'+diff.charAt(0).toUpperCase()+diff.slice(1)))+'</span>'+(diff==='easy'?'':'<span class="dp-pro">PRO'+(locked?' 🔒':'')+'</span>');
+      b.innerHTML='<span class="dp-main">'+escHtml(t('diff'+diff.charAt(0).toUpperCase()+diff.slice(1)))+'</span>';
     });
     $('trialNotice').hidden=!SAFARI_TRIAL;
     $('proStatus').textContent=t(SAFARI_TRIAL?'trialLabel':proEntitled?'proOwned':storeKit()?'proRequired':'proWeb');
@@ -3895,10 +4638,12 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     $('proRestoreBtn').disabled=proBusy||!storeKit();
     refreshWardrobeAccess();
     renderOnlBadge();
+    syncStage3DWithSettings();
   }
   async function refreshPro() {
-    const sk=storeKit(); if(!sk){proEntitled=SAFARI_TRIAL;renderCpuAccess();return;}
+    const sk=storeKit(); if(!sk){proEntitled=SAFARI_TRIAL;proChecked=true;renderCpuAccess();return;}
     try { proEntitled=(await sk.entitlement({id:IAI_PRODUCT})).entitled===true; } catch (_) {proEntitled=false;}
+    proChecked=true;
     renderCpuAccess();
   }
   async function proAction(method) {
@@ -3910,7 +4655,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
   }
   const safeHtml=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   function normalizeProfile(p={}){
-    return {fighter:fighterIds.includes(p.fighter)?p.fighter:'samurai',armor:colorIds.includes(p.armor)?p.armor:'blue',
+    return {fighter:rosterIds.includes(p.fighter)?p.fighter:'samurai',armor:colorIds.includes(p.armor)?p.armor:'blue',
       username:Array.from(String(p.username??'').replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g,'').trim()).slice(0,16).join('')};
   }
   function equippedProfile(){return proEntitled?normalizeProfile(S):null;}
@@ -3918,15 +4663,20 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     const q=normalizeProfile(p);return t('color_'+q.armor)+( ['ja','zh-Hans','zh-Hant'].includes(S.lang)?'':' ')+t('fighter_'+q.fighter);
   }
   function profileName(p){return p.username ? p.username+' · '+characterName(p) : characterName(p);}
+  // The 将軍 has no 2D sprite sheet (he is a 3D body); the 2D fallback shows
+  // him (and 浪人, the plain samurai) in the samurai art of their colour.
+  function spriteFighter(id){ return (id==='shogun'||id==='ronin') ? 'samurai' : id; }
   function fighterFrame(profile, pose=0) {
-    return 'assets/fighters/'+profile.fighter+'/'+profile.armor+'-'+pose+'.webp';
+    return 'assets/fighters/'+spriteFighter(profile.fighter)+'/'+profile.armor+'-'+pose+'.webp';
   }
   function profileSprite(profile) { return Promise.resolve(fighterFrame(profile)); }
   // Pose and direction of the approved art, before mirroring.
   const battleStances = {
     samurai: { pose: 1, faces: 'right' }, ninja: { pose: 1, faces: 'left' },
     kunoichi: { pose: 1, faces: 'right' }, warlord: { pose: 3, faces: 'left' },
-    lord: { pose: 3, faces: 'left' }, jester: { pose: 1, faces: 'left' }
+    lord: { pose: 3, faces: 'left' }, jester: { pose: 1, faces: 'left' },
+    shogun: { pose: 1, faces: 'right' },
+    ronin: { pose: 1, faces: 'right' }
   };
   function renderBattleFighter(id, profile, toward, label) {
     const wrap = $(id), img = wrap.querySelector('img'), stance = battleStances[profile.fighter];
@@ -3944,11 +4694,14 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     const p=readWardrobe(),seq=++previewSeq;
     $('wardrobeName').textContent=p.username?p.username+' · '+characterName(p):characterName(p);
     $('wardrobeImage').alt=characterName(p);
+    // 3Dモード（PRO）では本物の3Dキャラを回転プレビュー（ステージが読み込み済みのときだけ）
+    const st3 = (viewIs3D() || (G.view3d && $('battleScreen').classList.contains('active'))) ? FX3D.ok() : null;
+    if (st3 && st3.preview(p)) return;
     profileSprite(p).then(src=>{if(seq===previewSeq)$('wardrobeImage').src=src;});
   }
   function fillWardrobe(p){
     const x=$('wardrobeCharacter'),y=$('wardrobeColor');
-    x.replaceChildren(...fighterIds.map(id=>new Option(t('fighter_'+id),id)));
+    x.replaceChildren(...rosterIds.map(id=>new Option(t('fighter_'+id),id)));
     y.replaceChildren(...colorIds.map(id=>new Option(t('color_'+id),id)));
     x.value=p.fighter;y.value=p.armor;$('wardrobeUser').value=p.username;previewWardrobe();
   }
@@ -3976,8 +4729,14 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     kunoichi: ['華麗に、決まりました。', 'お見事でしたね。'],
     warlord: ['我が勝利だ！', 'この一太刀、見たか！'],
     lord: ['見事じゃ。', '余の勝ちじゃ。'],
-    jester: ['わっはっは！ わしの勝ちじゃ！', 'どうじゃ～！ まいったか～！']
+    jester: ['わっはっは！ わしの勝ちじゃ！', 'どうじゃ～！ まいったか～！'],
+    // 将軍は武将（warlord）の収録ボイスを共用する — 台詞も同じものを使う
+    shogun: ['我が勝利だ！', 'この一太刀、見たか！'],
+    // 浪人は侍の収録ボイスを共用する（素顔の侍なので台詞も侍のもの）
+    ronin: ['勝負あり。', '我が剣、見切った。']
   };
+  // 将軍 speaks with the warlord's recorded voice (no separate takes)
+  const VOICE_ID={shogun:'warlord',ronin:'samurai'};
 
   // The six bundled clips are decoded during the opening, before the first duel.
   // A direct file:// opening cannot fetch sibling WAVs in some browsers.
@@ -4013,8 +4772,9 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
       const status = preview && $('wardrobeModal').classList.contains('show') ? $('wardrobeVoiceStatus') : null;
       if (!S.se || document.hidden || (!preview && !G.celebrating)) return;
       const idx = this.pickVariant(fighter);
-      const key = fighter + '-' + (idx + 1);
-      const line = (victoryLines[fighter] && victoryLines[fighter][idx]) || '';
+      const vf = VOICE_ID[fighter] || fighter;
+      const key = vf + '-' + (idx + 1);
+      const line = (victoryLines[vf] && victoryLines[vf][idx]) || '';
       try {
         const bank = window.iaiLocalVoices || await localVoiceBank;
         if (ticket !== this.generation || document.hidden || !S.se) return;
@@ -4056,14 +4816,16 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     kunoichi:[0,650,1250,1880,2580,3570],
     warlord:[0,830,1690,1960,2800,3900],
     lord:[0,880,1580,2370,3270,4190],
-    jester:[0,550,1070,1720,2310,3400]
+    jester:[0,550,1070,1720,2310,3400],
+    shogun:[0,750,1420,1630,2710,4000],
+    ronin:[0,750,1420,1630,2710,4000]
   };
   function stageDance(winner,seq,img) {
     const rival=(G.mode==='pro4p'||G.mode==='onl') ? G.last?.proWinner : 1;
     const profile=winner==='p1' ? (G.profile || {fighter:'samurai',armor:'blue'})
       : (G.mode==='cpu' && G.cpuProfile ? G.cpuProfile : {fighter:'samurai',armor: (G.mode==='pro4p'||G.mode==='onl') ? (G.last?.winnerArmor || 'red') : (rival===2?'green':rival===3?'gold':'red')});
     $('victoryDance').dataset.fighter=profile.fighter;
-    poseTimes[profile.fighter].forEach((time,pose)=>{
+    (poseTimes[spriteFighter(profile.fighter)]||poseTimes.samurai).forEach((time,pose)=>{
       const src=fighterFrame(profile,pose);
       const preload=new Image(); preload.src=src;
       if(!time) img.src=src;
@@ -4072,6 +4834,25 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
   }
   function startVictoryDance(winner){
     if(G.phase!=='finished'||!G.celebrating||$('victoryDance').classList.contains('show'))return;
+    if (G.view3d && FX3D.ok() && FX3D.ok().active) {
+      // 3D: the stage keeps the winning fighter standing in zanshin（2Dの演舞スプライトは出さない）
+      const p1w = winner === 'p1';
+      const profile = p1w ? (G.profile || { fighter: 'samurai', armor: 'blue' })
+        : (G.cpuProfile || { fighter: 'samurai', armor: 'red' });
+      ['singleSlashBtn', 'p1SlashBtn', 'p2SlashBtn'].forEach(id => $(id).classList.add('locked-out'));
+      document.querySelectorAll('.modal.show').forEach(m => m.classList.remove('show'));
+      clearVictoryFx();
+      const seq = danceSerial;
+      Audio1.stopBgm(); Audio1.win(0.055);
+      if ($('voiceCheckStatus')) $('voiceCheckStatus').textContent = '';
+      Voice1.play(profile.fighter);
+      T.set(() => {
+        if (seq !== danceSerial || !G.celebrating) return;
+        G.celebrating = false; T.clear(); clearVictoryFx();
+        $('battleScreen').classList.add('active'); Audio1.syncBgm(); showVictory();
+      }, 2900);
+      return;
+    }
     // Stop accepting late taps before leaving the match screen.
     ['singleSlashBtn','p1SlashBtn','p2SlashBtn'].forEach(id=>$(id).classList.add('locked-out'));
     document.querySelectorAll('.modal.show').forEach(m=>m.classList.remove('show'));
@@ -4541,6 +5322,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     seq: 0, judgedSeq: 0, times: [], myTime: null, localFxSeq: 0,
     targetTime: 0, cueAt: 0, cueSeq: 0, judgeTimer: null, replanTimer: null,
     pendingPlan: null, ended: false, left: {}, notice: '',
+    roomKind: '', pickStage: '2d', stageMode: '2d',
   };
   try { window.__iaiOnline = ONL; } catch (_) {}
   try { window.__iaiPro = () => proEntitled; } catch (_) {}
@@ -4556,6 +5338,12 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
   function onlCleanName(n, i) {
     const s = String(n || '').replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g, '').trim().slice(0, 20);
     return s || (S.lang === 'en' ? 'Player ' + i : 'ゲスト' + i);
+  }
+  // この端末が使うキャラクター（PROなら選択中のキャラ・衣装色、無料なら侍・蒼）
+  function myOnlineProfile() {
+    const p = equippedProfile();
+    if (p) return { fighter: rosterIds.includes(p.fighter) ? p.fighter : 'samurai', armor: p.armor, custom: true };
+    return { fighter: 'samurai', armor: 'blue', custom: false };
   }
   function onlSeatOf(key) { for (let i = 0; i < ONL.seats.length; i++) if (ONL.seats[i].key === key) return i; return -1; }
 
@@ -4576,6 +5364,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     ONL.offerCode = ''; ONL.offerTo = []; ONL.accepted = [];
     ONL.seq = 0; ONL.judgedSeq = 0; ONL.times = []; ONL.myTime = null; ONL.localFxSeq = 0;
     ONL.pendingPlan = null; ONL.ended = false; ONL.left = {}; ONL.cueSeq = 0; ONL.targetTime = 0;
+    ONL.roomKind = ''; ONL.stageMode = '2d';
     if (!quiet) qrChip('');
   }
 
@@ -4603,9 +5392,13 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
 
   function onlCreateRoom() {
     Audio1.ensure();
+    if (!proEntitled) { toast(t('onlProOnly')); openModal('proModal'); return; }
     onlShutdown(true);
     ONL.notice = '';
-    ONL.mode = 'q1';
+    ONL.roomKind = 'room';
+    ONL.mode = 'q4';
+    ONL.stageMode = (proEntitled && ONL.pickStage === '3d') ? '3d' : '2d';
+    if (ONL.stageMode === '3d' && !stageReady()) ensureStage3D();
     ONL.myName = onlMyName();
     ONL.searchSince = Date.now();
     const code = qrNewCode(6);
@@ -4620,7 +5413,8 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     Audio1.ensure();
     onlShutdown(true);
     ONL.notice = '';
-    ONL.mode = 'q1';
+    ONL.roomKind = 'room';
+    ONL.mode = 'q4';
     ONL.myName = onlMyName();
     ONL.searchSince = Date.now();
     ONL.roomCode = code;
@@ -4727,6 +5521,8 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
       onEvent: (ev, p) => onlRoomEvent(ev, p),
     });
     net.meta = { role: role, name: ONL.myName, ts: ONL.searchSince || Date.now() };
+    const myProf = myOnlineProfile();
+    net.meta.fighter = myProf.fighter; net.meta.armor = myProf.armor; net.meta.custom = myProf.custom;
     ONL.net = net;
     net.open(ONL_ROOM_PREFIX + room);
     ONL.tickTimer = setInterval(renderOnl, 1000);
@@ -4773,6 +5569,12 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
   function onlMaybeStart() {
     if (ONL.startTimer || ONL.state !== 'room' || ONL.role !== 'host') return;
     const g = Math.min(3, (ONL.guests || []).length);
+    if (!g) return;
+    if (ONL.roomKind === 'room') {
+      // ルーム対戦（最大4人）: 4人揃ったら自動開始。1〜3人ならホストの「対戦開始」ボタンで始める
+      if (g >= 3) ONL.startTimer = setTimeout(() => { ONL.startTimer = null; onlBeginHost(); }, 700);
+      return;
+    }
     const enough = ONL.mode === 'q1' ? g >= 1 : g >= 3;
     const partial = ONL.mode === 'q4' && g >= 1 && Date.now() - ONL.firstGuestAt >= 4500;
     if (!enough && !partial) return;
@@ -4783,10 +5585,23 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     if (!ONL.net || ONL.role !== 'host' || ONL.state !== 'room') return;
     const guests = (ONL.guests || []).slice(0, 3);
     if (!guests.length) return;
-    const seats = [{ key: ONL.net.id, name: ONL.myName, icon: '🔵', armor: 'blue' }]
-      .concat(guests.map((g, i) => ({ key: g.key, name: onlCleanName(g.name, i + 1), icon: ['🔴', '🟢', '🟡'][i], armor: ['red', 'green', 'gold'][i] })));
+    if (ONL.startTimer) { clearTimeout(ONL.startTimer); ONL.startTimer = null; }
+    ONL.myName = onlMyName();
+    const meP = myOnlineProfile();
+    // 各端末が自分で選んだキャラクター（fighter/armor）をシートに載せる。
+    // 未設定（無料ゲストなど）は席ごとの既定（紅・翠・金）にする。
+    const seats = [{ key: ONL.net.id, name: ONL.myName, icon: '🔵', armor: meP.armor, fighter: meP.fighter, custom: meP.custom }]
+      .concat(guests.map((g, i) => {
+        const custom = g.custom === true && rosterIds.includes(g.fighter);
+        const fighter = custom ? g.fighter : 'samurai';
+        const armor = (custom && colorIds.includes(g.armor)) ? g.armor : ['red', 'green', 'gold'][i];
+        const name = custom ? onlCleanName(g.name, i + 1) : characterName({ fighter: fighter, armor: armor });
+        return { key: g.key, name: name, icon: ['🔴', '🟢', '🟡'][i], armor: armor, fighter: fighter, custom: custom };
+      }));
     ONL.seats = seats;
-    onlSend('start', { seats: seats });
+    ONL.stageMode = (proEntitled && ONL.pickStage === '3d') ? '3d' : '2d';
+    onlSend('start', { seats: seats, stageMode: ONL.stageMode });
+    if (ONL.stageMode === '3d' && !stageReady()) ensureStage3D();
     onlBeginMatch(0);
   }
 
@@ -4864,6 +5679,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     if (ONL.role !== 'guest' || G.mode !== 'onl' || ONL.ended) return;
     const seq = Number(plan.seq) || (ONL.seq + 1);
     ONL.seq = seq;
+    if (Number(plan.round)) G.round = Number(plan.round);
     ONL.cueSeq = 0; ONL.myTime = null; ONL.localFxSeq = 0;
     startRound();
     const target = Number(plan.target);
@@ -5055,6 +5871,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     $('speedBoard').classList.add('show');
     const chip = $('rtChip'); if (chip) chip.classList.remove('show');
     try { IaiDiag.verdict.push({ role: ONL.role, round: G.round, winner: iWon ? 'me' : 'rival', p1Rt: myT, p2Rt: opT, foul: !!p.foul, seq: Number(p.seq), at: Date.now() }); } catch (_) {}
+    FX3D('round', stage3dRound(iWon ? 'p1' : 'p2', !!p.end, iWon ? ONL.mySeat : (1 - ONL.mySeat)));
     if (p.end) {
       $('roundLabel').textContent = t('roundN', { n: Math.min(G.round, 5) });
       if (iWon) $('samuraiLeft').classList.add('victory'); else $('samuraiRight').classList.add('victory');
@@ -5064,8 +5881,10 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
       G.celebrating = true;
       T.set(() => startVictoryDance(iWon ? 'p1' : 'p2'), 1100);
     } else {
-      G.round = (Number(p.round) || G.round) + 1;
-      T.set(startRound, 2250);
+      showRoundResult('onl', {
+        host: ONL.role === 'host', seq: Number(p.seq) || ONL.seq,
+        total: ONL.seats.filter(s => !ONL.left[s.key]).length || 2,
+      });
     }
   }
 
@@ -5097,6 +5916,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     $('speedBoard').classList.add('show');
     const chip = $('rtChip'); if (chip) chip.classList.remove('show');
     try { IaiDiag.verdict.push({ role: ONL.role, round: G.round, winner: win === me ? 'me' : 'rival', times: p.times, foul: !!p.foul, seq: Number(p.seq), at: Date.now() }); } catch (_) {}
+    FX3D('round', stage3dRound(win === me ? 'p1' : 'p2', !!p.end, win));
     if (p.end) {
       $('roundLabel').textContent = t('roundN', { n: Math.min(G.round, 5) });
       if (win === me) $('samuraiLeft').classList.add('victory'); else $('samuraiRight').classList.add('victory');
@@ -5106,8 +5926,10 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
       G.celebrating = true;
       T.set(() => startVictoryDance(win === me ? 'p1' : 'p2'), 1100);
     } else {
-      G.round = (Number(p.round) || G.round) + 1;
-      T.set(startRound, 2250);
+      showRoundResult('onl', {
+        host: ONL.role === 'host', seq: Number(p.seq) || ONL.seq,
+        total: ONL.seats.filter(s => !ONL.left[s.key]).length || 2,
+      });
     }
   }
 
@@ -5119,7 +5941,8 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
       const seats = Array.isArray(p.seats) ? p.seats.filter(s => s && s.key && s.name) : [];
       const idx = seats.findIndex(s => s.key === ONL.net.id);
       if (idx < 0) return;
-      ONL.seats = seats.map((s, i) => ({ key: s.key, name: onlCleanName(s.name, i + 1), icon: s.icon || ['🔵', '🔴', '🟢', '🟡'][i], armor: s.armor || ['blue', 'red', 'green', 'gold'][i] }));
+      ONL.seats = seats.map((s, i) => ({ key: s.key, name: onlCleanName(s.name, i + 1), icon: s.icon || ['🔵', '🔴', '🟢', '🟡'][i], armor: s.armor || ['blue', 'red', 'green', 'gold'][i], fighter: rosterIds.includes(s.fighter) ? s.fighter : 'samurai' }));
+      ONL.stageMode = p.stageMode === '3d' ? '3d' : '2d';
       onlBeginMatch(idx);
       return;
     }
@@ -5156,6 +5979,14 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
         return;
       }
       if (ev === 'late') { onlHostReplan(Number(p.seq)); return; }
+      if (ev === 'ready') {
+        // 次の一本へ：参加者が押したら Ready に加え、全員揃ったら次の一本を開始
+        if (RR.show && RR.kind === 'onl' && Number(p.seq) === RR.seq) {
+          rrMarkReady(p.from);
+          rrAfterReadyChange(true, 'onl');
+        }
+        return;
+      }
       if (ev === 'rematch-req') {
         toast(t('onlRetryReq'));
         const b = $('vicRetryBtn'); if (b) b.textContent = t('onlRetryReq');
@@ -5164,6 +5995,14 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
       return;
     }
     // ゲスト
+    if (ev === 'readycount') {
+      if (RR.show && RR.kind === 'onl' && Number(p.seq) === RR.seq) {
+        RR.remoteCount = Number(p.ready) || 0;
+        if (Number(p.total) >= 2) RR.total = Number(p.total);
+        rrTick();
+      }
+      return;
+    }
     if (ev === 'next') {
       if (ONL.ended) return;
       if (G.phase === 'countdown' || G.phase === 'idle') { ONL.pendingPlan = p; return; }
@@ -5254,11 +6093,12 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
   function onlApplyRematch(p) {
     if (G.mode !== 'onl' || ONL.state !== 'done') return;
     if (Array.isArray(p.seats) && p.seats.length >= 2) {
-      ONL.seats = p.seats.map((s, i) => ({ key: s.key, name: onlCleanName(s.name, i + 1), icon: s.icon || ['🔵', '🔴', '🟢', '🟡'][i], armor: s.armor || ['blue', 'red', 'green', 'gold'][i] }));
+      ONL.seats = p.seats.map((s, i) => ({ key: s.key, name: onlCleanName(s.name, i + 1), icon: s.icon || ['🔵', '🔴', '🟢', '🟡'][i], armor: s.armor || ['blue', 'red', 'green', 'gold'][i], fighter: rosterIds.includes(s.fighter) ? s.fighter : 'samurai' }));
       const idx = ONL.seats.findIndex(s => s.key === ONL.net.id);
       if (idx < 0) { goTitle(); return; }
       ONL.mySeat = idx;
     }
+    if (p.stageMode) ONL.stageMode = p.stageMode === '3d' ? '3d' : '2d';
     onlStartRematch(false);
   }
 
@@ -5270,7 +6110,7 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     ONL.scores = alive.map(() => 0);
     ONL.mySeat = Math.max(0, alive.findIndex(s => s.key === ONL.net.id));
     ONL.left = {}; ONL.ended = false; ONL.seq = 0; ONL.judgedSeq = 0; ONL.times = []; ONL.myTime = null; ONL.state = 'playing';
-    if (broadcast) onlSend('rematch', { seats: alive });
+    if (broadcast) onlSend('rematch', { seats: alive, stageMode: ONL.stageMode });
     const b = $('vicRetryBtn'); if (b) b.textContent = t('vicRetry');
     startMatch('onl', {});
   }
@@ -5330,31 +6170,46 @@ html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
     const list = $('onlSeats');
     if (list) {
       let rows = [];
+      const guestName = (g, i) => {
+        const custom = g.custom === true && rosterIds.includes(g.fighter);
+        if (custom) return onlCleanName(g.name, i + 1);
+        return characterName({ fighter: 'samurai', armor: ['red', 'green', 'gold'][i] });
+      };
       if (ONL.state === 'room') {
         if (ONL.role === 'host') {
           rows = [{ icon: '🔵', name: ONL.myName, me: true }]
-            .concat((ONL.guests || []).map((g, i) => ({ icon: ['🔴', '🟢', '🟡'][i] || '🔴', name: onlCleanName(g.name, i + 1) })));
+            .concat((ONL.guests || []).map((g, i) => ({ icon: ['🔴', '🟢', '🟡'][i] || '🔴', name: guestName(g, i) })));
         } else {
           rows = [{ icon: '🔵', name: ONL.hostPeer ? onlCleanName(ONL.hostPeer.name, 1) : '…' }, { icon: '🔴', name: ONL.myName, me: true }];
         }
       }
       list.innerHTML = rows.map(r => '<div class="onl-seat"><span class="os-ico">' + r.icon + '</span><span class="os-name">' + escHtml(r.name) + '</span>' + (r.me ? '<span class="os-tag">' + escHtml(t('you')) + '</span>' : '') + '</div>').join('');
     }
+    // ルーム対戦（最大4人）: ホストは「このメンバーで対戦開始」で始められる。4人揃えば自動開始
+    const startRow = $('onlStartRow'), startBtn = $('onlStartNowBtn');
+    const canStart = ONL.state === 'room' && ONL.role === 'host' && (ONL.guests || []).length >= 1 && !ONL.startTimer;
+    if (startRow) startRow.style.display = canStart ? 'block' : 'none';
+    if (startBtn) startBtn.textContent = t('onlStartNow', { n: 1 + Math.min(3, (ONL.guests || []).length) });
+    // ステージ（2D / 3D）はホストが選ぶ。ゲストはホストの選択に同期する
+    const stageRow = $('onlStageRow'), stageSeg = $('onlStageSeg');
+    const showStage = !live || (ONL.state === 'room' && ONL.role === 'host');
+    if (stageRow) stageRow.style.display = showStage ? 'flex' : 'none';
+    if (stageSeg && showStage) stageSeg.innerHTML = stageSegHtml(proEntitled && ONL.pickStage === '3d' ? '3d' : '2d');
     const note = $('onlNote'); if (note) note.style.display = proEntitled ? 'none' : '';
   }
 
   async function onlOpen() {
     Audio1.ensure();
     if (!proEntitled) { try { await refreshPro(); } catch (_) {} }
-    if (!proEntitled) { toast(t('onlProOnly')); openModal('proModal'); return; }
     if (G.mode === 'onl' && ONL.state === 'playing') { toast(t('onlInMatch')); return; }
-    if (!onlLive()) { ONL.notice = ''; ONL.joinForm = false; }
+    if (!onlLive()) { ONL.notice = ''; ONL.joinForm = false; ONL.pickStage = viewIs3D() ? '3d' : '2d'; }
     renderOnl();
     openModal('onlineModal');
   }
 
   $('onlineRealBtn').addEventListener('click', onlOpen);
-  $('onlCreateBtn').addEventListener('click', onlCreateRoom);
+  $('onlCreateBtn').addEventListener('click', () => { if (!proEntitled) { toast(t('onlProOnly')); openModal('proModal'); return; } onlCreateRoom(); });
+  $('onlStartNowBtn').addEventListener('click', () => { Audio1.ensure(); if (ONL.state === 'room' && ONL.role === 'host') onlBeginHost(); });
   $('onlJoinBtn').addEventListener('click', () => { ONL.joinForm = true; renderOnl(); const el = $('onlCodeInput'); if (el) { el.value = ''; try { el.focus(); } catch (_) {} } });
   $('onlCodeGoBtn').addEventListener('click', onlJoinCodeRoom);
   $('onlCodeInput').addEventListener('input', onlRoomCodeTyped);
@@ -5704,7 +6559,24 @@ const QR = {
   matchStarted: false, ended: false, starting: false,
   joinTimer: null, judgeTimer: null, leaveTimer: null, watch: null,
   targetTime: 0, cueSeq: 0, cueAt: 0, localFxSeq: 0, pendingPlan: null, replanTimer: null,
+  stageMode: '2d', stagePick: '2d', myProfile: null, peerProfile: null,
 };
+
+// この端末のキャラクター（QR対戦用）。PROは選択中のキャラ・衣装色、無料は侍（ホスト=蒼 / ゲスト=紅）。
+function qrProfileFor(role) {
+  const eq = equippedProfile();
+  if (eq) return { fighter: rosterIds.includes(eq.fighter) ? eq.fighter : 'samurai', armor: eq.armor, username: eq.username };
+  return { fighter: 'samurai', armor: role === 'guest' ? 'red' : 'blue', username: '' };
+}
+function qrLocalName(role) {
+  const p = qrProfileFor(role);
+  return (p.username ? p.username + ' · ' : '') + characterName(p);
+}
+function qrProfileFromMeta(m, role) {
+  const custom = !!(m && m.custom === true && rosterIds.includes(m.fighter));
+  if (custom) return { fighter: m.fighter, armor: colorIds.includes(m.armor) ? m.armor : (role === 'guest' ? 'red' : 'blue'), username: '' };
+  return { fighter: 'samurai', armor: role === 'guest' ? 'red' : 'blue', username: '' };
+}
 
 function qrNewCode(n) {
   const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -5740,9 +6612,9 @@ function qrShutdown() {
   Audio1.cancelScheduled();
   QRSync.reset();
   if (QR.net) { QR.net.close(); QR.net = null; }
-  QR.matchStarted = false; QR.ended = false; QR.peerKey = ''; QR.peerName = '';
+  QR.matchStarted = false; QR.ended = false; QR.peerKey = ''; QR.peerName = ''; QR.peerProfile = null;
   QR.seq = 0; QR.judgedSeq = 0; QR.hostRt = null; QR.guestRt = null;
-  QR.targetTime = 0; QR.cueSeq = 0; QR.cueAt = 0; QR.localFxSeq = 0; QR.pendingPlan = null;
+  QR.targetTime = 0; QR.cueSeq = 0; QR.cueAt = 0; QR.localFxSeq = 0; QR.pendingPlan = null; QR.stageMode = '2d';
   if (QR.replanTimer) { clearTimeout(QR.replanTimer); QR.replanTimer = null; }
 }
 
@@ -5755,7 +6627,9 @@ function qrConnect() {
           qrSetStatus(QR.peerKey ? 'ゲストと接続しています…' : '接続しました。相手の参加待ち…');
         } else {
           qrChip('🌐 接続しました。ホストの開始を待っています…', true);
-          net.broadcast('hello', { from: net.id, role: 'guest', name: QR.name, tag: QR.tag });
+          net.broadcast('hello', { from: net.id, role: 'guest', name: QR.name, tag: QR.tag,
+            fighter: QR.myProfile ? QR.myProfile.fighter : 'samurai',
+            armor: QR.myProfile ? QR.myProfile.armor : 'red', custom: proEntitled });
           qrStartSync(6);
         }
       } else if (st === 'reconnecting') {
@@ -5769,7 +6643,9 @@ function qrConnect() {
     onPresence: (members) => qrPresence(members),
     onEvent: (ev, payload) => qrEvent(ev, payload || {}),
   });
-  net.meta = { role: QR.role, name: QR.name, tag: QR.tag };
+  net.meta = { role: QR.role, name: QR.name, tag: QR.tag,
+    fighter: QR.myProfile ? QR.myProfile.fighter : 'samurai',
+    armor: QR.myProfile ? QR.myProfile.armor : (QR.role === 'guest' ? 'red' : 'blue'), custom: proEntitled };
   QR.net = net;
   net.open(QR_CHANNEL_PREFIX + QR.code);
 }
@@ -5783,6 +6659,7 @@ function qrPresence(members) {
       if (!QR.matchStarted && !QR.peerKey) {
         QR.peerKey = guest.key;
         QR.peerName = guest.name || 'ゲスト';
+        QR.peerProfile = qrProfileFromMeta(guest, 'guest');
         qrHostGuestArrived();
       }
     } else if (QR.matchStarted && QR.peerKey && !QR.ended) {
@@ -5794,6 +6671,7 @@ function qrPresence(members) {
       if (!QR.peerKey) {
         QR.peerKey = host.key;
         QR.peerName = host.name || 'ホスト';
+        if (!QR.peerProfile) QR.peerProfile = qrProfileFromMeta(host, 'host');
         qrGuestHostSeen();
       }
     } else if (QR.matchStarted && !QR.ended) {
@@ -5811,8 +6689,12 @@ function qrHostGuestArrived() {
   if (QR.role !== 'host' || QR.matchStarted) return;
   QR.matchStarted = true;
   if (QR.leaveTimer) { clearTimeout(QR.leaveTimer); QR.leaveTimer = null; }
+  // ホストの最新のキャラクター・衣装色と、ホストが選んだステージ（2D / 3D）を配る
+  QR.myProfile = qrProfileFor('host');
+  QR.name = qrLocalName('host');
+  const hostCard = { name: QR.name, fighter: QR.myProfile.fighter, armor: QR.myProfile.armor, custom: true, stageMode: QR.stageMode };
   qrSetStatus('ゲストが参加しました！ まもなく対戦開始…');
-  qrSend('welcome', { name: QR.name });
+  qrSend('welcome', hostCard);
   setTimeout(() => {
     if (!QR.matchStarted || QR.ended) return;
     const modal = $('qrInviteModal');
@@ -5823,7 +6705,7 @@ function qrHostGuestArrived() {
       qrChip('');
       return;
     }
-    qrSend('start', { name: QR.name });
+    qrSend('start', hostCard);
     qrBeginLocal('host');
   }, 800);
 }
@@ -5831,15 +6713,17 @@ function qrHostGuestArrived() {
 function qrBeginLocal(role) {
   QR.role = role;
   QR.starting = true;
+  if (QR.stageMode === '3d' && !stageReady()) ensureStage3D();
+  const opts = { stageMode: QR.stageMode, myProfile: QR.myProfile, foeProfile: QR.peerProfile };
   if (role === 'guest') {
     qrGuestChrome();
     closeModal('qrInviteModal');
     const gw = $('guestWait'); if (gw) gw.style.display = 'none';
-    startMatch('qr', { onlineName: QR.peerName || 'ホスト' });
+    startMatch('qr', Object.assign({ onlineName: QR.peerName || 'ホスト' }, opts));
     qrChip('🌐 オンライン対戦中（vs ' + (QR.peerName || 'ホスト') + '）', true);
   } else {
     closeModal('qrInviteModal');
-    startMatch('qr', { onlineName: QR.peerName || 'ゲスト' });
+    startMatch('qr', Object.assign({ onlineName: QR.peerName || 'ゲスト' }, opts));
     qrChip('🌐 オンライン対戦中（ゲスト接続中）', true);
   }
   setTimeout(() => { QR.starting = false; }, 60);
@@ -6059,6 +6943,7 @@ function qrGuestApplyPlan(plan) {
   if (QR.role !== 'guest' || !QR.matchStarted || QR.ended) return;
   const seq = Number(plan.seq) || (QR.seq + 1);
   QR.seq = seq;
+  if (Number(plan.round)) G.round = Number(plan.round);
   QR.cueSeq = 0; QR.localFxSeq = 0;
   startRound();
   const target = Number(plan.targetTime);
@@ -6087,7 +6972,7 @@ function qrGuestRound(m) {
   G.phase = end ? 'finished' : 'resolved';
   G.p1 = Number(m.guestScore) || 0;
   G.p2 = Number(m.hostScore) || 0;
-  G.round = end ? (Number(m.round) || G.round) : (Number(m.round) || G.round) + 1;
+  G.round = Number(m.round) || G.round;
   G.last = {
     winner: winnerIsMe ? 'p1' : 'p2', p1Rt: p1t, p2Rt: p2t,
     foul: !!m.foulBy, foulBy: m.foulBy === 'guest' ? 'p1' : (m.foulBy === 'host' ? 'p2' : null),
@@ -6119,6 +7004,7 @@ function qrGuestRound(m) {
   const chipEl = $('rtChip'); if (chipEl) chipEl.classList.remove('show');
   $('roundLabel').textContent = t('roundN', { n: Math.min(Number(m.round) || 1, 5) });
   IaiDiag.verdict.push({ role: 'guest', round: Number(m.round) || G.round, winner: winnerIsMe ? 'guest' : 'host', p1Rt: p1t, p2Rt: p2t, foul: !!m.foulBy, at: Date.now() });
+  FX3D('round', stage3dRound(winnerIsMe ? 'p1' : 'p2', !!end, winnerIsMe ? 0 : 1));
 
   if (end) {
     if (winnerIsMe) { $('samuraiLeft').classList.add('victory'); Audio1.win(); Vib.win(); }
@@ -6131,6 +7017,8 @@ function qrGuestRound(m) {
         '部屋 #' + QR.code + ' ・ ' + score + ' ・ ' + (winnerIsMe ? '勝ち' : '負け')
       );
     }, 1300);
+  } else {
+    showRoundResult('qr', { host: false, seq: Number(m.seq) || QR.seq, total: 2 });
   }
 }
 
@@ -6174,6 +7062,7 @@ function qrGuestChrome() {
   // Mark the opening as finished, not merely hidden: Audio1.unlock() replays a
   // not-yet-finished opening on the first tap (line ~1660) and would cover the duel.
   try { endOpening(); } catch (_) {}
+  try { stageLeave(); } catch (_) {}
   const op = $('opening');
   if (op) op.style.display = 'none';
   document.querySelectorAll('.modal').forEach(m => m.classList.remove('show'));
@@ -6202,7 +7091,9 @@ function qrEvent(ev, p) {
       return;
     }
     if (ev === 'hello') {
-      if (QR.matchStarted) qrSend('welcome', { name: QR.name });
+      QR.peerProfile = qrProfileFromMeta(p, 'guest');
+      if (p.name) QR.peerName = p.name;
+      if (QR.matchStarted) qrSend('welcome', { name: QR.name, fighter: QR.myProfile ? QR.myProfile.fighter : 'samurai', armor: QR.myProfile ? QR.myProfile.armor : 'blue', custom: true, stageMode: QR.stageMode });
       else qrHostGuestArrived();
       return;
     }
@@ -6217,11 +7108,29 @@ function qrEvent(ev, p) {
       return;
     }
     if (ev === 'late') { qrHostReplan(Number(p.seq)); return; }
+    if (ev === 'ready') {
+      if (RR.show && RR.kind === 'qr' && Number(p.seq) === RR.seq) {
+        rrMarkReady('guest');
+        rrAfterReadyChange(true, 'qr');
+      }
+      return;
+    }
     return;
   }
   if (QR.role !== 'guest') return;
+  if (ev === 'readycount') {
+    if (RR.show && RR.kind === 'qr' && Number(p.seq) === RR.seq) {
+      RR.remoteCount = Number(p.ready) || 0;
+      if (Number(p.total) >= 2) RR.total = Number(p.total);
+      rrTick();
+    }
+    return;
+  }
   if (ev === 'welcome') {
     QR.peerName = p.name || QR.peerName || 'ホスト';
+    if (p.fighter) QR.peerProfile = qrProfileFromMeta(p, 'host');
+    if (p.stageMode === '3d' || p.stageMode === '2d') QR.stageMode = p.stageMode;
+    if (QR.stageMode === '3d' && !stageReady()) ensureStage3D();
     if (!QR.matchStarted) qrGuestHostSeen();
     return;
   }
@@ -6229,6 +7138,8 @@ function qrEvent(ev, p) {
     if (QR.matchStarted || QR.ended) return;
     QR.matchStarted = true;
     QR.peerName = p.name || QR.peerName || 'ホスト';
+    if (p.fighter) QR.peerProfile = qrProfileFromMeta(p, 'host');
+    QR.stageMode = p.stageMode === '3d' ? '3d' : '2d';
     if (QR.joinTimer) { clearTimeout(QR.joinTimer); QR.joinTimer = null; }
     qrBeginLocal('guest');
     return;
@@ -6281,7 +7192,11 @@ function qrResetInvite() {
   QR.role = 'host';
   QR.code = qrNewCode(6);
   QR.tag = qrNewCode(4);
-  QR.name = p1Name();
+  QR.name = qrLocalName('host');
+  QR.myProfile = qrProfileFor('host');
+  QR.peerProfile = null;
+  QR.stagePick = viewIs3D() ? '3d' : '2d';
+  QR.stageMode = (proEntitled && QR.stagePick === '3d') ? '3d' : '2d';
   QR.matchStarted = false; QR.ended = false;
   renderQrInvite();
 }
@@ -6294,6 +7209,9 @@ function renderQrInvite() {
   if (codeEl) codeEl.textContent = QR.code || '------';
   if (urlEl) urlEl.textContent = url;
   if (wrap) wrap.innerHTML = makeQrSvg(url);
+  const stageRow = $('qrStageRow'), stageSeg = $('qrStageSeg');
+  if (stageRow) stageRow.style.display = QR.matchStarted ? 'none' : 'flex';
+  if (stageSeg) stageSeg.innerHTML = stageSegHtml(proEntitled && QR.stagePick === '3d' ? '3d' : '2d');
 }
 
 function qrOpenHostModal() {
@@ -6366,7 +7284,10 @@ function qrGuestEnter(room) {
   QR.role = 'guest';
   QR.code = room || '';
   QR.tag = qrNewCode(4);
-  QR.name = p1Name();
+  QR.name = qrLocalName('guest');
+  QR.myProfile = qrProfileFor('guest');
+  QR.peerProfile = null;
+  QR.stageMode = '2d';
   qrGuestChrome();
   $('titleScreen').classList.remove('active');
   const gw = $('guestWait');
