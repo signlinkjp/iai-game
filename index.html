@@ -602,6 +602,9 @@
 .topbar .brand img{width:min(100%,110px);height:auto;object-fit:contain;}
 #battleScreen .signal-text.strike{font-size:min(calc(50px * var(--fs)),64px,15vw);}
 html[lang="ja"] #battleScreen .signal-banner:has(.point){top:35%;}
+  /* IA-2: 決着時「勝負あり！！」は筆文字「一本‼️」の真上へ退避（重なり解消）。低い画面ではHUD直下に寄せて侍と重ならない位置へ */
+  html[lang="ja"] #arena:has(.signal-banner[data-brush="ippon"]) .shobu-banner{top:calc(35% - 54px);}
+  @media(max-height:780px){html[lang="ja"] #arena:has(.signal-banner[data-brush="ippon"]) .shobu-banner{top:12%;}}
 @media(max-height:570px){
 
   
